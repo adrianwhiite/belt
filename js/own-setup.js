@@ -4,7 +4,7 @@ import {$,esc} from './util.js';
 import {cache,ctx,ensureCtx} from './audio.js';
 import {CATALOG,VIEW,focusIdx,hay,nq,paintTonight,renderChips,renderWheel,updateCounts} from './picker.js';
 import {findScene,openSheet} from './stage.js';
-import {SONG_BY_ID,authFor,kv,toast} from './account.js';
+import {SONG_BY_ID,authFor,guestSignIn,kv,testerMode,toast} from './account.js';
 import {MELODY_V,OWN,OWN_PAL,alignToMelody,analyzeTrack,extractMelody,keyName,makeOwnSong,parseLRC} from './own.js';
 import {ai,aiOn,aiSplit,aiWords,b64,clipWav,mapWords} from './ai.js';
 
@@ -189,7 +189,7 @@ function setupError(e){
 }
 // One file in: the song as you normally hear it. Out: backing track, melody, word-perfect lyrics.
 async function ingestOwn(file){
-  if(!aiOn()){authFor('own');return;}
+  if(!aiOn()&&!(testerMode()&&await guestSignIn())){authFor('own');return;}
   const job=++S.ownJob;ensureCtx();openOwn();ownView('work');
   checks('Setting the stage',OWN_STEPS);tick(0,'active');
   let buf;
@@ -243,7 +243,9 @@ async function finishOwn(job){
   p.an=an;p.vocal={file:sp.vocal,vb,notes,al,wt,ai:verdict,wordsWhy};p.inst={blob:sp.inst,buf:ib};
   ownFound();
 }
-$('ownBtn').onclick=()=>{if(!aiOn()){authFor('own');return;}ensureCtx();const f=$('ownFile');f.value='';f.click();};
+$('ownBtn').onclick=async()=>{
+  if(!aiOn()){if(!testerMode()){authFor('own');return;}if(!await guestSignIn())return;}
+  ensureCtx();const f=$('ownFile');f.value='';f.click();};
 $('ownFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)ingestOwn(f);};
 $('ownWrong').onclick=()=>ownForm('');
 $('ownCancel').onclick=closeOwn;$('ownWorkClose').onclick=closeOwn;

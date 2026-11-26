@@ -48,6 +48,17 @@ async function saveTake(){
   try{await uploadTake(t);S.last.saved=true;setSaveState();toast('Saved to My songs');}
   catch(e){b.disabled=false;b.textContent='Save this take';toast('Couldn’t save. Check your connection and try again.');}
 }
+// TEMPORARY, for testing song setup while Google sign-in is being sorted out: open letsbelt.com/?tester=1 once
+// and adding your own song signs you in as a guest instead of asking for Google (?tester=0 turns it off).
+// Needs "Allow anonymous sign-ins" switched on in Supabase. Remove once Google sign-in works again.
+{const t=new URLSearchParams(location.search).get('tester');if(t==='1'||t==='0'){setPref('tester',t);const u=new URL(location.href);u.searchParams.delete('tester');history.replaceState(null,'',u);if(t==='1')setTimeout(()=>toast('Tester mode on: add songs without Google'),800);}}
+export const testerMode=()=>pref('tester','0')==='1';
+export async function guestSignIn(){
+  if(!S.sb)return false;
+  const {data,error}=await S.sb.auth.signInAnonymously();
+  if(error){toast(/disabled|not enabled|anonymous/i.test(error.message)?'Guest sign-in is off. Turn on “Allow anonymous sign-ins” in Supabase.':'Couldn’t sign in as a guest: '+error.message);return false;}
+  S.user=data.user;paintAuth();return true;
+}
 export function authFor(kind){
   $('authTitle').textContent=kind==='own'?'Sign in to add your songs':kind==='hello'?'Sign in to Belt':'Keep your takes';
   $('authSub').textContent=kind==='own'?'Belt uses your account to take out the vocals and sync every word.':kind==='hello'?'Save your takes and add your own songs. You can also just start singing.':'Sign in once and your saved takes will be here next time.';
