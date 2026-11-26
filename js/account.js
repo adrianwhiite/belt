@@ -60,6 +60,8 @@ export async function guestSignIn(){
   S.user=data.user;paintAuth();return true;
 }
 export function authFor(kind){
+  // TEMPORARY: while Google sign-in is being fixed, adding a song can go ahead as a guest
+  $('authGuest').hidden=kind!=='own';
   $('authTitle').textContent=kind==='own'?'Sign in to add your songs':kind==='hello'?'Sign in to Belt':'Keep your takes';
   $('authSub').textContent=kind==='own'?'Belt uses your account to take out the vocals and sync every word.':kind==='hello'?'Save your takes and add your own songs. You can also just start singing.':'Sign in once and your saved takes will be here next time.';
   openAuth();
@@ -91,6 +93,7 @@ async function googleButton(){
     box.hidden=false;$('google').hidden=true;
   }catch(e){console.warn('google button',e);$('gbtn').hidden=true;$('google').hidden=false;}
 }
+$('authGuest').onclick=async()=>{if(await guestSignIn()){closeAuth();setPref('tester','1');toast('Signed in as a guest. Tap Use your own song again.');}};
 export function closeAuth(){$('authSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');}
 async function signIn(){
   if(!S.sb){toast('Sign-in isn’t available here.');return;}
