@@ -33,7 +33,7 @@ export function setSaveState(){
   const b=$('save');b.hidden=S.demo||!S.sb;
   b.disabled=!!(S.last&&S.last.saved);b.textContent=S.last&&S.last.saved?'Saved to My songs':'Save this take';
 }
-async function uploadTake(t){
+export async function uploadTake(t){
   const path=`${S.user.id}/${Date.now()}-${t.songId}.wav`;
   const up=await S.sb.storage.from('takes').upload(path,t.blob,{contentType:'audio/wav'});
   if(up.error)throw up.error;
@@ -226,7 +226,8 @@ $('cast').onclick=e=>{const b=e.target.closest('button');if(!b)return;setPref('g
 export const closeCast=()=>{$('castSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');};
 $('castDone').onclick=closeCast;$('editMe').onclick=openCast;
 $('scrim').addEventListener('click',()=>{if($('castSheet').classList.contains('on'))closeCast();});
-async function openTake(path,songId){
+async function openTake(path,songId,title){
+  if(String(songId).startsWith('yt:')&&S.openYtTake)return S.openYtTake(path,songId,title); // sung over a YouTube video
   const song=SONG_BY_ID[songId];
   if(!song){toast(String(songId).startsWith('own-')?'Open this take on the device that has the track.':'That song isn’t here any more.');return;}
   ensureCtx();$('busy').classList.add('on');
@@ -242,7 +243,7 @@ async function openTake(path,songId){
   }catch(e){$('busy').classList.remove('on');toast('Couldn’t open that take.');}
 }
 $('takes').onclick=async e=>{
-  const o=e.target.closest('.take-open');if(o){openTake(o.dataset.path,o.dataset.song);return;}
+  const o=e.target.closest('.take-open');if(o){openTake(o.dataset.path,o.dataset.song,o.querySelector('.take-title').textContent);return;}
   const d=e.target.closest('.take-del');if(!d)return;
   // Delete straight away, with a few seconds to undo; the take is only really removed once that passes.
   const li=d.closest('.take'),next=li.nextSibling,list=$('takes');li.remove();

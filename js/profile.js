@@ -89,7 +89,7 @@ export function nights(rows){
 }
 // Best take per song, best first.
 export function bestPerSong(rows){
-  const m=new Map();for(const r of rows)if(r.cover>=.3&&(!m.has(r.song_id)||r.score>m.get(r.song_id).score))m.set(r.song_id,r);
+  const m=new Map();for(const r of rows)if(r.cover>=.3&&r.score!=null&&(!m.has(r.song_id)||r.score>m.get(r.song_id).score))m.set(r.song_id,r);
   return [...m.values()].sort((a,b)=>b.score-a.score);
 }
 // A friendly name for a range, no jargon. Midi 60 = middle C.
@@ -105,7 +105,7 @@ export function voiceLabel(rg){
 export function voiceTraits(rows,n=20){
   const r=rows.filter(x=>x.cover>=.3).slice(0,n);if(!r.length)return null;
   const clamp=v=>Math.max(.06,Math.min(1,v)),avg=a=>a.reduce((s,x)=>s+x,0)/a.length,sd=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)**2)));};
-  const rg=rangeOf(rows,n),scores=r.map(x=>x.score||0);
+  const rg=rangeOf(rows,n),sc=r.filter(x=>x.score!=null).map(x=>x.score),scores=sc.length?sc:[50]; // YouTube songs have no score
   const linesSd=r.map(x=>(x.lines||[]).filter(l=>l.sung).map(l=>l.pct)).filter(a=>a.length>=4).map(sd);
   const highs=r.map(x=>x.sharp_flat&&x.sharp_flat.high).filter(v=>v!=null).map(Math.abs);
   return [

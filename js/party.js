@@ -64,11 +64,14 @@ function hostHandle(m){
   if(!pl)return;
   if(pl.away){pl.away=false;push();}
   if(m.t==='bye'){if(st.phase==='lobby'){delete st.players[m.from];st.order=st.order.filter(x=>x!==m.from);}else{pl.away=true;if(m.from===singerId()&&(st.phase==='pick'||st.phase==='sing'))return advance();}return push();}
+  // a YouTube song has no melody to score, so the room scores it: every cheer counts (up to 5 from each person)
+  if(m.t==='cheer'&&st.phase==='sing'&&st.now&&st.now.yt&&m.from!==singerId()){st.cheers=st.cheers||{};st.cheers[m.from]=Math.min(5,(st.cheers[m.from]||0)+1);return push();}
   if(m.from!==singerId())return;
-  if(m.t==='pick'&&st.phase==='pick'){st.phase='sing';st.now={song:String(m.song).slice(0,60),artist:String(m.artist||'').slice(0,60)};push();}
+  if(m.t==='pick'&&st.phase==='pick'){st.phase='sing';st.cheers={};st.now={song:String(m.song).slice(0,60),artist:String(m.artist||'').slice(0,60),yt:!!m.yt};push();}
   if(m.t==='done'&&(st.phase==='pick'||st.phase==='sing')){
-    const pts=Math.max(0,Math.min(100,Math.round(m.pts)||0));pl.pts+=pts;
-    st.phase='result';st.last={id:m.from,song:String(m.song).slice(0,60),pts,score:Math.max(0,Math.min(100,Math.round(m.score)||0))};st.now=null;push();
+    const cheers=Object.values(st.cheers||{}).reduce((a,n)=>a+n,0);
+    const pts=m.yt?Math.min(100,Math.round(25*Math.min(1,(+m.cover||0)/.6))+Math.min(75,cheers*15)):Math.max(0,Math.min(100,Math.round(m.pts)||0));pl.pts+=pts;
+    st.phase='result';st.last={id:m.from,song:String(m.song).slice(0,60),pts,score:Math.max(0,Math.min(100,Math.round(m.score)||0)),cheers:m.yt?cheers:null};st.cheers={};st.now=null;push();
     clearTimeout(advT);advT=setTimeout(advance,6500);
   }
 }
@@ -77,7 +80,7 @@ function advance(){
   for(;;){i++;if(i>=st.order.length){i=0;st.round++;}
     if(st.round>st.rounds){st.phase='final';st.now=null;return push();}
     if(!st.players[st.order[i]].away)break;}
-  st.turn=i;st.phase='pick';st.now=null;push();
+  st.turn=i;st.phase='pick';st.now=null;st.cheers={};push();
 }
 function hostTick(){
   const st=P.st,now=Date.now();
@@ -120,7 +123,7 @@ export function partyBack(){
 const mine=()=>P&&P.st&&singerId()===me.id&&(P.st.phase==='pick'||P.st.phase==='sing');
 setInterval(()=>{
   if(!mine()){sentPick=false;return;}
-  const r=S.run;if(!r||!$('sing').classList.contains('on'))return;
+  const r=S.run;if(!r||r.yt||!$('sing').classList.contains('on'))return;
   if(!sentPick){sentPick=true;const c=CATALOG.find(x=>x.song===r.song);emit({t:'pick',song:r.song.title,artist:(c&&c.artist)||''});}
   let n=0,ok=0;for(const p of r.trail)if(p.m!=null){n++;if(p.ok)ok++;}
   emit({t:'live',loud:Math.min(1,(r.lvl||0)*12+(r.lastM!=null?.25:0)),score:n?Math.round(ok/n*100):0,line:(r.spans&&r.spans[0]?r.spans[0].parentNode.textContent:'').replace(/\s+/g,' ').trim().slice(0,80)});
@@ -166,10 +169,10 @@ function view(){
     return `<div class="p-stage me">${bust(w.av)}<h3>${tie?'It’s a tie at the top':esc(w.name)+' wins the party'}</h3><p>${w.pts} points</p></div>${board(st)}
       ${isHost?'<button class="btn" id="pAgain">Play again</button>':`<p class="p-note">${esc(hostName)} can start another round.</p>`}<button class="p-link" id="pLeave">Leave the party</button>`;}
   if(st.phase==='result'&&st.last){const lp=st.players[st.last.id]||{name:'',av:'vex'};
-    return `<div class="p-stage">${bust(lp.av)}<h3>${esc(lp.name)} · ${st.last.pts} points</h3><p>${esc(crowdFor(st.last.score))} for ${esc(st.last.song)}</p></div>${board(st)}<p class="p-note">Next singer coming up…</p>`;}
+    return `<div class="p-stage">${bust(lp.av)}<h3>${esc(lp.name)} · ${st.last.pts} points</h3><p>${esc(crowdFor(st.last.score))} for ${esc(st.last.song)}${st.last.cheers!=null?` · ${st.last.cheers} ${st.last.cheers===1?'cheer':'cheers'}`:''}</p></div>${board(st)}<p class="p-note">Next singer coming up…</p>`;}
   if(sid===me.id)return `<div class="p-stage me">${bust(sp.av)}<h3>You’re up, ${esc(sp.name)}</h3><p>${st.phase==='sing'?'Your song is waiting.':'Pick any song. Everyone’s watching.'}</p><button class="btn" id="pSing">${st.phase==='sing'?'Back to your song':'Pick your song'}</button></div>${board(st)}${lost}`;
   return `<div class="p-stage">${bust(sp.av)}<h3>${esc(sp.name)} ${st.phase==='sing'?'is singing '+esc(st.now.song):'is picking a song'}</h3>
-      ${st.phase==='sing'?`<p class="p-line" id="pLine" aria-live="off"></p><div class="p-score" id="pScore" aria-label="Score so far">0%</div>`:'<p>Get ready to cheer.</p>'}</div>
+      ${st.phase==='sing'?(st.now.yt?`<p class="p-line">Singing along to YouTube. Your cheers are the score.</p><div class="p-score" id="pScore" aria-label="Cheers so far">${cheerCount(st)} ${cheerCount(st)===1?'cheer':'cheers'}</div>`:`<p class="p-line" id="pLine" aria-live="off"></p><div class="p-score" id="pScore" aria-label="Score so far">0%</div>`):'<p>Get ready to cheer.</p>'}</div>
     ${st.phase==='sing'?'<div class="trivia dark" id="pTrivia" aria-live="polite" hidden></div>':''}
     <div class="p-cheers">${CHEERS.map((c,i)=>`<button data-cheer="${i}">${c}</button>`).join('')}</div>${board(st)}
     ${isHost?`<button class="p-link" id="pSkip">Skip ${esc(sp.name)}’s turn</button>`:''}${lost}`;
@@ -191,7 +194,8 @@ function render(){
   if($('pTrivia'))triviaStop=rotateFacts($('pTrivia'),st.phase==='sing'&&st.now?st.now.song:'',st.phase==='sing'&&st.now?st.now.artist:'',{every:8000,keep:()=>$('party').classList.contains('on')});
 }
 let triviaStop=null;
-function paintLive(){const l=$('pLine'),s=$('pScore');if(l)l.textContent=live.line||'';if(s)s.textContent=(live.score||0)+'%';}
+const cheerCount=st=>Object.values(st.cheers||{}).reduce((a,n)=>a+n,0);
+function paintLive(){const l=$('pLine'),s=$('pScore');if(l)l.textContent=live.line||'';if(s&&!(P&&P.st&&P.st.now&&P.st.now.yt))s.textContent=(live.score||0)+'%';}
 function showCheer(m){const p=P&&P.st&&P.st.players[m.from];if(p)toast(`${p.name}: ${CHEERS[m.i]||CHEERS[0]}`);}
 (function sway(){requestAnimationFrame(sway);const s=$('pSinger');if(!s||!s._b||!$('party').classList.contains('on'))return;
   const st=P&&P.st,singing=st&&st.phase==='sing'&&singerId()!==me.id;live.loud*=.97;poseBelter(s._b,singing?live.loud:st&&st.phase==='final'?Math.max(0,Math.sin(performance.now()/300))*.6:0,0,performance.now());})();
@@ -203,7 +207,7 @@ $('partyBody').addEventListener('click',async e=>{
   if(d.tab){form.tab=d.tab;form.err='';return render();}
   if(b.id==='pGo')return form.tab==='host'?host():join();
   if(b.id==='pLeave'){leave();return show('home');}
-  if(b.id==='pSing'){S.mode='party';return $('sing').classList.contains('on')||S.run?show('sing'):openPicker();}
+  if(b.id==='pSing'){S.mode='party';return S.run&&S.run.yt?show('yt'):$('sing').classList.contains('on')||S.run?show('sing'):openPicker();}
   if(d.cheer){emit({t:'cheer',i:+d.cheer});return toast('Sent: '+CHEERS[+d.cheer]);}
   if(b.id==='pShare'){const url=`${location.origin}/?party=${P.code}`,text=`Join my Belt party with code ${P.code}`+(P.hasPw?' (I’ll send you the password)':'');
     try{if(navigator.share)await navigator.share({title:'Belt party',text,url});else{await navigator.clipboard.writeText(text+': '+url);toast('Invite copied');}}catch(err){}return;}
@@ -220,6 +224,10 @@ window.addEventListener('pagehide',()=>{if(P&&ch)emit({t:'bye'});});
 
 export function openParty(code){if(code&&!P){form.tab='join';form.code=code;}S.mode=P?'party':S.mode;show('party');sig='';render();}
 export const inParty=()=>!!P;
+// for the YouTube stage: is it your turn, say something to the room, and come back to the room after
+export const partyTurn=()=>!!mine();
+export const partyEmit=m=>emit(m);
+export function backToParty(){S.mode='party';show('party');sig='';render();}
 MODES.push({id:'party',name:'Party',blurb:'Sing with friends, each on your own phone',start:()=>openParty(),onResult});
 renderModes();
 // Opened from an invite link?

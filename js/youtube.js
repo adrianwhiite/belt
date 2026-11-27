@@ -1,0 +1,400 @@
+// Sing along to any song on YouTube.
+//
+// The video plays in YouTube's own player, so Belt never downloads or stores it. Belt listens on top:
+// your Belter sings with you, your voice draws its line, and your take is recorded against the video's
+// clock, so replay lines your voice up with the video again. There's no melody to score against, so a
+// YouTube song gets the crowd's reaction and your highlights (highest note, longest note, time singing)
+// instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
+import {S} from './state.js';
+import {$,pref,setPref} from './util.js';
+import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,releaseMic,show,stayAwake} from './audio.js';
+import {buildBelter,fmtLen,openPicker,poseBelter,stopPreview} from './picker.js';
+import {drawLane,livePitch,pinsAfterSong} from './stage.js';
+import {authFor,kv,toast,toWav,uploadTake} from './account.js';
+import {CROWD,recordPerformance} from './profile.js';
+import {impulse,noteName} from './results.js';
+import {backToParty,inParty,partyEmit,partyTurn} from './party.js';
+import {MODES,renderModes} from './modes.js';
+
+/* ---------- Reading a link ---------- */
+const ID=/^[\w-]{11}$/;
+export function videoId(text){
+  let s=String(text||'').trim();if(ID.test(s))return s;
+  const m=s.match(/(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com|youtu\.be)\/\S*/i);if(!m)return null;
+  let u;try{u=new URL(/^https?:/i.test(m[0])?m[0]:'https://'+m[0]);}catch(e){return null;}
+  const h=u.hostname.replace(/^(www|m|music)\./,'');
+  if(h==='youtu.be'){const id=u.pathname.slice(1,12);return ID.test(id)?id:null;}
+  const v=u.searchParams.get('v');if(v&&ID.test(v))return v;
+  const p=u.pathname.match(/^\/(?:shorts|embed|live|v)\/([\w-]{11})/);return p?p[1]:null;
+}
+const KARAOKE=/karaoke|instrumental|backing track|sing[ -]?along|no vocals?|without vocals?|minus one|off vocal/i;
+const KARAOKE_CHANNELS=/sing king|karafun|stingray|zoom karaoke|karaoke|singstar|lucky voice/i;
+// "Rick Astley - Never Gonna Give You Up (Karaoke Version) | Sing King" → the song, the artist, and whether the singer is gone
+export function readTitle(title,author){
+  const raw=String(title||'').replace(/\s+/g,' ').trim(),by=String(author||'').trim();
+  const kara=KARAOKE.test(raw)||KARAOKE_CHANNELS.test(by);
+  let t=raw.replace(/[([{][^)\]}]*[)\]}]/g,' ').replace(/\s[|•·]\s.*$/,'')
+    .replace(/\b(karaoke( version)?|instrumental( version)?|with lyrics|lyrics|lyric video|official( music)? video|official audio|music video|hd|4k|sing ?along)\b/ig,' ')
+    .replace(/\s+/g,' ').replace(/[\s\-–—:|]+$/,'').trim();
+  let artist='',name=t;const m=t.match(/^(.+?)\s[-–—]\s(.+)$/);
+  if(m){artist=m[1].trim();name=m[2].trim();}
+  else if(!kara)artist=by.replace(/VEVO$/i,'').replace(/\s-\sTopic$/i,'').replace(/\s*official$/i,'').trim();
+  name=name.replace(/^["“']+|["”']+$/g,'').trim()||raw||'Your YouTube song';
+  return {name,artist,kara};
+}
+
+/* ---------- YouTube's player ---------- */
+let apiP=null;
+function ytApi(){
+  if(window.YT&&window.YT.Player)return Promise.resolve(window.YT);
+  if(apiP)return apiP;
+  apiP=new Promise((res,rej)=>{
+    const prev=window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady=()=>{try{if(prev)prev();}catch(e){}res(window.YT);};
+    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;
+    s.onerror=()=>{apiP=null;rej(new Error('YouTube didn’t load'));};document.head.appendChild(s);
+    setTimeout(()=>{if(!(window.YT&&window.YT.Player)){apiP=null;rej(new Error('YouTube didn’t load'));}},15000);
+  });
+  return apiP;
+}
+// a fresh player in `box`; resolves once it's ready
+function player(box,id,on={}){
+  box.innerHTML='<div></div>';
+  return ytApi().then(YT=>new Promise(res=>{
+    const p=new YT.Player(box.firstChild,{videoId:id,width:'100%',height:'100%',
+      playerVars:{playsinline:1,rel:0,fs:0,iv_load_policy:3,modestbranding:1,origin:location.origin},
+      events:{onReady:()=>res(p),onStateChange:e=>on.state&&on.state(e.data,p),onError:e=>on.error&&on.error(e.data,p)}});
+  }));
+}
+const kill=p=>{try{p&&p.destroy();}catch(e){}};
+const WHY={2:'That link doesn’t point to a video.',100:'That video is private or has been taken down.',101:'This video can’t play outside YouTube. Karaoke channels usually allow it, so try a karaoke version.',150:'This video can’t play outside YouTube. Karaoke channels usually allow it, so try a karaoke version.'};
+const why=code=>WHY[code]||WHY[code===152||code===153?150:0]||'This video won’t play here. Try another link.';
+
+/* ---------- The sheet: paste a link ---------- */
+let pick=null,seen=null,tok=0,probeP=null,typeT=0; // seen: the last video checked, even one that can't play here (for the karaoke search)
+const msg=(t,warn)=>{const m=$('ytMsg');m.textContent=t||'';m.classList.toggle('warn',!!warn);};
+export function openYt(){
+  stopPreview();$('scrim').classList.add('on');$('ytSheet').classList.add('on');
+  if(!$('ytUrl').value)resetSheet();setTimeout(()=>$('ytUrl').focus(),320);
+}
+export function closeYt(){$('ytSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');tok++;kill(probeP);probeP=null;}
+function resetSheet(){pick=null;$('ytFound').hidden=true;$('ytGo').disabled=true;$('ytGo').textContent='Take the stage';msg('');$('ytFind').textContent='Find a karaoke version';}
+// Before anyone takes the stage, check the video really plays here: a muted, hidden player tries it.
+function probe(id){
+  return new Promise(async res=>{
+    let done=false,p=null;const end=r=>{if(done)return;done=true;clearTimeout(to);
+      let d={};try{d=p&&p.getVideoData?p.getVideoData()||{}:{};}catch(e){}
+      const dur=p&&p.getDuration?+p.getDuration()||0:0;kill(p);if(probeP===p)probeP=null;res({...r,title:d.title||'',author:d.author||'',dur});};
+    const to=setTimeout(()=>end({ok:true}),5000); // couldn't tell (some phones never autoplay): let the stage find out
+    try{p=await player($('ytProbe'),id,{state:s=>{if(s===1)end({ok:true});},error:c=>end({ok:false,code:c})});probeP=p;if(done){kill(p);return;}
+      try{p.mute();p.playVideo();}catch(e){}}
+    catch(e){end({ok:false,net:true});}
+  });
+}
+async function check(text){
+  const t=++tok,id=videoId(text);resetSheet();seen=null;
+  if(!String(text||'').trim())return;
+  if(!id){msg('That doesn’t look like a YouTube link. On the video, tap Share, then Copy link.',true);return;}
+  $('ytFound').hidden=false;$('ytThumb').style.display='';$('ytThumb').src=`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;$('ytName').textContent='Checking the video';$('ytBy').textContent='';
+  $('ytFound').classList.add('wait');
+  const r=await probe(id);if(t!==tok)return;$('ytFound').classList.remove('wait');
+  if(r.net){$('ytFound').hidden=true;msg('Couldn’t reach YouTube. Check your connection and try again.',true);return;}
+  if(r.title)seen=readTitle(r.title,r.author);
+  if(!r.ok){$('ytName').textContent=seen?seen.name:'This video';$('ytBy').textContent='';msg(why(r.code),true);$('ytFind').textContent='Find a karaoke version';return;}
+  const info=readTitle(r.title,r.author);pick={id,...info,dur:r.dur};
+  $('ytName').textContent=info.name;$('ytBy').textContent=[info.artist,r.dur?fmtLen(r.dur):''].filter(Boolean).join(' · ');
+  msg(info.kara?'A karaoke version, so your voice leads.':'This version has the singer in it, so they’ll sing with you. A karaoke version lets your voice lead.',!info.kara);
+  $('ytFind').textContent=info.kara?'Find a different version':'Find a karaoke version';
+  $('ytGo').disabled=false;
+}
+$('ytBtn').onclick=openYt;
+$('ytThumb').onerror=()=>{$('ytThumb').style.display='none';};
+$('ytUrl').addEventListener('input',()=>{clearTimeout(typeT);typeT=setTimeout(()=>check($('ytUrl').value),250);});
+$('ytUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('ytGo').disabled)$('ytGo').click();else{clearTimeout(typeT);check($('ytUrl').value);}}});
+$('ytPaste').onclick=async()=>{
+  try{const t=navigator.clipboard&&navigator.clipboard.readText?await navigator.clipboard.readText():'';if(t&&t.trim()){$('ytUrl').value=t.trim();check(t);return;}}catch(e){}
+  $('ytUrl').focus();msg('Press and hold in the box, then tap Paste.');
+};
+$('ytFind').onclick=()=>{
+  const s=pick||seen,q=[s&&s.artist,s&&s.name,'karaoke'].filter(Boolean).join(' ');
+  window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener');
+  msg('Found one? Tap Share on the video, copy the link, then come back and tap Paste.');
+};
+// coming back from YouTube with a link: put the cursor where it goes
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('ytSheet').classList.contains('on')&&!pick)$('ytUrl').focus();});
+$('ytCancel').onclick=closeYt;
+$('scrim').addEventListener('click',()=>{if($('ytSheet').classList.contains('on'))closeYt();});
+$('ytGo').onclick=async()=>{
+  if(!pick)return;ensureCtx();
+  $('ytGo').disabled=true;$('ytGo').textContent='Getting the mic';
+  const ok=await getMic(true); // the song comes out of the speaker, so cancel it out of the mic like a video call
+  if(!ok){$('ytGo').disabled=false;$('ytGo').textContent='Take the stage';msg('Belt needs your microphone to hear you sing. Allow it for this site in your browser settings, then try again.',true);return;}
+  const p=pick;closeYt();$('ytUrl').value='';resetSheet();stage(p);
+};
+
+/* ---------- The stage ---------- */
+// Y is the session on the YouTube stage: the song, its player and your take.
+let Y=null,raf=0;
+const COLORS=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'];
+const colorOf=id=>COLORS[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+const vNow=()=>Y&&Y.p&&Y.p.getCurrentTime?+Y.p.getCurrentTime()||0:0;
+function setMode(m){Y.mode=m;$('yt').dataset.mode=m;}
+function hint(t){const h=$('ytHint');h.textContent=t;h.classList.remove('is-note');if(Y)Y.note=null;}
+export async function stage(song,take){
+  cancelAnimationFrame(raf);if(Y)kill(Y.p);stopVoice();
+  Y={...song,mode:'load',p:null,playing:false,ended:false,segs:[],seg:null,lastVt:-1,lt:0,lastF:performance.now(),center:57,take:take||null,
+    sent:false,note:'',song:{notes:[],minM:51,maxM:63,own:false,nowAt:.84,span:5,trail:5}};
+  document.documentElement.style.setProperty('--song',colorOf(song.id));
+  $('ytSingTitle').textContent=song.name;$('ytResSong').textContent=[song.name,song.artist].filter(Boolean).join(' · ');
+  S.run={yt:true,rec:false,chunks:[],recT:null,pt0:null,trail:[],lvl:0,lastM:null,sm:null,disp:null,dispT:0,pop:null,range:'',dotY:null,rlo:null,rhi:null,sung:[],ns:new Map(),abuf:new Float32Array(2048)};
+  setMode(take?'done':'load');hint('Loading the video');
+  ['ytRider','ytMe','ytCheer'].forEach(i=>buildBelter($(i)));
+  show('yt');stayAwake(!take);
+  if(take)paintDone();
+  try{
+    Y.p=await player($('ytFrame'),song.id,{state:onState,error:onError});
+    if(!Y||Y.id!==song.id)return;
+    if(!take){setMode('sing');hint('Tap play on the video and sing along. Belt listens while it plays.');try{Y.p.playVideo();}catch(e){}}
+  }catch(e){if(Y&&Y.id===song.id){setMode(take?'done':'sing');hint('Couldn’t reach YouTube. Check your connection, then try again.');}}
+  raf=requestAnimationFrame(loop);
+}
+function onError(code){
+  if(!Y)return;
+  if(Y.mode==='done'){toast(why(code));return;}
+  setMode('sing');hint(why(code));S.run.rec=false;
+}
+// Playing, paused, buffering, ended: recording runs only while the video plays, and each stretch of
+// playing gets its own match between the phone's clock and the video's.
+function onState(s){
+  if(!Y)return;
+  const was=Y.playing;Y.playing=s===1;
+  if(Y.mode==='sing'){
+    if(Y.playing&&!was){Y.seg={c0:ctx.currentTime,c1:null,offs:[]};Y.segs.push(Y.seg);S.run.rec=true;hint('Belt is listening');}
+    if(!Y.playing&&was){closeSeg();S.run.rec=false;}
+    if(s===2)hint('Paused. Tap play on the video to keep going.');
+    if(s===0){Y.ended=true;finish();}
+  }else if(Y.mode==='done'){
+    if(!Y.playing)stopVoice();
+    $('ytPlay').setAttribute('aria-label',Y.playing?'Pause your take':'Play your take');$('ytPlayIcon').innerHTML=Y.playing?PAUSE:PLAY;
+  }
+}
+function closeSeg(){if(Y.seg){Y.seg.c1=ctx.currentTime;Y.seg=null;}}
+// The video's clock is read in steps; the freshest reading right after a step is the most accurate,
+// so each stretch keeps the readings taken the moment the clock moved.
+function watchClock(){
+  const vt=vNow();if(vt===Y.lastVt)return;Y.lastVt=vt;
+  const off=vt-ctx.currentTime;if(!Y.seg)return;
+  const o=Y.seg.offs;
+  if(o.length>=3){const ref=med(o);if(Math.abs(off-ref)>.4){closeSeg();Y.seg={c0:ctx.currentTime,c1:null,offs:[]};Y.segs.push(Y.seg);}} // you scrubbed the video
+  Y.seg.offs.push(off);
+}
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1];};
+const pct=(s,q)=>s[Math.min(s.length-1,Math.max(0,Math.floor(s.length*q)))];
+const segOff=sg=>{if(!sg.offs.length)return null;const s=[...sg.offs].sort((a,b)=>a-b);return pct(s,.8);};
+
+const micBuf=new Float32Array(1024),MIC_COLS=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'];let micLv=0;
+function meter(){
+  if(!analyser)return;analyser.getFloatTimeDomainData(micBuf);let e=0;for(let i=0;i<micBuf.length;i++)e+=micBuf[i]*micBuf[i];
+  const db=20*Math.log10(Math.sqrt(e/micBuf.length)+1e-6),v=Math.max(0,Math.min(1,(db+58)/40));micLv=v>micLv?v:micLv*.9+v*.1;
+  const bars=$('ytMeter').children;for(let k=0;k<5;k++){const on=micLv>k*.2+.04,h=on?Math.min(1,.35+(micLv-k*.2)*3.2):.25;bars[k].style.transform=`scaleY(${h.toFixed(2)})`;bars[k].style.opacity=on?1:.22;bars[k].style.background=on?MIC_COLS[k]:'';}
+}
+let liveT=0;
+function loop(){
+  if(!Y||!$('yt').classList.contains('on'))return;
+  const now=performance.now(),dt=Math.min(.1,(now-Y.lastF)/1000);Y.lastF=now;
+  if(Y.mode==='done'){followVoice();poseBelter($('ytCheer')._b,Y.playing?.35+.3*Math.max(0,Math.sin(now/260)):0,0,now);raf=requestAnimationFrame(loop);return;}
+  const r=S.run;let pm=null,lvl=0;
+  if(Y.playing){
+    Y.lt+=dt;watchClock();
+    if(analyser){const a=r.abuf;analyser.getFloatTimeDomainData(a);let e=0;for(let i=0;i<a.length;i++)e+=a[i]*a[i];lvl=Math.sqrt(e/a.length);if(lvl>.008)pm=livePitch(a,ctx.sampleRate);}
+    if(pm!=null&&(pm<36||pm>90))pm=null;
+  }
+  r.lvl=lvl;
+  if(pm!=null){
+    r.sm=r.sm==null||Math.abs(pm-r.sm)>1.5?pm:r.sm+(pm-r.sm)*.5;
+    let mm=r.sm;const ref=r.lastM??Y.center;while(mm-ref>6)mm-=12;while(ref-mm>6)mm+=12;
+    if(r.disp==null||Math.abs(mm-r.disp)>2.5)r.disp=mm;else r.disp+=(mm-r.disp)*(1-Math.exp(-dt/.13));
+    r.trail.push({t:Y.lt,m:r.disp,ok:null});r.lastM=r.disp;
+    // the lane follows your voice: it slowly re-centres on where you're singing
+    Y.center+=(r.disp-Y.center)*.02;Y.song.minM=Y.center-6;Y.song.maxM=Y.center+6;
+    r.sung.push(r.sm);
+    if(r.sung.length%30===0&&r.sung.length>=90){const q=r.sung.slice(-400).sort((a,b)=>a-b),md=q[q.length>>1];r.range=RANGE.find(x=>md<x[0])[1]+' range';}
+  }else if(Y.playing){r.sm=null;r.disp=null;r.trail.push({t:Y.lt,m:null,ok:null});}
+  while(r.trail.length&&r.trail[0].t<Y.lt-5.2)r.trail.shift();
+  const loud=pm!=null?Math.min(1,.25+lvl*12):0,lift=pm!=null?Math.max(0,Math.min(1,(r.disp-Y.song.minM)/12)):0;
+  poseBelter($('ytRider')._b,loud,lift,now);poseBelter($('ytMe')._b,loud,lift,now);
+  drawLane(Y.song,Y.lt,lvl,$('ytLane'));meter();
+  if(Y.playing){const n=pm!=null?noteName(r.sm):'';if(n!==Y.note&&(n||now-(Y.noteT||0)>600)){Y.note=n;Y.noteT=now;
+    $('ytHint').innerHTML=n?`<b>${n}</b><small>Your note</small>`:'<span>Belt is listening</span>';$('ytHint').classList.toggle('is-note',!!n);}
+    if(n)Y.noteT=now;}
+  // in a party, the room sees you singing
+  if(partyTurn()&&now-liveT>300){liveT=now;
+    if(!Y.sent){Y.sent=true;partyEmit({t:'pick',song:Y.name,artist:Y.artist||'',yt:true});}
+    partyEmit({t:'live',loud:Math.min(1,lvl*12+(pm!=null?.25:0)),score:-1,line:''});}
+  raf=requestAnimationFrame(loop);
+}
+const RANGE=[[48,'Bass'],[53,'Baritone'],[58,'Tenor'],[62,'Alto'],[66,'Mezzo'],[99,'Soprano']];
+
+/* ---------- Finishing: line your voice up with the video, then find your highlights ---------- */
+function voiceOnVideo(){
+  const r=S.run,sr=ctx.sampleRate,tr=micStream&&micStream.getAudioTracks()[0],ts=tr&&tr.getSettings?tr.getSettings():{},inLat=typeof ts.latency==='number'&&ts.latency<.5?ts.latency:0;
+  const comp=(ctx.outputLatency||0)+(ctx.baseLatency||0)+inLat;
+  const placed=[];let last=0,first=1e9;
+  for(const c of r.chunks){
+    if(c.at==null)continue;const sg=Y.segs.find(s=>c.at>=s.c0-.25&&c.at<=(s.c1??1e12)+.25),off=sg&&segOff(sg);if(off==null)continue;
+    const vt=c.at+off-comp;placed.push([vt,c]);first=Math.min(first,vt);last=Math.max(last,vt+c.length/sr);
+  }
+  if(!placed.length)return null;
+  const voice=new Float32Array(Math.ceil((last+1)*sr));
+  for(const [vt,c] of placed){const i0=Math.round(vt*sr);for(let i=0;i<c.length;i++){const j=i0+i;if(j>=0&&j<voice.length)voice[j]=c[i];}}
+  return {voice,first:Math.max(0,first),last};
+}
+export function highlights(voice,sr,first,last){
+  const from=Math.max(0,Math.floor(first*sr)),to=Math.min(voice.length,Math.ceil(last*sr));
+  const fr=detectPitch(voice.subarray(from,to),sr,512),step=4*512/sr;
+  const ok=fr.filter(f=>f.m!=null&&f.m>36&&f.m<90),sung=ok.length*step;
+  const ms=ok.map(f=>f.m).sort((a,b)=>a-b);
+  let held=0,runS=null,runN=0,mean=0,gap=0;
+  for(const f of fr){
+    if(f.m!=null&&f.m>36&&f.m<90&&(runN===0||Math.abs(f.m-mean)<=.75)){if(runN===0)runS=f.t;runN++;mean+=(f.m-mean)/Math.min(runN,8);gap=0;held=Math.max(held,f.t-runS+step);}
+    else if(f.m==null&&runN&&gap<1)gap++;
+    else{runN=0;gap=0;if(f.m!=null&&f.m>36&&f.m<90){runS=f.t;runN=1;mean=f.m;}}
+  }
+  const span=Math.max(0,last-first),lo=ms.length>8?pct(ms,.05):null,hi=ms.length>8?pct(ms,.95):null;
+  const cover=Math.min(1,sung/Math.max(20,span*.45));
+  const crowd=Math.round(100*(.6*cover+.25*Math.min(1,held/2.5)+.15*Math.min(1,lo!=null?(hi-lo)/12:0)));
+  return {sung,held,lo,hi,cover,crowd,quiet:sung<4};
+}
+function finish(){
+  if(!Y||Y.mode!=='sing')return;
+  const r=S.run;r.rec=false;closeSeg();setMode('busy');stayAwake(false);
+  try{Y.p.pauseVideo();}catch(e){}
+  $('busy').classList.add('on');
+  setTimeout(()=>{
+    try{
+      const sr=ctx.sampleRate,v=voiceOnVideo();
+      if(!v){Y.take={voice:new Float32Array(sr),first:0,last:0,sr,h:{sung:0,held:0,lo:null,hi:null,cover:0,crowd:0,quiet:true}};}
+      else Y.take={...v,sr,h:highlights(v.voice,sr,v.first,v.last),saved:false};
+      releaseMic();$('busy').classList.remove('on');
+      const h=Y.take.h,party=partyTurn();
+      if(!h.quiet){
+        const row={song_id:'yt:'+Y.id,song_title:Y.name.slice(0,120),own:false,mode:party?'party':'youtube',score:null,cover:+h.cover.toFixed(3),
+          sang_seconds:+h.sung.toFixed(1),finished:Y.ended,song_len:Y.dur?+Y.dur.toFixed(1):(+(Y.p&&Y.p.getDuration&&Y.p.getDuration())||null),
+          low_midi:h.lo!=null?+h.lo.toFixed(1):null,high_midi:h.hi!=null?+h.hi.toFixed(1):null,key_shift:0,lines:[],sharp_flat:null,lag_ms:0,device:device()};
+        setPref('sung',String(+pref('sung','0')+1));
+        recordPerformance(row).then(pinsAfterSong).catch(e=>console.warn('belt: performance',e));
+      }
+      if(party){partyEmit({t:'done',yt:true,song:Y.name,pts:0,score:h.quiet?0:h.crowd,cover:h.quiet?0:h.cover});leave(true);backToParty();return;}
+      setMode('done');paintDone();
+    }catch(e){console.error('belt: youtube finish',e);$('busy').classList.remove('on');leave();toast('Something went wrong with that take. Give it another go.');}
+  },60);
+}
+const device=()=>{const u=navigator.userAgent;return /iPhone|iPad|iPod/.test(u)?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'windows':'other';};
+
+/* ---------- After the song: the crowd, your highlights, and your take over the video ---------- */
+const PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/>';
+function paintDone(){
+  const h=Y.take.h,crowd=CROWD.find(c=>h.crowd>=c[0])[1];
+  $('ytVerdict').textContent=h.quiet?'We couldn’t hear you':crowd;
+  $('ytSub').textContent=h.quiet?'Check that the mic is allowed, then sing out a little louder.':'Hit play to hear your take over the video.';
+  $('ytHigh').textContent=h.hi!=null?noteName(h.hi):'–';
+  $('ytHeld').textContent=h.held>=.3?h.held.toFixed(1)+'s':'–';
+  $('ytTime').textContent=h.sung>=1?fmtLen(h.sung):'–';
+  $('ytStats').classList.remove('go');void $('ytStats').offsetWidth;$('ytStats').classList.add('go');
+  $('ytTake').hidden=h.quiet;$('ytPlayIcon').innerHTML=PLAY;
+  const sv=$('ytSave');sv.hidden=!S.sb||h.quiet;sv.disabled=!!Y.take.saved;sv.textContent=Y.take.saved?'Saved to My songs':'Save this take';
+  const b=$('ytCheer')._b;if(b)poseBelter(b,0,0,performance.now());
+}
+// Your voice follows the video: whenever it plays, your take plays from the same moment.
+let vsrc=null,vbuf=null,vgain=null,vchain=null;
+function stopVoice(){if(vsrc){try{vsrc.stop();}catch(e){}vsrc.disconnect();vsrc=null;}}
+function chain(){
+  if(vchain)return vchain;
+  const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-24;comp.ratio.value=3;comp.knee.value=12;
+  vgain=ctx.createGain();const rv=ctx.createConvolver();rv.buffer=impulse();const send=ctx.createGain();send.gain.value=.16;
+  hp.connect(comp);comp.connect(vgain);vgain.connect(ctx.destination);vgain.connect(send);send.connect(rv);rv.connect(ctx.destination);
+  vchain=hp;return hp;
+}
+function mixGains(){const b=+$('ytBal').value/100;return {music:Math.round(100*Math.min(1,(1-b)*1.6)),voice:Math.min(1,b*1.6)*1.4};}
+function applyMix(){const {music,voice}=mixGains();try{Y.p.setVolume(music);}catch(e){}if(vgain)vgain.gain.setTargetAtTime(voice,ctx.currentTime,.05);}
+let vAt=0,vOff=0,lastCheck=0;
+function followVoice(){
+  if(!Y.take||Y.take.h.quiet||!Y.playing){return;}
+  watchClockDone();
+  const vt=Y.est!=null?ctx.currentTime+Y.est:vNow();
+  if(!vsrc){
+    ensureCtx();if(!vbuf||vbuf._for!==Y.take){vbuf=ctx.createBuffer(1,Y.take.voice.length,ctx.sampleRate);vbuf.getChannelData(0).set(Y.take.voice);vbuf._for=Y.take;}
+    chain();applyMix();vsrc=ctx.createBufferSource();vsrc.buffer=vbuf;vsrc.connect(vchain);vAt=ctx.currentTime+.03;vOff=Math.max(0,vt+.03);
+    if(vOff<vbuf.duration)vsrc.start(vAt,vOff);lastCheck=performance.now();return;
+  }
+  if(performance.now()-lastCheck>500){lastCheck=performance.now();const pos=vOff+(ctx.currentTime-vAt);if(Math.abs(pos-vt)>.12){stopVoice();}} // drifted: restart in step
+}
+function watchClockDone(){
+  const vt=vNow();if(vt===Y.lastVt)return;Y.lastVt=vt;
+  const off=vt-ctx.currentTime;Y.offs=(Y.offs||[]);
+  if(Y.offs.length&&Math.abs(off-med(Y.offs))>.4)Y.offs=[];
+  Y.offs.push(off);if(Y.offs.length>12)Y.offs.shift();
+  Y.est=Y.offs.length>=2?pct([...Y.offs].sort((a,b)=>a-b),.8):null;
+}
+$('ytPlay').onclick=()=>{
+  if(!Y||!Y.p)return;ensureCtx();
+  if(Y.playing){try{Y.p.pauseVideo();}catch(e){}return;}
+  const t=vNow();Y.offs=[];Y.est=null;
+  if(t<Y.take.first-3||t>Y.take.last)try{Y.p.seekTo(Math.max(0,Y.take.first-2),true);}catch(e){}
+  applyMix();try{Y.p.playVideo();}catch(e){}
+  setTimeout(()=>{if(Y&&Y.mode==='done'&&!Y.playing)toast('Tap play on the video to hear your take.');},2500);
+};
+$('ytBal').oninput=applyMix;
+$('ytSave').onclick=async()=>{
+  if(!Y||!Y.take||Y.take.saved)return;
+  const end=Math.min(Y.take.voice.length,Math.ceil((Y.take.last+1)*ctx.sampleRate));
+  const t={songId:'yt:'+Y.id,title:Y.name.slice(0,120),score:null,key:0,blob:toWav(Y.take.voice.subarray(0,end),ctx.sampleRate)};
+  if(!S.user){await kv('put','pending',t);authFor('takes');return;}
+  const b=$('ytSave');b.disabled=true;b.textContent='Saving';
+  try{await uploadTake(t);Y.take.saved=true;b.textContent='Saved to My songs';toast('Saved to My songs');}
+  catch(e){b.disabled=false;b.textContent='Save this take';toast('Couldn’t save. Check your connection and try again.');}
+};
+$('ytAgain').onclick=async()=>{
+  if(!Y)return;const song={id:Y.id,name:Y.name,artist:Y.artist,kara:Y.kara,dur:Y.dur};
+  ensureCtx();const ok=await getMic(true);if(!ok){toast('Belt needs your microphone. Allow it in your browser settings.');return;}stage(song);
+};
+$('ytNew').onclick=()=>{leave();openPicker();};
+
+/* ---------- Leaving ---------- */
+function leave(keepParty){
+  cancelAnimationFrame(raf);stopVoice();stayAwake(false);releaseMic();
+  if(Y){kill(Y.p);Y=null;}$('ytFrame').innerHTML='';
+  if(S.run&&S.run.yt)S.run=null;
+}
+const recorded=()=>S.run&&S.run.chunks?S.run.chunks.reduce((a,c)=>a+c.length,0)/(ctx?ctx.sampleRate:48000):0;
+$('ytQuit').onclick=()=>{
+  if(!Y){openPicker();return;}
+  const out=()=>{const party=inParty();leave();if(party)backToParty();else openPicker();};
+  if(Y.mode==='sing'&&recorded()>15){try{Y.p.pauseVideo();}catch(e){}toast('Leave without your take?',{label:'Leave',ms:5000,fn:out});return;}
+  out();
+};
+$('ytDone').onclick=()=>{if(!Y)return;if(recorded()<2){toast('Tap play on the video and sing first.');return;}finish();};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&Y&&Y.mode==='done'&&Y.playing)try{Y.p.pauseVideo();}catch(e){}});
+
+/* ---------- Opening a saved take from your profile ---------- */
+S.openYtTake=async(path,songId,title)=>{
+  const id=String(songId).slice(3);if(!ID.test(id)){toast('Couldn’t open that take.');return;}
+  ensureCtx();$('busy').classList.add('on');
+  try{
+    const {data,error}=await S.sb.storage.from('takes').download(path);if(error)throw error;
+    const ab=await ctx.decodeAudioData(await data.arrayBuffer()),voice=ab.getChannelData(0),sr=ctx.sampleRate;
+    let first=0,last=voice.length/sr;for(let i=0;i<voice.length;i+=256)if(Math.abs(voice[i])>.01){first=i/sr;break;}
+    for(let i=voice.length-1;i>0;i-=256)if(Math.abs(voice[i])>.01){last=i/sr;break;}
+    const v=new Float32Array(voice);
+    const take={voice:v,first,last,sr,h:highlights(v,sr,first,last),saved:true};
+    $('busy').classList.remove('on');stage({id,name:title||'Your YouTube song',artist:'',kara:true},take);
+  }catch(e){$('busy').classList.remove('on');toast('Couldn’t open that take.');}
+};
+
+// a tile on the home screen too: for lots of people this is the main way in
+MODES.splice(1,0,{id:'youtube',name:'Sing from YouTube',blurb:'Paste a link to any song',start:()=>{S.mode='karaoke';openPicker();setTimeout(openYt,60);}});
+renderModes();
+
+// debug handle for the tests
+setTimeout(()=>{if(window.belt)window.belt.yt={videoId,readTitle,highlights,get session(){return Y;},finish:()=>finish(),open:openYt};},0);

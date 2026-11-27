@@ -156,12 +156,12 @@ export function livePitch(buf,sr){
 // a flat ring for where you are, and a grade chip on a dark plate when a note ends.
 const GR=[['Perfect','#ffd23f'],['Great','#ff8fb3'],['Nice','#7fdcff']];
 const RANGES=[[48,'Bass'],[53,'Baritone'],[58,'Tenor'],[62,'Alto'],[66,'Mezzo'],[99,'Soprano']];
-function drawLane(song,t,lvl){
-  const cv=$('lane'),dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+export function drawLane(song,t,lvl,cv=$('lane')){
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
   const F=(wt,px)=>`${wt} ${px}px "Bricolage Grotesque", system-ui, sans-serif`;
-  const left=40,nowX=left+(w-left)*.09,pps=(w-nowX)/4,X=tt=>nowX+(tt-t)*pps,padT=30,padB=26,bh=9,rr=bh/2;
+  const left=40,at=song.nowAt??.09,nowX=left+(w-left)*at,pps=(at<.5?w-nowX:nowX-left)/(song.span??4),X=tt=>nowX+(tt-t)*pps,padT=30,padB=26,bh=9,rr=bh/2;
   let lo=song.minM-1.5,hi=song.maxM+1.5;
   if(song.own){ // the lane never moves: one range for the whole song, set by where nearly all its notes sit
     if(S.run.rlo==null){const ms=song.notes.map(n=>n.midi).sort((a,b)=>a-b);let a=ms[Math.floor(ms.length*.02)]??song.minM,b=ms[Math.ceil(ms.length*.98)-1]??song.maxM;
@@ -196,7 +196,7 @@ function drawLane(song,t,lvl){
   }
   if(segs.length){const e=segs[segs.length-1],lastP=S.run.trail[S.run.trail.length-1];if(lastP&&lastP.m!=null){ // ease the last stretch onto the live dot
     tipY=e[e.length-1][1];}}
-  const fade=g.createLinearGradient(X(t-1.5),0,nowX,0);fade.addColorStop(0,'rgba(29,22,49,0)');fade.addColorStop(.45,'rgba(29,22,49,.55)');fade.addColorStop(1,'rgba(29,22,49,1)');
+  const fade=g.createLinearGradient(X(t-(song.trail??1.5)),0,nowX,0);fade.addColorStop(0,'rgba(29,22,49,0)');fade.addColorStop(.45,'rgba(29,22,49,.55)');fade.addColorStop(1,'rgba(29,22,49,1)');
   g.strokeStyle=fade;g.lineWidth=3;g.lineCap='round';g.lineJoin='round';g.beginPath();
   for(const sg of segs){if(sg.length<2)continue;g.moveTo(sg[0][0],sg[0][1]);for(let i=1;i<sg.length-1;i++){const mx=(sg[i][0]+sg[i+1][0])/2,my=(sg[i][1]+sg[i+1][1])/2;g.quadraticCurveTo(sg[i][0],sg[i][1],mx,my);}const e=sg[sg.length-1];g.lineTo(e[0],e[1]);}
   g.stroke();g.restore();
@@ -410,7 +410,7 @@ export async function pinsAfterSong(){
   let r;try{r=await checkPins();}catch(e){return console.warn('belt: pins',e);}
   if(!r.fresh.length&&!r.first)return;
   const t0=Date.now();
-  const wait=()=>{const up=['result','party'].find(id=>$(id).classList.contains('on'))&&!document.querySelector('.sheet.on');
+  const wait=()=>{const up=['result','party','yt'].find(id=>$(id).classList.contains('on'))&&!document.querySelector('.sheet.on');
     if(up){setTimeout(()=>{if(r.fresh.length)celebrate(r.fresh);else toast(`You’ve already earned ${r.first} pins. They’re on your profile.`);},1400);}
     else if(Date.now()-t0<20000)setTimeout(wait,400);};
   wait();

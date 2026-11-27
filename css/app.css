@@ -662,3 +662,60 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 .panel .pinb{width:100%;max-width:56px;height:auto;aspect-ratio:1}
 .panel .pinb .pin{width:100%;height:100%}
 .panel .v-kicker{display:none}
+
+/* Sing from YouTube: the link sheet */
+.alt-row{display:flex;justify-content:center;flex-wrap:wrap;gap:2px}
+.own-btn svg{width:20px;height:20px;vertical-align:-5px;margin-right:6px;fill:var(--ink)}
+.yt-link{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:18px;background:rgba(29,22,49,.07);box-shadow:inset 0 0 0 1.5px rgba(29,22,49,.12)}
+.yt-link:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
+.yt-link input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:17px;font-weight:600;color:var(--ink);outline:none;min-height:44px}
+.yt-link input::placeholder{color:rgba(29,22,49,.45)}
+.yt-link button{flex:none;min-height:44px;padding:0 16px;border-radius:13px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:800}
+.yt-found{display:flex;align-items:center;gap:12px}
+.yt-found img{width:112px;height:63px;border-radius:12px;object-fit:cover;background:rgba(29,22,49,.1);flex:none}
+.yt-found div{display:grid;gap:3px;min-width:0}
+.yt-found b{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yt-found small{font-size:14px;font-weight:600;opacity:.65}
+.yt-found.wait b{opacity:.55}
+.yt-msg{font-size:15px;font-weight:600;line-height:1.4;color:rgba(29,22,49,.72)}
+.yt-msg:empty{display:none}
+.yt-msg.warn{color:#9a3d00}
+.yt-cancel{align-self:center;font-size:16px;font-weight:700;padding:10px 18px;color:var(--ink);opacity:.7}
+.yt-probe{position:fixed;left:0;bottom:0;width:320px;height:180px;opacity:.01;pointer-events:none;z-index:-1} /* on screen (browsers pause video that is off it), behind everything */
+
+/* Sing from YouTube: the stage, then your highlights under the same video */
+#yt{background:var(--song);color:var(--ink);overflow-y:auto;gap:12px}
+.yt-frame{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#0b0816;box-shadow:0 18px 36px -18px rgba(29,22,49,.7);flex:none}
+.yt-frame iframe,.yt-frame > div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-sing,.yt-res{display:none;flex-direction:column;gap:12px}
+#yt[data-mode=sing] .yt-sing,#yt[data-mode=load] .yt-sing,#yt[data-mode=busy] .yt-sing{display:flex;flex:1}
+#yt[data-mode=done] .yt-res{display:flex}
+#yt:not([data-mode=sing]) .micm{display:none}
+#yt[data-mode=done] .sing-title .mini{display:none}
+.yt-live{display:flex;align-items:center;gap:16px;min-height:96px}
+.yt-live .av{width:88px;height:88px;box-shadow:0 0 0 3px rgba(29,22,49,.85),0 12px 22px -10px rgba(29,22,49,.55)}
+.yt-live .av svg{width:80px;height:94px}
+.yt-hint{flex:1;font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-wrap:balance}
+#yt .lanebox{margin:0 -6px;flex:1 1 150px;min-height:140px;max-height:190px}
+#ytDone{margin-top:auto}
+.yt-song{font-size:15px;font-weight:800;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#yt .cheer{margin-top:4px}
+#yt .cheer .av{box-shadow:0 0 0 3px var(--ink),0 14px 24px -10px rgba(29,22,49,.55)}
+#yt .verdict{font-size:clamp(28px,8.2vw,40px)}
+#yt .sub{color:rgba(29,22,49,.72);margin:0;font-size:16px}
+.yt-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.yt-stats div{border-radius:18px;padding:12px 12px 11px;min-height:86px;display:flex;flex-direction:column;justify-content:space-between;background:rgba(29,22,49,.1)}
+.yt-stats b{font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yt-stats span{font-size:13px;font-weight:700;opacity:.7;margin-top:8px}
+.yt-stats.go div{animation:rsIn .55s cubic-bezier(.22,1,.36,1) backwards}
+.yt-stats.go div:nth-child(2){animation-delay:.08s}.yt-stats.go div:nth-child(3){animation-delay:.16s}
+@media (prefers-reduced-motion: reduce){.yt-stats.go div{animation:none}}
+.yt-take{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:22px;background:rgba(29,22,49,.1)}
+#yt .play{background:var(--ink);color:var(--paper)}
+#yt .bal{color:rgba(29,22,49,.7)}
+#yt input[type=range]{accent-color:var(--ink)}
+#yt .actions{padding-top:6px}
+.yt-hint.is-note{display:grid;gap:2px}
+.yt-hint.is-note b{font-size:44px;font-weight:800;letter-spacing:-.05em;line-height:.95;font-variant-numeric:tabular-nums}
+.yt-hint.is-note small{font-size:14px;font-weight:700;opacity:.65}
+#yt .lanebox{max-height:300px}
