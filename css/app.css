@@ -951,3 +951,4 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .micm{background:rgba(20,16,31,.78);padding:4px 6px;border-radius:8px;height:24px;box-sizing:border-box;gap:2.5px}
 .micm i{background:rgba(255,255,255,.4)}
 #yt .micm i{background:rgba(255,255,255,.4)}
+.ask .ask-leave{font-size:16px;font-weight:700;color:rgba(29,22,49,.62);padding:10px 14px;margin-top:-2px}

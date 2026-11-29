@@ -501,7 +501,7 @@ const recorded=()=>S.run&&S.run.chunks?S.run.chunks.reduce((a,c)=>a+c.length,0)/
 $('ytQuit').onclick=()=>{
   if(!Y){openPicker();return;}
   const out=()=>{const party=inParty();leave();if(party)backToParty();else openPicker();};
-  if(Y.mode==='sing'&&recorded()>15){try{Y.p.pauseVideo();}catch(e){}askLeave(true,out);return;}
+  if(Y.mode==='sing'&&recorded()>=2){try{Y.p.pauseVideo();}catch(e){}askLeave(true,out);return;} // once you've sung a little, it pauses and asks
   out();
 };
 // "Leave this song?" in the middle of the screen, so it can't be missed
@@ -509,6 +509,7 @@ let leaveFn=null;
 function askLeave(on,fn){const a=$('ytLeave');if(on){leaveFn=fn;a.classList.add('on');setTimeout(()=>$('ytStay').focus(),60);}else{a.classList.remove('on');leaveFn=null;}}
 $('ytStay').onclick=()=>{askLeave(false);try{Y&&Y.p.playVideo();}catch(e){}};
 $('ytGoAway').onclick=()=>{const f=leaveFn;askLeave(false);if(f)f();};
+$('ytFinishNow').onclick=()=>{askLeave(false);finish();}; // finish early: your highlights for what you sang
 $('ytLeave').addEventListener('click',e=>{if(e.target===$('ytLeave'))$('ytStay').click();});
 $('ytDone').onclick=()=>{if(!Y)return;if(recorded()<2){toast('Tap play on the video and sing first.');return;}finish();};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&Y&&Y.mode==='done'&&Y.playing)try{Y.p.pauseVideo();}catch(e){}});
