@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=106d23f256">
+<link rel="stylesheet" href="/css/app.css?v=b0344e0131">
 </head>
 <body>
 
@@ -67,6 +67,7 @@
         <h3>Your setlist is empty</h3>
         <p>Belt sings along to anything you love. Add a song from YouTube or your phone, and it’ll be waiting right here.</p>
         <button class="btn ink" id="emptyAdd">Add your first song</button>
+        <button class="text-btn empty-how" id="emptyHow">How does Belt work?</button>
       </div>
     </div>
     <div class="drum" id="drum" aria-hidden="true"></div>
@@ -396,6 +397,24 @@
   <button class="text-btn" id="addClose">Not now</button>
 </div>
 
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welT" aria-describedby="welSub" hidden>
+  <div class="wel-card">
+    <div class="wel-hero" aria-hidden="true">
+      <i class="wel-spark s1"></i><i class="wel-spark s2"></i><i class="wel-spark s3"></i><i class="wel-note n1">♪</i><i class="wel-note n2">♫</i>
+      <span class="wel-me"><svg class="belter" data-me="1" viewBox="0 -4 120 140"></svg></span>
+    </div>
+    <h3 id="welT">Welcome to Belt</h3>
+    <p class="wel-sub" id="welSub">Karaoke anywhere. Here’s how it works.</p>
+    <ol class="wel-steps">
+      <li style="--c:#ff5d8f"><span class="wel-n" aria-hidden="true">1</span><div><b>Add a song</b><small>Paste a YouTube link, or pick a song from your phone. MP3, M4A, WAV and AAC files all work.</small></div></li>
+      <li style="--c:#ffb547"><span class="wel-n" aria-hidden="true">2</span><div><b>Sing along</b><small>The words scroll by and Belt listens. No experience needed.</small></div></li>
+      <li style="--c:#3ddc97"><span class="wel-n" aria-hidden="true">3</span><div><b>See how you did</b><small>Get your score and hear yourself back. Your songs stay saved here for next time.</small></div></li>
+    </ol>
+    <button class="btn ink wel-go" id="welGo">Let’s Belt!</button>
+    <button class="text-btn" id="welLater">I’ll look around first</button>
+  </div>
+</div>
+
 <div class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <h3 id="authTitle">Keep your takes</h3>
   <p class="sheet-meta" id="authSub">Sign in once and your saved takes will be here next time.</p>
@@ -463,11 +482,11 @@
   "/js/echo.js": "/js/echo.js?v=9b5740f850",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/modes.js": "/js/modes.js?v=362866ff8b",
-  "/js/nav.js": "/js/nav.js?v=55d3818b39",
+  "/js/nav.js": "/js/nav.js?v=957a92d899",
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=e69929ea21",
   "/js/party.js": "/js/party.js?v=006f4699d3",
-  "/js/picker.js": "/js/picker.js?v=34704a9b76",
+  "/js/picker.js": "/js/picker.js?v=aa4fe1809f",
   "/js/profile.js": "/js/profile.js?v=37e7d1e775",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
   "/js/results.js": "/js/results.js?v=df044431ae",
@@ -478,7 +497,7 @@
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
   "/js/tv.js": "/js/tv.js?v=f21badf03e",
   "/js/util.js": "/js/util.js?v=abe7cbd66f",
-  "/js/youtube.js": "/js/youtube.js?v=7e3fa34f38"
+  "/js/youtube.js": "/js/youtube.js?v=0b601a6335"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4e72fcb6c4"></script>

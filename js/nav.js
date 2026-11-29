@@ -2,7 +2,7 @@ import {S} from './state.js';
 import {inParty,openParty,partyBack} from './party.js';
 import {$} from './util.js';
 import {show} from './audio.js';
-import {openPicker,paintAuth,paintTonight,renderChips} from './picker.js';
+import {closeWelcome,openPicker,paintAuth,paintTonight,renderChips} from './picker.js';
 import {closeQuit,closeSheet} from './stage.js';
 import {stopMix} from './results.js';
 import {SONG_BY_ID,closeAuth,closeCast} from './account.js';
@@ -28,6 +28,7 @@ function syncGuard(){
 }
 function goBack(){
   const open=id=>$(id).classList.contains('on');
+  if(!$('welcome').hidden)return closeWelcome();
   if(open('quitSheet'))return closeQuit();
   if(open('ownSheet'))return closeOwn();
   if(open('addSheet'))return closeAdd();

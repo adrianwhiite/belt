@@ -201,7 +201,9 @@ export function renderWheel(keep){
   const all=[...CATALOG,...ytSaved()];
   // nothing here yet: an empty stage that says how to fill it (unless a YouTube link was just pasted into the search)
   const empty=!all.length&&!link;$('pick').classList.toggle('no-songs',empty);
-  if(empty){drum.innerHTML='';wheel.innerHTML='';rows=[];focusIdx=-1;VIEW=[];paintPreview(null);return;}
+  if(empty){drum.innerHTML='';wheel.innerHTML='';rows=[];focusIdx=-1;VIEW=[];paintPreview(null);
+    if(pref('welcomed','0')!=='1'&&$('pick').classList.contains('on'))setTimeout(()=>{if($('pick').classList.contains('on')&&$('pick').classList.contains('no-songs'))openWelcome();},450);
+    return;}
   const base=S.filter==='ready'?all.filter(ready):S.filter==='all'?all:S.filter==='YouTube'?ytSaved():all.filter(c=>genreOf(c)===S.filter);
   if(link)VIEW=[link]; // a pasted YouTube link becomes the song
   else if(query){VIEW=base.map(c=>[c,matchScore(c,query)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}
@@ -363,3 +365,23 @@ export function paintAuth(){const inn=!!S.user;$('homeMe').hidden=!inn;$('homeSi
 
 // the record and its glow hang off the right edge on purpose; never let that scroll the picker sideways
 $('pick').addEventListener('scroll',e=>{if(e.target.scrollLeft)e.target.scrollLeft=0;});
+
+// First visit: a short welcome that says how Belt works. It comes back from "How does Belt work?".
+let welFrom=null;
+export function openWelcome(){
+  const w=$('welcome');if(!w.hidden)return;
+  welFrom=document.activeElement;w.hidden=false;paintMe();
+  requestAnimationFrame(()=>{w.classList.add('on');$('welGo').focus({preventScroll:true});});
+}
+export function closeWelcome(then){
+  const w=$('welcome');if(w.hidden)return;setPref('welcomed','1');w.classList.remove('on');
+  setTimeout(()=>{w.hidden=true;if(then)then();else if(welFrom&&welFrom.focus)welFrom.focus();},reduceMotion?0:220);
+}
+$('welGo').onclick=()=>closeWelcome(()=>S.yt&&S.yt.openAdd());
+$('welLater').onclick=()=>closeWelcome();
+$('emptyHow').onclick=openWelcome;
+$('welcome').addEventListener('click',e=>{if(e.target.id==='welcome')closeWelcome();});
+$('welcome').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();closeWelcome();}
+  else if(e.key==='Tab'){const f=[$('welGo'),$('welLater')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+2)%2].focus();}
+});

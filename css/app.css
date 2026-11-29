@@ -982,3 +982,39 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .yt-counts{display:flex;gap:8px;margin:10px 0 2px}
 .yt-counts span{flex:1;display:flex;flex-direction:column;gap:1px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.07);font-size:12.5px;font-weight:700;color:rgba(255,255,255,.6)}
 .yt-counts b{font-size:20px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* First visit: a welcome card in the middle of the screen, three steps and one big button */
+.welcome{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));
+  background:rgba(10,6,22,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .22s}
+.welcome[hidden]{display:none}
+.welcome.on{opacity:1}
+.wel-card{position:relative;width:100%;max-width:420px;max-height:100%;overflow-y:auto;background:var(--paper);color:var(--ink);border-radius:32px;padding:0 22px 14px;
+  display:flex;flex-direction:column;gap:6px;box-shadow:0 30px 70px -24px rgba(0,0,0,.6);transform:translateY(18px) scale(.96);transition:transform .38s cubic-bezier(.34,1.4,.64,1)}
+.welcome.on .wel-card{transform:none}
+.wel-card :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wel-hero{position:relative;height:172px;margin:0 -22px 8px;border-radius:32px 32px 0 0;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 110%,#ffd27a 0,#ff8a5c 38%,#ff5d8f 62%,#7b5cff 100%)}
+.wel-hero::after{content:"";z-index:2;position:absolute;left:-10%;right:-10%;bottom:-38px;height:70px;border-radius:50%;background:var(--paper)}
+.wel-me{position:absolute;left:50%;bottom:8px;width:118px;height:138px;margin-left:-59px;z-index:1;filter:drop-shadow(0 10px 14px rgba(29,22,49,.28));animation:welBob 3s ease-in-out infinite}
+.wel-me svg{width:100%;height:100%;display:block}
+@keyframes welBob{50%{transform:translateY(-5px) rotate(-2deg)}}
+.wel-note{position:absolute;font-style:normal;font-size:30px;font-weight:800;color:#fff;opacity:.9;animation:welFloat 3.4s ease-in-out infinite}
+.wel-note.n1{left:18%;top:30px}.wel-note.n2{right:17%;top:48px;font-size:26px;animation-delay:-1.6s}
+@keyframes welFloat{50%{transform:translateY(-8px) rotate(8deg)}}
+.wel-spark{position:absolute;width:14px;height:14px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:.85}
+.wel-spark.s1{left:10%;top:82px}.wel-spark.s2{right:9%;top:22px;width:18px;height:18px}.wel-spark.s3{left:34%;top:14px;width:10px;height:10px;opacity:.7}
+@media (prefers-reduced-motion: reduce){.wel-me,.wel-note{animation:none}.wel-card{transition:none}}
+.wel-card h3{font-size:31px;font-weight:800;letter-spacing:-.04em;line-height:1.05;text-align:center}
+.wel-sub{font-size:16px;font-weight:600;color:rgba(29,22,49,.66);text-align:center;margin-bottom:6px}
+.wel-steps{list-style:none;margin:4px 0 12px;padding:0;display:flex;flex-direction:column;gap:4px;position:relative}
+.wel-steps li{position:relative;display:flex;gap:14px;align-items:flex-start;padding:8px 2px}
+/* a dotted thread joining the steps */
+.wel-steps li:not(:last-child)::before{content:"";position:absolute;left:19px;top:50px;bottom:-10px;border-left:2px dotted rgba(29,22,49,.22)}
+.wel-n{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:#fff;font-size:19px;font-weight:800;transform:rotate(-5deg);
+  box-shadow:0 6px 12px -6px var(--c)}
+.wel-steps li:nth-child(2) .wel-n{transform:rotate(4deg)}
+.wel-steps b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-top:1px}
+.wel-steps small{display:block;font-size:15px;font-weight:600;color:rgba(29,22,49,.66);line-height:1.38;margin-top:2px;text-wrap:pretty}
+.btn.wel-go{font-size:21px;font-weight:800;min-height:62px;background:linear-gradient(100deg,#e5306a,#f0582f);color:#fff;text-shadow:0 1px 2px rgba(120,20,40,.25);box-shadow:0 14px 26px -14px #ff5d8f}
+.empty-how{margin-top:2px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+@media (max-height:640px){.wel-hero{height:112px}.wel-me{width:96px;height:112px;margin-left:-48px}.wel-steps small{font-size:14px}}

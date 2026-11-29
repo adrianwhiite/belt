@@ -181,7 +181,7 @@ $('addGo').onclick=async()=>{if(!addPick)return;const p=addPick;if(await singYT(
 
 S.yt={
   saved:()=>saved().map(x=>({...x,name:songTitle(x.name,x.artist)})).map(x=>{const e=entry('v:'+x.id,()=>({yt:{id:x.id},color:colorOf(x.id)}));playable(e,x);return e;}),
-  linkItem,choose,
+  linkItem,choose,openAdd,
 };
 
 /* ---------- The words: Belt finds them from the song's name and artist ---------- */
