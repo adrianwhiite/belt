@@ -270,7 +270,9 @@ function playMix(from,until){
   ensureCtx();stopMix();
   const {song,voice}=S.last;
   if(!IR)IR={short:impulseLen(1.2,3),long:impulseLen(3.2,2.2)};
-  const vb=ctx.createBuffer(1,voice.length,ctx.sampleRate);vb.copyToChannel?vb.copyToChannel(voice,0):vb.getChannelData(0).set(voice);
+  // an even level: quiet takes come up, loud ones come down, so the voice sits the same against the music every time
+  if(S.last.lvl==null){let pk=0;for(let i=0;i<voice.length;i+=2){const x=Math.abs(voice[i]);if(x>pk)pk=x;}S.last.lvl=pk>1e-4?Math.min(4,.7/pk):1;}
+  const vb=ctx.createBuffer(1,voice.length,ctx.sampleRate),vd=vb.getChannelData(0),lvl=S.last.lvl;for(let i=0;i<voice.length;i++)vd[i]=voice[i]*lvl;
   const b=ctx.createBufferSource();b.buffer=S.tracks.back;
   const v=ctx.createBufferSource();v.buffer=vb;
   const gb=ctx.createGain(),gv=ctx.createGain(),{music,voice:vg}=balGains();gb.gain.value=music;gv.gain.value=vg;
@@ -282,8 +284,10 @@ function playMix(from,until){
   const dl=ctx.createDelay(1);dl.delayTime.value=.28;const fb=ctx.createGain();fb.gain.value=.3;
   // everything plays into the room: music, voice and the voice's own effects
   const R=ROOMS[roomName],room=ctx.createGain(),muff=bq('lowpass',R.lp,.7),rDry=ctx.createGain(),rWet=ctx.createGain();
-  rDry.gain.value=R.dry;rWet.gain.value=R.wet;room.connect(muff);muff.connect(rDry);rDry.connect(ctx.destination);
-  if(R.ir){const cv=ctx.createConvolver();cv.buffer=roomImpulse(roomName);muff.connect(cv);cv.connect(rWet);rWet.connect(ctx.destination);}
+  // a limiter at the very end: music, voice and reverb together can add up past full volume, and that clips (crackles)
+  const lim=ctx.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;lim.connect(ctx.destination);
+  rDry.gain.value=R.dry;rWet.gain.value=R.wet;room.connect(muff);muff.connect(rDry);rDry.connect(lim);
+  if(R.ir){const cv=ctx.createConvolver();cv.buffer=roomImpulse(roomName);muff.connect(cv);cv.connect(rWet);rWet.connect(lim);}
   b.connect(gb);gb.connect(room);
   v.connect(hp);hp.connect(lp);lp.connect(low);low.connect(pres);pres.connect(air);air.connect(comp);comp.connect(gv);gv.connect(room);
   gv.connect(sShort);sShort.connect(rvS);rvS.connect(room);

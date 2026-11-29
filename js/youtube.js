@@ -11,6 +11,7 @@ import {songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseMic,show,stayAwake} from './audio.js';
 import {buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview} from './picker.js';
 import {getJSON,pickOwnFile} from './own-setup.js';
+import {polish} from './echo.js';
 import {parseLRC} from './own.js';
 import {esc} from './util.js';
 import {btTip,drawLane,livePitch,pinsAfterSong} from './stage.js';
@@ -353,8 +354,10 @@ function voiceOnVideo(){
     const vt=c.at+off-comp;placed.push([vt,c]);first=Math.min(first,vt);last=Math.max(last,vt+c.length/sr);
   }
   if(!placed.length)return null;
-  const voice=new Float32Array(Math.ceil((last+1)*sr));
-  for(const [vt,c] of placed){const i0=Math.round(vt*sr);for(let i=0;i<c.length;i++){const j=i0+i;if(j>=0&&j<voice.length)voice[j]=c[i];}}
+  const voice=new Float32Array(Math.ceil((last+1)*sr)),gaps=[];let prevEnd=null;
+  for(const [vt,c] of placed){const i0=Math.round(vt*sr);if(prevEnd!=null&&Math.abs(i0-prevEnd)>8)gaps.push(i0);prevEnd=i0+c.length;
+    for(let i=0;i<c.length;i++){const j=i0+i;if(j>=0&&j<voice.length)voice[j]=c[i];}}
+  try{polish(voice,sr,gaps);}catch(e){console.warn('belt: polish',e);}
   return {voice,first:Math.max(0,first),last};
 }
 export function highlights(voice,sr,first,last){
@@ -432,7 +435,7 @@ function followVoice(){
   watchClockDone();
   const vt=Y.est!=null?ctx.currentTime+Y.est:vNow();
   if(!vsrc){
-    ensureCtx();if(!vbuf||vbuf._for!==Y.take){vbuf=ctx.createBuffer(1,Y.take.voice.length,ctx.sampleRate);vbuf.getChannelData(0).set(Y.take.voice);vbuf._for=Y.take;}
+    ensureCtx();if(!vbuf||vbuf._for!==Y.take){vbuf=ctx.createBuffer(1,Y.take.voice.length,ctx.sampleRate);const v=Y.take.voice,d=vbuf.getChannelData(0);let pk=0;for(let i=0;i<v.length;i+=2)pk=Math.max(pk,Math.abs(v[i]));const k=pk>1e-4?Math.min(4,.7/pk):1;for(let i=0;i<v.length;i++)d[i]=v[i]*k;vbuf._for=Y.take;}
     chain();applyMix();vsrc=ctx.createBufferSource();vsrc.buffer=vbuf;vsrc.connect(vchain);vAt=ctx.currentTime+.03;vOff=Math.max(0,vt+.03);
     if(vOff<vbuf.duration)vsrc.start(vAt,vOff);lastCheck=performance.now();return;
   }

@@ -27,6 +27,14 @@ async def main():
         c.ok(r['ms']<4000,f"quick enough: {r['ms']:.0f} ms for 24 seconds")
         c.ok(r['quiet'] is None or r['quiet']>20,f"leaves a clean recording alone ({r['quiet']})")
         c.ok(abs(r['pt'][0]-.3)<1e-3 and r['pt'][1]==48000,f"what Belt played, as one track at the recording's rate {r['pt']}")
+        p=await pg.evaluate("""async()=>{const {polish}=await import('/js/echo.js');const sr=48000,n=sr*6,v=new Float32Array(n);let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647*2-1;
+          for(let i=0;i<n;i++)v[i]=.01*r(); // hiss
+          for(let i=sr;i<3*sr;i++)v[i]+=.3*Math.sin(2*Math.PI*220*i/sr); // a sung line
+          for(let i=4*sr;i<4*sr+200;i++)v[i]=.5; // a jump where audio went missing
+          const rms=(a,b)=>{let e=0;for(let i=a;i<b;i++)e+=v[i]*v[i];return Math.sqrt(e/(b-a));};
+          const hiss0=rms(3.4*sr,3.9*sr),line0=rms(1.5*sr,2.5*sr);polish(v,sr,[4*sr]);
+          return {hiss:20*Math.log10(rms(3.4*sr,3.9*sr)/hiss0),line:20*Math.log10(rms(1.5*sr,2.5*sr)/line0),click:Math.abs(v[4*sr])};}""")
+        c.ok(p['hiss']<-12 and abs(p['line'])<1 and p['click']<.01,f"listening back: hiss between lines down {p['hiss']:.0f} dB, the singing untouched ({p['line']:.1f} dB), no click where audio went missing")
         c.ok(not pg.errs,'no page errors '+str(pg.errs[:2]));await b.close()
     if srv:srv.terminate()
     return c.done()

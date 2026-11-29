@@ -77,16 +77,19 @@ export function cancelMusic(mic,ref,sr,opts={}){
   for(let b=0;b<nb;b++)for(let k=0;k<K;k++){let xr=0,xi=0,rr=0;for(let c=Math.max(0,b-1);c<=Math.min(nb-1,b+1);c++){const w=c===b?2:1;xr+=w*Sxr[c*K+k];xi+=w*Sxi[c*K+k];rr+=w*Srr[c*K+k];}
     const den=rr+1e-9;Hr[b*K+k]=xr/den;Hi[b*K+k]=xi/den;}
   // pass 2: subtract the music as the mic heard it, then turn down what's left of it, and put the sound back together
-  const out=new Float32Array(mic.length),Er=new Float64Array(K),Ei=new Float64Array(K),over=opts.over??1.6,floor=opts.floor??.12;
+  const out=new Float32Array(mic.length),Er=new Float64Array(K),Ei=new Float64Array(K),G=new Float64Array(K).fill(1),gr=new Float64Array(K),over=opts.over??1.1,floor=opts.floor??.3;
   let before=0,after=0;
   for(let f=0;f<frames;f++){
     spectra(f);const b=(f/B|0)*K;
+    // Turning bands down on their own, moment to moment, leaves a sparkly "static" (musical noise). So the turn-down is
+    // smoothed: across neighbouring bands, quick to recover when you sing, slow to clamp down, and never below a floor.
     for(let k=0;k<K;k++){
       split(k,M,R);const yr=Hr[b+k]*R[0]-Hi[b+k]*R[1],yi=Hr[b+k]*R[1]+Hi[b+k]*R[0];
-      let er=M[0]-yr,ei=M[1]-yi;const ye=yr*yr+yi*yi,ee=er*er+ei*ei;
-      const g=Math.max(floor,Math.min(1,1-over*ye/(ee+ye+1e-12)));er*=g;ei*=g;
-      Er[k]=er;Ei[k]=ei;before+=M[0]*M[0]+M[1]*M[1];after+=er*er+ei*ei;
+      const er=M[0]-yr,ei=M[1]-yi,ye=yr*yr+yi*yi,ee=er*er+ei*ei;
+      Er[k]=er;Ei[k]=ei;gr[k]=Math.max(floor,Math.min(1,1-over*ye/(ee+ye+1e-12)));before+=M[0]*M[0]+M[1]*M[1];
     }
+    for(let k=0;k<K;k++){const g=(gr[Math.max(0,k-2)]+gr[Math.max(0,k-1)]+2*gr[k]+gr[Math.min(K-1,k+1)]+gr[Math.min(K-1,k+2)])/6;
+      G[k]=g>G[k]?G[k]+.6*(g-G[k]):G[k]+.15*(g-G[k]);Er[k]*=G[k];Ei[k]*=G[k];after+=Er[k]*Er[k]+Ei[k]*Ei[k];}
     for(let k=0;k<K;k++){re[k]=Er[k];im[k]=Ei[k];}for(let k=1;k<N/2;k++){re[N-k]=Er[k];im[N-k]=-Ei[k];}
     im[0]=0;im[N/2]=0;fft(P,re,im,true);const o=f*H;for(let i=0;i<N;i++){const j=o+i;if(j<out.length)out[j]+=re[i]*win[i];}
   }
@@ -101,4 +104,23 @@ export function playedTrack(tracks,guideGain,sr,len){
     for(let i=0;i<len;i++){const x=i*step,j=x|0,t=x-j;if(j+1>=buf.length)break;let v=0;for(let c=0;c<ch;c++)v+=data[c][j]*(1-t)+data[c][j+1]*t;ref[i]+=gain*v/ch;}};
   add(tracks.back,1);add(tracks.guide,guideGain);
   return ref;
+}
+
+// A take, tidied for listening back: no clicks where the phone dropped a moment of audio, no low rumble, and
+// the hiss between your lines faded down (gently, so breaths and soft starts stay). Your singing itself isn't touched.
+export function polish(v,sr,gaps=[]){
+  // 1. clicks: fade 3ms out and in around every join where audio went missing
+  const f=Math.round(.003*sr);
+  for(const g of gaps){for(let i=0;i<f;i++){const w=i/f,a=g-f+i,b=g+i;if(a>=0&&a<v.length)v[a]*=1-w;if(b>=0&&b<v.length)v[b]*=w;}}
+  // 2. rumble: a gentle high-pass at 70Hz (car and handling noise lives down there; voices don't)
+  {const rc=1/(2*Math.PI*70),dt=1/sr,al=rc/(rc+dt);let y=0,x0=0;for(let i=0;i<v.length;i++){const x=v[i];y=al*(y+x-x0);x0=x;v[i]=y;}}
+  // 3. between lines: a soft gate. The quietest stretches tell us how loud the background is; anything near that level fades down
+  const hop=Math.round(sr/100),n=Math.floor(v.length/hop);if(n<50)return v;
+  const lv=new Float32Array(n);for(let j=0;j<n;j++){let e=0;for(let i=j*hop;i<(j+1)*hop;i++)e+=v[i]*v[i];lv[j]=Math.sqrt(e/hop);}
+  const s=[...lv].filter(x=>x>1e-5).sort((a,b)=>a-b);if(s.length<50)return v;
+  const noise=s[Math.floor(s.length*.15)],open=noise*4,shut=noise*1.6;
+  let g=1;const gain=new Float32Array(n);
+  for(let j=0;j<n;j++){const want=lv[j]>=open?1:lv[j]<=shut?.12:.12+.88*(lv[j]-shut)/(open-shut);g=want>g?g+(want-g)*.7:g+(want-g)*.08;gain[j]=g;}
+  for(let j=0;j<n;j++){const a=gain[j],b=gain[Math.min(n-1,j+1)];for(let i=0;i<hop;i++){const k=j*hop+i;v[k]*=a+(b-a)*i/hop;}}
+  return v;
 }

@@ -6,7 +6,7 @@ import {analyser,cache,ctx,detectPitch,ensureCtx,fakeVoice,fold,getMic,micStream
 import {AUTH,GENRE,INK,fmtLen,lenOf,poseBelter,rememberTake,resumePreview,stopPreview} from './picker.js';
 import {showResults,stopMix} from './results.js';
 import {toast} from './account.js';
-import {cancelMusic,playedTrack} from './echo.js';
+import {cancelMusic,playedTrack,polish} from './echo.js';
 import {MELODY_V,buildOwnLines,extractMelody,fakePlan,fakeVoiceOwn,loadOwnTracks,ownLive,paintMood,scoreOwn,setRange} from './own.js';
 import {getJSON,saveOwnPatch} from './own-setup.js';
 import {pickVocal} from './ai.js';
@@ -383,15 +383,16 @@ function finish(){
     else{
       const total=Math.ceil(song.dur*sr);voice=new Float32Array(total);
       const comp=(ctx.outputLatency||0)+(ctx.baseLatency||0)+(r.inLat||0);
-      let i0=Math.round(((r.recT??r.startAt)-r.startAt-comp)*sr),drops=0;
+      let i0=Math.round(((r.recT??r.startAt)-r.startAt-comp)*sr),drops=0;const gaps=[];
       for(const c of r.chunks){ // place each chunk by its own clock time; if the phone dropped some audio, leave a gap there
-        if(c.at!=null){const want=Math.round((c.at-r.startAt-comp)*sr);if(Math.abs(want-i0)>c.length*.5){i0=want;drops++;}}
+        if(c.at!=null){const want=Math.round((c.at-r.startAt-comp)*sr);if(Math.abs(want-i0)>c.length*.5){i0=want;drops++;gaps.push(want);}}
         for(let i=0;i<c.length;i++){const j=i0+i;if(j>=0&&j<total)voice[j]=c[i];}i0+=c.length;}
       // phones don't report every delay (Bluetooth, the mic itself), so line your voice up with the song by ear
       lag=voiceLag(voice,S.tracks,sr);console.log('belt take: drops',drops,'lag',lagInfo);
       // the speaker's music is in the recording too: take it back out (not needed with headphones)
       if(!r.hear){try{const clean=cancelMusic(voice,playedTrack(S.tracks,r.guideGain,sr,total),sr);
         if(clean){console.log('belt take: music removed',clean.removedDb.toFixed(1),'dB, arrived',Math.round(clean.delay/sr*1000),'ms late');voice=clean;}}catch(e){console.warn('belt: music removal',e);}}
+      try{polish(voice,sr,gaps);}catch(e){console.warn('belt: polish',e);}
       if(lag){const v2=new Float32Array(total);if(lag>0)v2.set(voice.subarray(lag));else v2.set(voice.subarray(0,total+lag),-lag);voice=v2;}
     }
     const until=r.stopT??null,sc=scoreTake(song,voice,sr,until);
