@@ -1,6 +1,7 @@
 import {S} from './state.js';
 import {rotateFacts} from './facts.js';
 import {$,esc} from './util.js';
+import {songTitle} from './titles.js';
 import {cache,ctx,ensureCtx} from './audio.js';
 import {CATALOG,VIEW,focusIdx,hay,nq,paintTonight,renderChips,renderWheel,updateCounts} from './picker.js';
 import {findScene,openSheet} from './stage.js';
@@ -89,7 +90,7 @@ async function findSong(q,dur){
     if(!pickLyrics(list,q,dur)&&q.query)list=(list||[]).concat(await getJSON(`https://lrclib.net/api/search?q=${enc(q.query)}`));
   }catch(e){return {err:'net'};}
   const best=pickLyrics(list,q,dur);if(!best)return {err:'none'};
-  const title=cleanTitle(best.trackName),artist=best.artistName;
+  const artist=best.artistName,title=songTitle(cleanTitle(best.trackName),artist); // lyric sites often say "Artist - Song (Full Version)"
   const year=await findYear(title,artist);
   return {title,artist,album:cleanTitle(best.albumName||''),year,lrc:parseLRC(best.syncedLyrics),lrcDur:best.duration||0};
 }
@@ -107,7 +108,9 @@ function addToWheel(song){
 }
 export async function loadOwnLibrary(){
   const ids=(await kv('get','own:list'))||[];
-  for(const id of ids){const rec=await kv('get','track:'+id);if(rec&&rec.lrc&&rec.an)try{addToWheel(makeOwnSong(rec));}catch(e){}}
+  for(const id of ids){const rec=await kv('get','track:'+id);if(!rec)continue;
+    const t=songTitle(rec.title,rec.artist);if(t!==rec.title){rec.title=t;kv('put','track:'+id,rec);} // tidy names saved before titles were cleaned
+    if(rec.lrc&&rec.an)try{addToWheel(makeOwnSong(rec));}catch(e){}}
   if(ids.length&&$('pick').classList.contains('on'))renderWheel(VIEW[focusIdx]);
   paintTonight();
 }
@@ -137,7 +140,7 @@ async function mbSuggest(text){
     if(r.video)continue;const artist=(r['artist-credit']||[]).map(a=>a.name+(a.joinphrase||'')).join('').trim();if(!artist||!r.title)continue;
     const key=nq(cleanTitle(r.title))+'|'+nq(artist),y=+String(r['first-release-date']||'').slice(0,4)||null;
     const pen=VARIANT.test(r.title+' '+(r.disambiguation||''))?25:0,sc=(r.score||0)-pen;
-    const o=seen.get(key);if(!o)seen.set(key,{title:cleanTitle(r.title),artist,year:y,sc,hits:1});else{o.hits++;o.sc=Math.max(o.sc,sc);if(y&&(!o.year||y<o.year))o.year=y;}
+    const o=seen.get(key);if(!o)seen.set(key,{title:songTitle(cleanTitle(r.title),artist),artist,year:y,sc,hits:1});else{o.hits++;o.sc=Math.max(o.sc,sc);if(y&&(!o.year||y<o.year))o.year=y;}
   }
   // songs with many recordings (well-known ones) rise to the top
   return [...seen.values()].sort((a,b)=>(b.sc+Math.min(20,b.hits*2))-(a.sc+Math.min(20,a.hits*2))).slice(0,6);
@@ -212,7 +215,7 @@ async function ingestOwn(file){
   if(found.err==='none'){ // the label didn't lead anywhere: use the title and artist the AI heard
     $('ownChecks').children[1].querySelector&&($('ownStep').textContent='Listening for the song');
     const v=await judgeP;if(job!==S.ownJob)return;
-    if(v&&v.heardTitle){const hq={title:cleanTitle(v.heardTitle),artist:v.heardArtist||'',query:(v.heardArtist?v.heardArtist+' ':'')+v.heardTitle};
+    if(v&&v.heardTitle){const hq={title:songTitle(cleanTitle(v.heardTitle),v.heardArtist||''),artist:v.heardArtist||'',query:(v.heardArtist?v.heardArtist+' ':'')+v.heardTitle};
       const f2=await findSong(hq,buf.duration);if(job!==S.ownJob)return;
       if(!f2.err){Object.assign(q,hq);Object.assign(found,f2);delete found.err;}else q.heard=hq;}
     $('ownStep').textContent='Setting the stage';

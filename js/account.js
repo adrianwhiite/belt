@@ -2,6 +2,7 @@ import {S} from './state.js';
 import {bestPerSong,flushPerformances,loadPerformances,nights,rangeOf,scoreTrend,voiceLabel,voiceTraits,checkPins} from './profile.js';
 import {TIER,celebrate,pinSVG} from './badges.js';
 import {$,esc,pref,reduceMotion,setPref} from './util.js';
+import {songTitle} from './titles.js';
 import {SONGS} from './songs.js';
 import {ctx,ensureCtx,show} from './audio.js';
 import {CAST_KEYS,CATALOG,GENRES,bests,buildBelter,myGenre,openPicker,paintAuth,paintMe} from './picker.js';
@@ -141,7 +142,7 @@ function paintVoice(rows){
 const ago=d=>{const days=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);
   return days<=0?'Tonight':days===1?'Last night':days<7?days+' nights ago':days<14?'Last week':new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'}).format(d);};
 // A saved take as a ticket stub from that night's show: the song on the ticket, the date on the tear-off.
-const tick=(r,fmtD,fmtM)=>{const s=SONG_BY_ID[r.song_id],d=new Date(r.created_at);return `<li class="take ticket" data-id="${r.id}" style="--c:${s?s.color:'#9b8aff'}">
+const tick=(r0,fmtD,fmtM)=>{const r={...r0,song_title:songTitle(r0.song_title)},s=SONG_BY_ID[r.song_id],d=new Date(r.created_at);return `<li class="take ticket" data-id="${r.id}" style="--c:${s?s.color:'#9b8aff'}">
   <button class="take-open tk" data-path="${esc(r.audio_path)}" data-song="${esc(r.song_id)}" aria-label="Play your take of ${esc(r.song_title)} from your show on ${fmtM.format(d)} ${fmtD.format(d)}">
     <span class="tk-main"><small class="tk-kick" aria-hidden="true">Belt Live · Admit one</small><span class="take-title">${esc(r.song_title)}</span>
       <span class="take-meta">${esc(ago(d))}${r.score!=null?' · '+r.score+'%':''}</span></span>

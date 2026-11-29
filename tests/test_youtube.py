@@ -66,6 +66,16 @@ async def main():
         c.ok(t[0]=={'name':'Never Gonna Give You Up','artist':'Rick Astley','kara':True},f'karaoke title read {t[0]}')
         c.ok(t[1]['name']=='Never Gonna Give You Up' and t[1]['artist']=='RickAstley' and not t[1]['kara'],f'official video read {t[1]}')
         c.ok(t[2]['name']=='Hello' and t[2]['artist']=='Adele',f'title clutter removed {t[2]}')
+        # song names, cleaned the same way for uploads and links
+        cases=[['Gene Chandler - Rainbow 65 (Full Version)','Gene Chandler','Rainbow 65'],['Bohemian Rhapsody (Remastered 2011) [Official Video]','Queen','Bohemian Rhapsody'],
+          ['Hotel California (Live on MTV, 1994)','Eagles','Hotel California (Live on MTV, 1994)'],['Shallow ft. Bradley Cooper','Lady Gaga','Shallow (feat. Bradley Cooper)'],
+          ['Lana Del Rey - Video Games','Lana Del Rey','Video Games'],['Old Town Road (feat. Billy Ray Cyrus) [Remix]','Lil Nas X','Old Town Road (feat. Billy Ray Cyrus) [Remix]'],
+          ["(I Can't Get No) Satisfaction - Mono Version",'The Rolling Stones',"(I Can't Get No) Satisfaction"],["All Too Well (10 Minute Version) (Taylor's Version) (From The Vault)",'Taylor Swift',"All Too Well (10 Minute Version) (Taylor's Version)"],
+          ['Layla - Live at the Royal Albert Hall','Eric Clapton','Layla - Live at the Royal Albert Hall'],['Mr. Brightside (Radio Edit)','The Killers','Mr. Brightside']]
+        got=await pg.evaluate("cs=>import('/js/titles.js').then(m=>cs.map(([r,a])=>m.songTitle(r,a)))",cases)
+        c.ok(got==[w for _,_,w in cases],f'song names keep just the song, plus live, featured artists and versions that matter {[g for g,(_,_,w) in zip(got,cases) if g!=w]}')
+        g=await pg.evaluate("belt.yt.readTitle('Gene Chandler - Rainbow 65 (Full Version)','GeneChandlerVEVO')")
+        c.ok(g['name']=='Rainbow 65' and g['artist']=='Gene Chandler',f'a YouTube title with the artist and Full Version reads as the song {g}')
 
         await pg.click('#go');await pg.wait_for_timeout(600)
         c.ok('YouTube' in await pg.get_attribute('#q','placeholder'),'the song search invites a YouTube link')

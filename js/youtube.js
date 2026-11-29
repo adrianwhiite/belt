@@ -7,6 +7,7 @@
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
 import {S} from './state.js';
 import {$,pref,setPref} from './util.js';
+import {songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,releaseMic,show,stayAwake} from './audio.js';
 import {buildBelter,fmtLen,openPicker,poseBelter,renderWheel} from './picker.js';
 import {drawLane,livePitch,pinsAfterSong} from './stage.js';
@@ -32,13 +33,11 @@ const KARAOKE_CHANNELS=/sing king|karafun|stingray|zoom karaoke|karaoke|singstar
 export function readTitle(title,author){
   const raw=String(title||'').replace(/\s+/g,' ').trim(),by=String(author||'').trim();
   const kara=KARAOKE.test(raw)||KARAOKE_CHANNELS.test(by);
-  let t=raw.replace(/[([{][^)\]}]*[)\]}]/g,' ').replace(/\s[|•·]\s.*$/,'')
-    .replace(/\b(karaoke( version)?|instrumental( version)?|with lyrics|lyrics|lyric video|official( music)? video|official audio|music video|hd|4k|sing ?along)\b/ig,' ')
-    .replace(/\s+/g,' ').replace(/[\s\-–—:|]+$/,'').trim();
+  let t=songTitle(raw.replace(/\s+(karaoke( version)?|instrumental|sing ?along)\s*$/i,''));
   let artist='',name=t;const m=t.match(/^(.+?)\s[-–—]\s(.+)$/);
   if(m){artist=m[1].trim();name=m[2].trim();}
   else if(!kara)artist=by.replace(/VEVO$/i,'').replace(/\s-\sTopic$/i,'').replace(/\s*official$/i,'').trim();
-  name=name.replace(/^["“']+|["”']+$/g,'').trim()||raw||'Your YouTube song';
+  name=songTitle(name,artist)||raw||'Your YouTube song';
   return {name,artist,kara};
 }
 
@@ -141,7 +140,7 @@ async function choose(e){
   stage(song);
 }
 S.yt={
-  saved:()=>saved().map(x=>{const e=entry('v:'+x.id,()=>({yt:{id:x.id},color:colorOf(x.id)}));playable(e,x);return e;}),
+  saved:()=>saved().map(x=>({...x,name:songTitle(x.name,x.artist)})).map(x=>{const e=entry('v:'+x.id,()=>({yt:{id:x.id},color:colorOf(x.id)}));playable(e,x);return e;}),
   linkItem,findItem,pasteItem,choose,
 };
 
