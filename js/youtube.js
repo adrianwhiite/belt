@@ -168,20 +168,22 @@ $('addThumb').onerror=()=>{$('addThumb').style.display='none';};
 $('addUrl').addEventListener('input',()=>{clearTimeout(addT);addT=setTimeout(()=>addCheck($('addUrl').value),250);});
 $('addUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('addGo').disabled)$('addGo').click();}});
 // Paste reads the clipboard straight away (it must start inside the tap). iPhones show a small "Paste" bubble to allow it.
+// Some browsers (Opera on Android, Firefox) never let a page read it: then Paste opens the box with the keyboard,
+// where Android keyboards offer the copied link right above the keys. Belt remembers, so the next time is one tap.
+function pasteByHand(){
+  const box=$('addUrl');box.focus();
+  addMsg(/android/i.test(navigator.userAgent)?'Tap your copied link just above the keyboard, or press and hold the box and choose Paste.':'Press and hold the box, then choose Paste.');
+}
 $('addPaste').onclick=()=>{
   $('addPaste').classList.remove('nudge');
   const cb=navigator.clipboard;
-  if(!cb||!cb.readText){addMsg('Tap the box, then press and hold and choose Paste.');return;}
-  const wait=setTimeout(()=>addMsg('Tap Paste in the little bubble to let Belt read your link.'),400);
+  if(!cb||!cb.readText||pref('noClip','0')==='1')return pasteByHand();
+  let done=false;const wait=setTimeout(()=>{if(!done)addMsg('Tap Paste in the little bubble to let Belt read your link.');},400);
   cb.readText().then(t=>{
-    clearTimeout(wait);t=String(t||'').trim();
+    done=true;clearTimeout(wait);t=String(t||'').trim();
     if(!t){addMsg('Nothing copied yet. On YouTube, tap Share under the video, then Copy link.',true);return;}
     const box=$('addUrl');box.value=t;box.blur();addCheck(t);
-  },()=>{clearTimeout(wait);addMsg('Belt couldn’t read your clipboard. Tap the box, then press and hold and choose Paste.');});
-};
-$('addFind').onclick=()=>{
-  const s=addPick||addSeen;window.open('https://www.youtube.com/results?search_query='+encodeURIComponent([s&&s.artist,s&&s.name,'karaoke'].filter(Boolean).join(' ')),'_blank','noopener');
-  addMsg('Found one? Tap Share under the video, then Copy link, and come back here to paste it.');
+  },()=>{done=true;clearTimeout(wait);setPref('noClip','1');pasteByHand();});
 };
 // back from YouTube with a link copied: point at Paste (no keyboard)
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('addSheet').classList.contains('on')&&$('addSheet').dataset.v==='yt'&&!addPick){const b=$('addPaste');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');}});
