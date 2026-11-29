@@ -355,3 +355,6 @@ $('homeMe').onclick=()=>openMine();
 $('homeSignIn').onclick=()=>authFor('hello');
 export function paintAuth(){const inn=!!S.user;$('homeMe').hidden=!inn;$('homeSignIn').hidden=inn||!S.sb;}
 
+
+// the record and its glow hang off the right edge on purpose; never let that scroll the picker sideways
+$('pick').addEventListener('scroll',e=>{if(e.target.scrollLeft)e.target.scrollLeft=0;});

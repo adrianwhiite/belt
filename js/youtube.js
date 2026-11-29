@@ -56,7 +56,7 @@ function ytApi(){
   return apiP;
 }
 // a fresh player in `box`; resolves once it's ready
-function player(box,id,on={}){
+export function player(box,id,on={}){
   box.innerHTML='<div></div>';
   return ytApi().then(YT=>new Promise(res=>{
     const p=new YT.Player(box.firstChild,{videoId:id,width:'100%',height:'100%',
@@ -64,7 +64,7 @@ function player(box,id,on={}){
       events:{onReady:()=>res(p),onStateChange:e=>on.state&&on.state(e.data,p),onError:e=>on.error&&on.error(e.data,p)}});
   }));
 }
-const kill=p=>{try{p&&p.destroy();}catch(e){}};
+export const kill=p=>{try{p&&p.destroy();}catch(e){}};
 const WHY={2:'That link doesn’t point to a video.',100:'That video is private or has been taken down.',101:'This video can’t play outside YouTube. Karaoke channels usually allow it, so try a karaoke version.',150:'This video can’t play outside YouTube. Karaoke channels usually allow it, so try a karaoke version.'};
 const why=code=>WHY[code]||WHY[code===152||code===153?150:0]||'This video won’t play here. Try another link.';
 
@@ -413,6 +413,8 @@ S.openYtTake=async(path,songId,title)=>{
   }catch(e){$('busy').classList.remove('on');toast('Couldn’t open that take.');}
 };
 
+
+S.ytSession=()=>Y; // for the big screen
 
 // debug handle for the tests
 setTimeout(()=>{if(window.belt)window.belt.yt={videoId,readTitle,highlights,get session(){return Y;},finish:()=>finish()};},0);

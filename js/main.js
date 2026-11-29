@@ -13,6 +13,7 @@
 //   modes      ways to play: the home screen's buttons, and hooks for each mode
 //   party      sing with friends, each on your own phone: the live room, turns and scoreboard
 //   youtube    sing along to a YouTube link: YouTube's player, your voice and highlights on top
+//   tv         big screen: a TV shows the stage while the phone is the mic (code, QR, Chromecast, mirroring)
 //   profile    your singing stats over time
 //   toons      singers drawn in code, so mouths and faces move smoothly
 //   state      values several parts change (S.current, S.run, S.last, S.user...)
@@ -30,6 +31,7 @@ import './nav.js';
 import './modes.js';
 import './party.js';
 import './youtube.js';
+import './tv.js';
 import {S} from './state.js';
 import {$} from './util.js';
 import {SONGS} from './songs.js';

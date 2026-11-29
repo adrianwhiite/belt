@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=8192fa6af3">
+<link rel="stylesheet" href="/css/app.css?v=6489152e32">
 </head>
 <body>
 
@@ -37,6 +37,7 @@
   <p class="tag">Pick a song. Sing it loud.</p>
   <button class="tonight" id="tonight" hidden><i id="tonightDot"></i><span><small id="tonightLabel">Tonight’s pick</small><b id="tonightTitle">Jingle Bells</b></span><em>Sing it</em></button>
   <div class="modes one" id="modes"><button class="btn" id="go" data-mode="karaoke">Start singing</button></div>
+  <button class="home-tv" id="homeTV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5"/><path d="M8 20.5h8"/></svg>Use this screen as the TV</button>
   <nav class="legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 </section>
 
@@ -91,7 +92,7 @@
   </div>
   <div class="pick-foot">
     <button class="btn ink" id="pickGo">Sing it</button>
-    <button class="own-btn" id="ownBtn">Use your own song</button>
+    <div class="alt-row"><button class="own-btn" id="ownBtn">Use your own song</button><button class="own-btn tv-pill" id="tvBtn" aria-label="Sing on your TV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5"/><path d="M8 20.5h8"/></svg><span id="tvBtnT">Sing on your TV</span></button></div>
     <input type="file" id="ownFile" accept="audio/*,video/mp4,video/quicktime,video/x-m4v,.mp3,.m4a,.aac,.wav,.flac,.ogg,.mp4,.m4v,.mov" hidden>
     <input type="file" id="vocalFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg" hidden>
   </div>
@@ -184,6 +185,32 @@
   </div>
 </section>
 
+<section id="tv" class="screen" aria-label="Big screen" data-view="wait">
+  <video class="tv-bg" id="tvBg" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+  <div class="tv-yt" id="tvYt"></div>
+  <div class="tv-wait">
+    <div class="tv-brand" aria-hidden="true">belt</div>
+    <div class="tv-join">
+      <div class="tv-qr" id="tvQr"></div>
+      <div class="tv-how">
+        <h1>Sing on this screen</h1>
+        <p class="tv-big">Point your phone’s camera at this code, then tap the link that pops up.</p>
+        <p class="tv-or">Or open <b id="tvUrl">letsbelt.com</b> on your phone, tap <b>Sing on your TV</b>, and type</p>
+        <div class="tv-code" id="tvCode" aria-label="Code"></div>
+        <p class="tv-note" id="tvWaitNote"></p>
+      </div>
+    </div>
+  </div>
+  <div class="tv-idle"><div class="tv-brand" aria-hidden="true">belt</div><h1 id="tvIdleT">Your phone is connected</h1><p class="tv-big">Pick a song on your phone.</p></div>
+  <div class="tv-stage">
+    <header class="tv-head"><div class="tv-titles"><b id="tvTitle"></b><small id="tvArtist"></small></div><div class="tv-score" id="tvScore"></div></header>
+    <div class="tv-lyrics"><p class="tv-line" id="tvNow"></p><p class="tv-line next" id="tvNext"></p></div>
+    <span class="tv-av"><svg class="belter" id="tvMe" viewBox="0 -4 120 140"></svg></span>
+    <div class="tv-prog"><i id="tvProg"></i></div>
+  </div>
+  <div class="tv-res"><span class="tv-av big"><svg class="belter" id="tvCheer" data-clap="1" data-mic="none" viewBox="0 -4 120 140"></svg></span><p class="tv-ressong" id="tvResSong"></p><h1 id="tvVerdict"></h1><p class="tv-big" id="tvSub"></p></div>
+</section>
+
 <div class="busy" id="busy"><div class="mini-eq"><i></i><i></i><i></i><i></i><i></i></div><span>Listening back</span></div>
 
 <section id="result" class="screen" aria-label="How you did">
@@ -274,6 +301,45 @@
   <div class="prof-foot"><button class="text-btn" id="signOut">Sign out</button></div>
 </section>
 
+<div class="sheet tv-sheet" id="tvSheet" role="dialog" aria-modal="true" aria-labelledby="tvSheetT" data-v="choose">
+  <div class="tv-sh-head"><button class="icon" id="tvBack" aria-label="Back" hidden>&#8592;</button><h3 id="tvSheetT">Sing on your TV</h3></div>
+  <div class="tv-v" data-for="choose">
+    <p class="sheet-meta">The words and the music video go on the TV. Your phone stays your microphone.</p>
+    <p class="tv-ask">Which TV do you have?</p>
+    <button class="tv-way" data-way="cast"><span class="tv-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5"/><path d="M8 20.5h8"/></svg></span><span><b>Chromecast or Google TV</b><small>Send it to the TV in one tap</small></span></button>
+    <button class="tv-way" data-way="apple"><span class="tv-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.9-.9-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3.1.7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.2 5.5c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg></span><span><b>Apple TV</b><small>Show your phone on the TV</small></span></button>
+    <button class="tv-way" data-way="other"><span class="tv-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.7 2.6 14.3 0 17M12 3.5c-2.6 2.7-2.6 14.3 0 17"/></svg></span><span><b>Another smart TV, or a computer</b><small>Anything with a web browser</small></span></button>
+  </div>
+  <div class="tv-v" data-for="cast">
+    <p class="sheet-meta">Make sure the TV is on and on the same Wi-Fi as your phone.</p>
+    <button class="btn ink" id="tvCast">Cast to TV</button>
+  </div>
+  <div class="tv-v" data-for="apple">
+    <ol class="tv-steps">
+      <li><span><b>Swipe down</b> from the top-right corner of your phone.</span></li>
+      <li><span>Tap <b>Screen Mirroring</b> <span class="tv-mirror" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="15" height="11" rx="2"/><rect x="7" y="9" width="14.5" height="11" rx="2" fill="currentColor" fill-opacity=".25"/></svg></span>.</span></li>
+      <li><span>Choose your <b>Apple TV</b>.</span></li>
+      <li><span><b>Turn your phone on its side</b> so the stage fills the TV.</span></li>
+    </ol>
+    <button class="btn ink" id="tvAppleDone">Got it</button>
+  </div>
+  <div class="tv-v" data-for="other">
+    <ol class="tv-steps">
+      <li><span>On the TV, open the <b>web browser</b> and go to<span class="tv-url">letsbelt.com</span></span></li>
+      <li><span>A code shows up on the TV. <b>Point your phone’s camera at it</b>, or type the letters here:</span></li>
+    </ol>
+    <div class="tv-codein"><input id="tvCodeIn" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="4" placeholder="ABCD" aria-label="The code on your TV" aria-describedby="tvErr"><button class="btn ink" id="tvJoin" disabled>Connect</button></div>
+    <p class="tv-err" id="tvErr" role="alert"></p>
+  </div>
+  <div class="tv-v" data-for="on">
+    <div class="tv-ok"><span aria-hidden="true">&#10003;</span><b>Your TV is connected</b></div>
+    <p class="sheet-meta">Pick a song and sing. The words and video show on the TV, and the sound plays from your phone. For more volume, connect a speaker to your phone.</p>
+    <button class="btn ink" id="tvPick">Pick a song</button>
+    <button class="text-btn" id="tvOff">Disconnect the TV</button>
+  </div>
+  <button class="text-btn tv-close" id="tvClose">Not now</button>
+</div>
+
 <div class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <h3 id="authTitle">Keep your takes</h3>
   <p class="sheet-meta" id="authSub">Sign in once and your saved takes will be here next time.</p>
@@ -344,18 +410,20 @@
   "/js/own-setup.js": "/js/own-setup.js?v=4cb6699802",
   "/js/own.js": "/js/own.js?v=e69929ea21",
   "/js/party.js": "/js/party.js?v=006f4699d3",
-  "/js/picker.js": "/js/picker.js?v=fdd78dd2a5",
+  "/js/picker.js": "/js/picker.js?v=5fcb93d377",
   "/js/profile.js": "/js/profile.js?v=37e7d1e775",
+  "/js/qr.js": "/js/qr.js?v=86f3271c57",
   "/js/results.js": "/js/results.js?v=d44371062d",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
   "/js/stage.js": "/js/stage.js?v=1f1e0408fd",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/titles.js": "/js/titles.js?v=242b904b1a",
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
+  "/js/tv.js": "/js/tv.js?v=f21badf03e",
   "/js/util.js": "/js/util.js?v=644649005e",
-  "/js/youtube.js": "/js/youtube.js?v=51e033bcc2"
+  "/js/youtube.js": "/js/youtube.js?v=cbe677962c"
  }
 }</script>
-<script type="module" src="/js/main.js?v=b92514239c"></script>
+<script type="module" src="/js/main.js?v=4e72fcb6c4"></script>
 </body>
 </html>
