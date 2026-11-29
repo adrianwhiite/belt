@@ -8,12 +8,12 @@
 import {S} from './state.js';
 import {$,paintMeter,pref,setPref} from './util.js';
 import {songTitle} from './titles.js';
-import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,releaseMic,show,stayAwake} from './audio.js';
+import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseMic,show,stayAwake} from './audio.js';
 import {buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview} from './picker.js';
 import {getJSON,pickOwnFile} from './own-setup.js';
 import {parseLRC} from './own.js';
 import {esc} from './util.js';
-import {drawLane,livePitch,pinsAfterSong} from './stage.js';
+import {btTip,drawLane,livePitch,pinsAfterSong} from './stage.js';
 import {authFor,kv,toast,toWav,uploadTake} from './account.js';
 import {CROWD,recordPerformance} from './profile.js';
 import {impulse,noteName} from './results.js';
@@ -252,7 +252,7 @@ export async function stage(song,take){
   S.run={yt:true,rec:false,chunks:[],recT:null,pt0:null,trail:[],lvl:0,lastM:null,sm:null,disp:null,dispT:0,pop:null,range:'',dotY:null,rlo:null,rhi:null,sung:[],ns:new Map(),abuf:new Float32Array(2048)};
   setMode(take?'done':'load');hint('Loading the video');
   ['ytMe','ytCheer'].forEach(i=>buildBelter($(i)));
-  show('yt');stayAwake(!take);
+  show('yt');stayAwake(!take);if(!take&&onBluetooth())btTip();
   if(take)paintDone();
   // the words: from the song's name and artist, shown whenever Belt finds them. You can hide them, or the video; Belt remembers.
   Y.words=null;Y.wordsOn=pref('ytWords','1')==='1';paintWords();videoOn(pref('ytVideo','1')==='1');

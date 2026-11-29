@@ -14,8 +14,8 @@ const SB_URL='https://wksewqwujfrqmqliltbn.supabase.co',SB_KEY='sb_publishable_-
 S.sb=null;S.user=null;
 try{if(window.supabase)S.sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){S.sb=null;}
 export const SONG_BY_ID=Object.fromEntries(SONGS.map(s=>[s.id,s]));
-export function toast(msg,act){const t=$('toast');t.textContent=msg;t.classList.toggle('act',!!act);
-  if(act){const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{clearTimeout(toast.h);t.classList.remove('on','act');act.fn();};t.append(b);}
+export function toast(msg,act){const t=$('toast');t.textContent=msg;t.classList.toggle('act',!!(act&&act.label));
+  if(act&&act.label){const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{clearTimeout(toast.h);t.classList.remove('on','act');act.fn();};t.append(b);}
   t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>{t.classList.remove('on','act');},act?act.ms||5000:2600);}
 
 // Keep a take in this browser while Google sign-in leaves the page and comes back.

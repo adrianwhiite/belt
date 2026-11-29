@@ -153,6 +153,18 @@ export async function stayAwake(on){
     else if(wake){const w=wake;wake=null;await w.release();}
   }catch(e){wake=null;}
 }
+// Is the sound going to a Bluetooth speaker, a car, or a headset? Browsers don't say outright, so Belt reads the
+// device names it can see, the delay the browser reports, and how late the music reached the mic in recent songs.
+const BT=/bluetooth|airpods|buds|beats|car\b|carplay|android auto|hands-?free|headset|jbl|bose|sony|soundlink|speaker|sync\b|uconnect/i;
+const OWN_MIC=/iphone|ipad|built-?in|internal|phone|microphone array|default/i;
+let btSeen=false;
+async function bluetoothNow(){
+  try{const ds=await navigator.mediaDevices.enumerateDevices();if(ds.some(d=>d.label&&BT.test(d.label)&&(d.kind==='audiooutput'||d.kind==='audioinput')))return true;}catch(e){}
+  if(ctx&&(ctx.outputLatency||0)>.15)return true;
+  try{const l=JSON.parse(localStorage.getItem('belt.lags')||'[]');if(l.length>=2){const m=[...l].sort((a,b)=>a-b)[l.length>>1];if(m*10>=150)return true;}}catch(e){}
+  return false;
+}
+export const onBluetooth=()=>btSeen;
 export async function getMic(aec){
   aec=!!aec;
   if(micStream&&micAec===aec)return true;
@@ -160,7 +172,14 @@ export async function getMic(aec){
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
     try{if(navigator.audioSession)navigator.audioSession.type='play-and-record';}catch(e){}
-    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:aec,noiseSuppression:false,autoGainControl:false}});micAec=aec;
+    const want={echoCancellation:aec,noiseSuppression:false,autoGainControl:false};
+    micStream=await navigator.mediaDevices.getUserMedia({audio:want});micAec=aec;
+    // In a car or on a Bluetooth headset, the mic can switch to the car's or headset's hands-free mic, which also
+    // drops the music to phone-call quality. The phone's own mic is better for singing, so use it when there's one.
+    try{const t=micStream.getAudioTracks()[0];if(t&&BT.test(t.label)){
+      const own=(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==='audioinput'&&d.label&&!BT.test(d.label)&&OWN_MIC.test(d.label));
+      if(own){micStream.getTracks().forEach(x=>x.stop());micStream=await navigator.mediaDevices.getUserMedia({audio:{...want,deviceId:{exact:own.deviceId}}});}}}catch(e){}
+    btSeen=await bluetoothNow();
     const src=ctx.createMediaStreamSource(micStream);micNodes.push(src);
     analyser=ctx.createAnalyser();analyser.fftSize=2048;src.connect(analyser);
     // live monitoring chain ("Hear yourself"), silent until switched on

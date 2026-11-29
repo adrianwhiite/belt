@@ -2,10 +2,11 @@ import {S} from './state.js';
 import {checkPins,performanceRow,recordPerformance} from './profile.js';
 import {celebrate} from './badges.js';
 import {$,paintMeter,esc,pref,reduceMotion,setPref} from './util.js';
-import {analyser,cache,ctx,detectPitch,ensureCtx,fakeVoice,fold,getMic,micStream,monitor,pv,releaseMic,renderTracks,scoreIt,show,stayAwake} from './audio.js';
+import {analyser,cache,ctx,detectPitch,ensureCtx,fakeVoice,fold,getMic,micStream,monitor,onBluetooth,pv,releaseMic,renderTracks,scoreIt,show,stayAwake} from './audio.js';
 import {AUTH,GENRE,INK,fmtLen,lenOf,poseBelter,rememberTake,resumePreview,stopPreview} from './picker.js';
 import {showResults,stopMix} from './results.js';
 import {toast} from './account.js';
+import {cancelMusic,playedTrack} from './echo.js';
 import {MELODY_V,buildOwnLines,extractMelody,fakePlan,fakeVoiceOwn,loadOwnTracks,ownLive,paintMood,scoreOwn,setRange} from './own.js';
 import {getJSON,saveOwnPatch} from './own-setup.js';
 import {pickVocal} from './ai.js';
@@ -125,17 +126,22 @@ function startSong(){
   const song=S.current;
   if(!stageOut){stageOut=ctx.createGain();stageOut.connect(ctx.destination);}stageOut.gain.value=stageVol();
   const mk=(buf,gain)=>{const s=ctx.createBufferSource();s.buffer=buf;const g=ctx.createGain();g.gain.value=gain;s.connect(g);g.connect(stageOut);return {s,g};};
-  const back=mk(S.tracks.back,1),gd=S.tracks.guide?mk(S.tracks.guide,$('guide').checked?(song.own?.22:.6):0):null;
+  // on a Bluetooth speaker the guide melody would be one more voice for the mic to hear, so it stays off
+  const bt=!S.demo&&onBluetooth()&&!$('monitor').checked,guideGain=$('guide').checked&&!bt?(song.own?.22:.6):0;
+  const back=mk(S.tracks.back,1),gd=S.tracks.guide?mk(S.tracks.guide,guideGain):null;
+  if(bt)btTip();
   // every song gets the same lead-in: at least four seconds of dashes before the first word
   const startAt=ctx.currentTime+.3+Math.max(0,4-song.firstT);back.s.start(startAt);if(gd)gd.s.start(startAt);
   const hear=!S.demo&&monitor&&$('monitor').checked;
   if(monitor)monitor.gain.setTargetAtTime(hear?.9:0,ctx.currentTime,.05);
-  if(!S.demo)$('micLabel').textContent=hear?'You can hear yourself':'';
+  if(!S.demo)$('micLabel').textContent=hear?'You can hear yourself':bt&&$('guide').checked?'On a speaker, the guide melody stays off so Belt hears just you':'';
   const tr=micStream&&micStream.getAudioTracks()[0],ts=tr&&tr.getSettings?tr.getSettings():{};
-  S.run={song,startAt,back,gd,chunks:[],recT:null,inLat:typeof ts.latency==='number'&&ts.latency<.5?ts.latency:0,rec:!S.demo,idx:-1,spans:[],trail:[],abuf:new Float32Array(2048),lastM:null,sm:null,diffs:[],key:0,center:null,lastF:performance.now(),bg:null,
+  S.run={song,startAt,back,gd,guideGain,hear,chunks:[],recT:null,inLat:typeof ts.latency==='number'&&ts.latency<.5?ts.latency:0,rec:!S.demo,idx:-1,spans:[],trail:[],abuf:new Float32Array(2048),lastM:null,sm:null,diffs:[],key:0,center:null,lastF:performance.now(),bg:null,
     fake:inKeyMode(song)&&S.demo?fakePlan(song):null,dashes:[...$('breath').children],rlo:null,rhi:null,ns:new Map(),ni:0,pop:null,lvl:0,sung:[],range:'',bold:$('bold').checked,loud:[]};
   requestAnimationFrame(loop);
 }
+// once: on a speaker, how you hold the phone matters more than anything else
+export function btTip(){if(pref('btTip',''))return;setPref('btTip','1');setTimeout(()=>toast('On a speaker? Hold your phone close, like a microphone.',{ms:6000}),1600);}
 function keyNote(k){
   if(S.demo)return;
   $('micLabel').textContent=k?`Matched to your key (${Math.abs(k)} ${Math.abs(k)===1?'step':'steps'} ${k>0?'higher':'lower'})`:'Singing in the song’s key';
@@ -383,6 +389,9 @@ function finish(){
         for(let i=0;i<c.length;i++){const j=i0+i;if(j>=0&&j<total)voice[j]=c[i];}i0+=c.length;}
       // phones don't report every delay (Bluetooth, the mic itself), so line your voice up with the song by ear
       lag=voiceLag(voice,S.tracks,sr);console.log('belt take: drops',drops,'lag',lagInfo);
+      // the speaker's music is in the recording too: take it back out (not needed with headphones)
+      if(!r.hear){try{const clean=cancelMusic(voice,playedTrack(S.tracks,r.guideGain,sr,total),sr);
+        if(clean){console.log('belt take: music removed',clean.removedDb.toFixed(1),'dB, arrived',Math.round(clean.delay/sr*1000),'ms late');voice=clean;}}catch(e){console.warn('belt: music removal',e);}}
       if(lag){const v2=new Float32Array(total);if(lag>0)v2.set(voice.subarray(lag));else v2.set(voice.subarray(0,total+lag),-lag);voice=v2;}
     }
     const until=r.stopT??null,sc=scoreTake(song,voice,sr,until);
