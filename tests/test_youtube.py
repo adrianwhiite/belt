@@ -68,7 +68,7 @@ async def main():
         c.ok(ids[:7]==['dQw4w9WgXcQ']*7 and ids[7] is None and ids[8] is None,f'reads every kind of YouTube link {ids}')
         t=await pg.evaluate("[belt.yt.readTitle('Rick Astley - Never Gonna Give You Up (Karaoke Version)','Sing King'),belt.yt.readTitle('Never Gonna Give You Up (Official Music Video)','RickAstleyVEVO'),belt.yt.readTitle('Adele - Hello [HD] | Lyrics','Some Channel')]")
         c.ok(t[0]=={'name':'Never Gonna Give You Up','artist':'Rick Astley','kara':True},f'karaoke title read {t[0]}')
-        c.ok(t[1]['name']=='Never Gonna Give You Up' and t[1]['artist']=='RickAstley' and not t[1]['kara'],f'official video read {t[1]}')
+        c.ok(t[1]['name']=='Never Gonna Give You Up' and t[1]['artist']=='Rick Astley' and not t[1]['kara'],f'official video read {t[1]}')
         c.ok(t[2]['name']=='Hello' and t[2]['artist']=='Adele',f'title clutter removed {t[2]}')
         # song names, cleaned the same way for uploads and links
         cases=[['Gene Chandler - Rainbow 65 (Full Version)','Gene Chandler','Rainbow 65'],['Bohemian Rhapsody (Remastered 2011) [Official Video]','Queen','Bohemian Rhapsody'],
@@ -78,7 +78,15 @@ async def main():
           ['Layla - Live at the Royal Albert Hall','Eric Clapton','Layla - Live at the Royal Albert Hall'],['Mr. Brightside (Radio Edit)','The Killers','Mr. Brightside']]
         got=await pg.evaluate("cs=>import('/js/titles.js').then(m=>cs.map(([r,a])=>m.songTitle(r,a)))",cases)
         c.ok(got==[w for _,_,w in cases],f'song names keep just the song, plus live, featured artists and versions that matter {[g for g,(_,_,w) in zip(got,cases) if g!=w]}')
+        g2=await pg.evaluate("belt.yt.readTitle('Tribute (Official Video)','TenaciousDVEVO')")
+        c.ok(g2=={'name':'Tribute','artist':'Tenacious D','kara':False},f'a channel name run together reads as the artist {g2}')
         g=await pg.evaluate("belt.yt.readTitle('Gene Chandler - Rainbow 65 (Full Version)','GeneChandlerVEVO')")
+        w=await pg.evaluate("""async()=>{const {findWords}=await import('/js/youtube.js');const real=window.fetch;
+          window.fetch=async u=>{u=String(u);const only=/track_name=Tribute$/.test(u);
+            const body=only?[{trackName:'Tribute',artistName:'Some Cover Band',duration:200,plainLyrics:'wrong band'},{trackName:'Tribute',artistName:'Tenacious D',duration:248,plainLyrics:'This is the greatest\\nand best song'}]:[];
+            return new Response(JSON.stringify(body),{status:200,headers:{'content-type':'application/json'}});};
+          try{return await findWords({name:'Tribute',artist:'TenaciousD',dur:290});}finally{window.fetch=real;}}""")
+        c.ok(w and w['lines'][0]['text']=='This is the greatest' and not w['timed'],f"when the artist search finds nothing, the title alone finds the right band's words {w and w['lines'][:1]}")
         c.ok(g['name']=='Rainbow 65' and g['artist']=='Gene Chandler',f'a YouTube title with the artist and Full Version reads as the song {g}')
 
         await pg.click('#go');await pg.wait_for_timeout(600)

@@ -40,7 +40,7 @@ export function readTitle(title,author){
   let t=songTitle(raw.replace(/\s+(karaoke( version)?|instrumental|sing ?along)\s*$/i,''));
   let artist='',name=t;const m=t.match(/^(.+?)\s[-–—]\s(.+)$/);
   if(m){artist=m[1].trim();name=m[2].trim();}
-  else if(!kara)artist=by.replace(/VEVO$/i,'').replace(/\s-\sTopic$/i,'').replace(/\s*official$/i,'').trim();
+  else if(!kara)artist=by.replace(/VEVO$/i,'').replace(/\s-\sTopic$/i,'').replace(/\s*official$/i,'').replace(/([a-z])([A-Z])/g,'$1 $2').trim(); // TenaciousDVEVO → Tenacious D
   name=songTitle(name,artist)||raw||'Your YouTube song';
   return {name,artist,kara};
 }
@@ -192,12 +192,17 @@ const VERSION=/\b(live|acoustic|unplugged|remix|demo|stripped)\b/i;
 export async function findWords(song){
   const name=String(song.name||'').replace(/\s*[([][^)\]]*[)\]]/g,'').replace(/\s+[-–—]\s+(live|acoustic|unplugged).*$/i,'').trim();
   if(!name)return null;const enc=encodeURIComponent,variant=VERSION.test(song.name||'');
+  // artist names compared by their letters only: "TenaciousD", "Tenacious D" and "tenacious-d" are the same band
+  const letters=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,''),a=letters(song.artist);
+  const same=x=>!a||letters(x.artistName).includes(a)||a.includes(letters(x.artistName));
+  const usable=l=>(l||[]).filter(x=>!x.instrumental&&(x.syncedLyrics||x.plainLyrics));
   let list=[];
   try{
-    if(song.artist)list=await getJSON(`https://lrclib.net/api/search?track_name=${enc(name)}&artist_name=${enc(song.artist)}`,8000)||[];
-    if(!list.length)list=await getJSON(`https://lrclib.net/api/search?q=${enc([song.artist,name].filter(Boolean).join(' '))}`,8000)||[];
+    if(song.artist)list=usable(await getJSON(`https://lrclib.net/api/search?track_name=${enc(name)}&artist_name=${enc(song.artist)}`,8000));
+    if(!list.length)list=usable(await getJSON(`https://lrclib.net/api/search?q=${enc([song.artist,name].filter(Boolean).join(' '))}`,8000)).filter(same);
+    if(!list.length)list=usable(await getJSON(`https://lrclib.net/api/search?track_name=${enc(name)}`,8000)).filter(same); // the title alone, then the right artist
   }catch(e){return null;}
-  list=list.filter(x=>!x.instrumental&&(x.syncedLyrics||x.plainLyrics));if(!list.length)return null;
+  if(!list.length)return null;
   const dur=+song.dur||0,gap=x=>dur&&x.duration?Math.abs(x.duration-dur):99;
   list.sort((a,b)=>gap(a)-gap(b)||(!!b.syncedLyrics-!!a.syncedLyrics));
   const best=list[0],timed=!variant&&best.syncedLyrics&&gap(best)<=2.5;
