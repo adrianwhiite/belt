@@ -10,7 +10,9 @@ import {$,pref,setPref} from './util.js';
 import {songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,releaseMic,show,stayAwake} from './audio.js';
 import {buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview} from './picker.js';
-import {pickOwnFile} from './own-setup.js';
+import {getJSON,pickOwnFile} from './own-setup.js';
+import {parseLRC} from './own.js';
+import {esc} from './util.js';
 import {drawLane,livePitch,pinsAfterSong} from './stage.js';
 import {authFor,kv,toast,toWav,uploadTake} from './account.js';
 import {CROWD,recordPerformance} from './profile.js';
@@ -181,6 +183,51 @@ S.yt={
   linkItem,choose,
 };
 
+/* ---------- The words: Belt finds them from the song's name and artist ---------- */
+// LRCLIB has words for most songs, often timed. Timed words are only trusted when they're for the same
+// recording (the lengths match within a couple of seconds, and it isn't a live or acoustic version);
+// otherwise Belt shows the words without timing, to scroll through, and says they may differ.
+const VERSION=/\b(live|acoustic|unplugged|remix|demo|stripped)\b/i;
+export async function findWords(song){
+  const name=String(song.name||'').replace(/\s*[([][^)\]]*[)\]]/g,'').replace(/\s+[-–—]\s+(live|acoustic|unplugged).*$/i,'').trim();
+  if(!name)return null;const enc=encodeURIComponent,variant=VERSION.test(song.name||'');
+  let list=[];
+  try{
+    if(song.artist)list=await getJSON(`https://lrclib.net/api/search?track_name=${enc(name)}&artist_name=${enc(song.artist)}`,8000)||[];
+    if(!list.length)list=await getJSON(`https://lrclib.net/api/search?q=${enc([song.artist,name].filter(Boolean).join(' '))}`,8000)||[];
+  }catch(e){return null;}
+  list=list.filter(x=>!x.instrumental&&(x.syncedLyrics||x.plainLyrics));if(!list.length)return null;
+  const dur=+song.dur||0,gap=x=>dur&&x.duration?Math.abs(x.duration-dur):99;
+  list.sort((a,b)=>gap(a)-gap(b)||(!!b.syncedLyrics-!!a.syncedLyrics));
+  const best=list[0],timed=!variant&&best.syncedLyrics&&gap(best)<=2.5;
+  if(timed){const lines=parseLRC(best.syncedLyrics).filter(l=>l.text&&!/^[♪♫\s]+$/.test(l.text));if(lines.length>3)return {timed:true,lines};}
+  const plain=(best.plainLyrics||String(best.syncedLyrics||'').replace(/\[[^\]]*\]/g,'')).split(/\r?\n/).map(x=>x.trim());
+  return {timed:false,lines:plain.map(text=>({text})),differs:variant||gap(best)>8};
+}
+function paintWords(){
+  const w=Y&&Y.words,box=$('ytWords');
+  if(!w){box.hidden=true;$('ytWordsShow').hidden=true;$('yt').classList.remove('words');return;}
+  $('ytWordsBody').innerHTML=w.lines.map((l,i)=>l.text?`<p data-i="${i}">${esc(l.text)}</p>`:'<p class="gap"></p>').join('');
+  $('ytWordsBody').classList.toggle('timed',!!w.timed);$('ytWordsBody').scrollTop=0;Y.wIdx=-1;
+  $('ytWordsNote').textContent=w.timed?'Words':w.differs?'Words may differ in this version':'Words · scroll along';
+  showWords(Y.wordsOn);
+}
+function showWords(on){
+  if(!Y)return;Y.wordsOn=on;const has=!!Y.words;
+  $('ytWords').hidden=!(has&&on);$('ytWordsShow').hidden=!(has&&!on);$('yt').classList.toggle('words',has&&on);
+}
+$('ytWordsBtn').onclick=()=>{showWords(false);setPref('ytWords','0');};
+$('ytWordsShow').onclick=()=>{showWords(true);setPref('ytWords','1');};
+// timed words follow the video: the line being sung lights up and stays in view
+function followWords(){
+  const w=Y.words;if(!w||!w.timed||!Y.wordsOn)return;
+  const vt=vNow()+.15;let i=-1;for(let k=0;k<w.lines.length;k++)if(w.lines[k].t<=vt)i=k;
+  if(i===Y.wIdx)return;Y.wIdx=i;
+  const body=$('ytWordsBody');body.querySelectorAll('p').forEach(p=>{const k=+p.dataset.i;p.classList.toggle('now',k===i);p.classList.toggle('past',p.dataset.i!=null&&k<i);});
+  const el=body.querySelector('p.now')||body.querySelector('p');
+  if(el)body.scrollTo({top:Math.max(0,el.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop-body.clientHeight*.3),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+
 /* ---------- The stage ---------- */
 // Y is the session on the YouTube stage: the song, its player and your take.
 let Y=null,raf=0;
@@ -207,6 +254,9 @@ export async function stage(song,take){
   ['ytMe','ytCheer'].forEach(i=>buildBelter($(i)));
   show('yt');stayAwake(!take);
   if(take)paintDone();
+  // the words: from the song's name and artist, shown whenever Belt finds them. You can hide them, or the video; Belt remembers.
+  Y.words=null;Y.wordsOn=pref('ytWords','1')==='1';paintWords();videoOn(pref('ytVideo','1')==='1');
+  if(!take){const me=Y;findWords(song).then(w=>{if(Y===me&&w){Y.words=w;paintWords();}});}
   try{
     Y.p=await player($('ytFrame'),song.id,{state:onState,error:onError});
     if(!Y||Y.id!==song.id)return;
@@ -223,7 +273,7 @@ function onError(code){
 // playing gets its own match between the phone's clock and the video's.
 function onState(s){
   if(!Y)return;
-  const was=Y.playing;Y.playing=s===1;
+  const was=Y.playing;Y.playing=s===1;paintPP();
   if(Y.mode==='sing'){
     if(Y.playing&&!was){Y.seg={c0:ctx.currentTime,c1:null,offs:[]};Y.segs.push(Y.seg);S.run.rec=true;hint('Belt is listening');}
     if(!Y.playing&&was){closeSeg();S.run.rec=false;}
@@ -281,7 +331,7 @@ function loop(){
   poseBelter($('ytMe')._b,loud,lift,now);
   Y.lv=Y.lv*.86+loud*.14;$('yt').style.setProperty('--lvl',Y.lv.toFixed(3)); // the light breathes with your voice
   recPill(Y.playing?'rec':Y.segs.length?'paused':'ready');
-  drawLane(Y.song,Y.lt,lvl,$('ytLane'));meter();
+  drawLane(Y.song,Y.lt,lvl,$('ytLane'));meter();followWords();
   if(Y.playing){const n=pm!=null?noteName(r.sm):'';if(n!==Y.note&&(n||now-(Y.noteT||0)>600)){Y.note=n;Y.noteT=now;
     $('ytHint').innerHTML=n?`<b>${n}</b><small>Your note</small>`:'<span>Belt is listening</span>';$('ytHint').classList.toggle('is-note',!!n);}
     if(n)Y.noteT=now;}
@@ -350,7 +400,7 @@ function finish(){
 const device=()=>{const u=navigator.userAgent;return /iPhone|iPad|iPod/.test(u)?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'windows':'other';};
 
 /* ---------- After the song: the crowd, your highlights, and your take over the video ---------- */
-const PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/>';
+var PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/>';
 function paintDone(){
   const h=Y.take.h,crowd=CROWD.find(c=>h.crowd>=c[0])[1];
   $('ytVerdict').textContent=h.quiet?'We couldn’t hear you':crowd;
@@ -419,9 +469,31 @@ $('ytAgain').onclick=async()=>{
 };
 $('ytNew').onclick=()=>{leave();openPicker();};
 
+/* ---------- Hide the video: just Belt's words and your voice ---------- */
+// The video keeps playing (it's the music), it just folds away; a Play/Pause button stands in for its controls.
+function videoOn(on){
+  $('yt').classList.toggle('novid',!on);$('ytHideVid').setAttribute('aria-pressed',String(!on));$('ytHideVidT').textContent=on?'Hide video':'Show video';
+  $('ytPlayPause').hidden=on;$('ytBig').hidden=!on;paintPP();
+}
+function paintPP(){const p=!!(Y&&Y.playing);$('ytPPIcon').innerHTML=p?PAUSE:PLAY;$('ytPPText').textContent=p?'Pause':'Play';$('ytPlayPause').setAttribute('aria-label',p?'Pause':'Play');}
+$('ytHideVid').onclick=()=>{const on=$('yt').classList.contains('novid');videoOn(on);setPref('ytVideo',on?'1':'0');};
+$('ytPlayPause').onclick=()=>{
+  if(!Y||!Y.p)return;
+  if(Y.playing){try{Y.p.pauseVideo();}catch(e){}return;}
+  try{Y.p.playVideo();}catch(e){}
+  setTimeout(()=>{if(Y&&!Y.playing){videoOn(true);toast('Tap play on the video to start.');}},2500); // some phones only start a video from a tap on it
+};
+
+/* ---------- Bigger video: for reading the words in a karaoke video ---------- */
+// The video turns sideways and fills the screen, so you only have to turn the phone (it works with rotation lock on).
+function big(on){$('yt').classList.toggle('big',on);$('ytBig').setAttribute('aria-pressed',String(on));}
+$('ytBig').onclick=()=>big(true);
+$('ytSmall').onclick=()=>big(false);
+
 /* ---------- Leaving ---------- */
 function leave(keepParty){
   cancelAnimationFrame(raf);stopVoice();stayAwake(false);releaseMic();
+  big(false);askLeave(false);
   if(Y){kill(Y.p);Y=null;}$('ytFrame').innerHTML='';
   if(S.run&&S.run.yt)S.run=null;
 }
@@ -429,9 +501,15 @@ const recorded=()=>S.run&&S.run.chunks?S.run.chunks.reduce((a,c)=>a+c.length,0)/
 $('ytQuit').onclick=()=>{
   if(!Y){openPicker();return;}
   const out=()=>{const party=inParty();leave();if(party)backToParty();else openPicker();};
-  if(Y.mode==='sing'&&recorded()>15){try{Y.p.pauseVideo();}catch(e){}toast('Leave without your take?',{label:'Leave',ms:5000,fn:out});return;}
+  if(Y.mode==='sing'&&recorded()>15){try{Y.p.pauseVideo();}catch(e){}askLeave(true,out);return;}
   out();
 };
+// "Leave this song?" in the middle of the screen, so it can't be missed
+let leaveFn=null;
+function askLeave(on,fn){const a=$('ytLeave');if(on){leaveFn=fn;a.classList.add('on');setTimeout(()=>$('ytStay').focus(),60);}else{a.classList.remove('on');leaveFn=null;}}
+$('ytStay').onclick=()=>{askLeave(false);try{Y&&Y.p.playVideo();}catch(e){}};
+$('ytGoAway').onclick=()=>{const f=leaveFn;askLeave(false);if(f)f();};
+$('ytLeave').addEventListener('click',e=>{if(e.target===$('ytLeave'))$('ytStay').click();});
 $('ytDone').onclick=()=>{if(!Y)return;if(recorded()<2){toast('Tap play on the video and sing first.');return;}finish();};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&Y&&Y.mode==='done'&&Y.playing)try{Y.p.pauseVideo();}catch(e){}});
 

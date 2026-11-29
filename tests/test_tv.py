@@ -48,10 +48,14 @@ async def main():
         await tv.wait_for_function("document.getElementById('tv').dataset.view==='sing'",timeout=5000)
         c.ok(len(await tv.inner_text('#tvTitle'))>0,'the TV shows the song as soon as it’s picked')
         await ph.click('#readyGo');await ph.wait_for_timeout(9000)
-        now=await tv.inner_text('#tvNow');lit=await tv.evaluate("[...document.querySelectorAll('#tvNow span.lit')].length")
-        c.ok(len(now)>0 and lit>0,f'the words light up on the TV ({now!r})');await shot(tv,'tv_sing')
-        pt=await ph.evaluate("(()=>{let i=0;const L=belt.run.song.lines;const t=belt.ctx.currentTime-(belt.ctx.outputLatency||0)-belt.run.startAt;for(let k=0;k<L.length;k++)if(L[k].start-.35<=t)i=k;return L[i].syl.map(s=>s.text).join('')})()")
-        c.ok(pt.strip()==now.strip() or abs(len(pt)-len(now))<3,f'the TV is on the same line as the phone ({pt!r})')
+        PH="(()=>{let i=0;const L=belt.run.song.lines;const t=belt.ctx.currentTime-(belt.ctx.outputLatency||0)-belt.run.startAt;for(let k=0;k<L.length;k++)if(L[k].start-.35<=t)i=k;return L[i].syl.map(s=>s.text).join('')})()"
+        same=False
+        for _ in range(4): # read both screens as close together as we can; a line change can land between the two reads
+            now,lit,pt=await tv.inner_text('#tvNow'),await tv.evaluate("[...document.querySelectorAll('#tvNow span.lit')].length"),await ph.evaluate(PH)
+            if now.strip()==pt.strip() and lit>0:same=True;break
+            await ph.wait_for_timeout(700)
+        await shot(tv,'tv_sing')
+        c.ok(same,f'the words light up on the TV, on the same line as the phone ({now!r} / {pt!r})')
         await ph.evaluate("document.getElementById('quit').click()");await ph.wait_for_timeout(500)
         if await ph.is_visible('#qFinish'):await ph.click('#qFinish')
         await ph.wait_for_timeout(6000)

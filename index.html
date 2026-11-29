@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=7a169cf73b">
+<link rel="stylesheet" href="/css/app.css?v=dea048d690">
 </head>
 <body>
 
@@ -153,6 +153,8 @@
     <span class="yt-rec" id="ytRec" data-s="ready"><i aria-hidden="true"></i><span id="ytRecT">Ready</span></span>
   </header>
   <div class="yt-frame" id="ytFrame"></div>
+  <div class="yt-under"><button class="yt-ctl" id="ytPlayPause" hidden aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true" id="ytPPIcon"><path d="M8 5v14l11-7z"/></svg><span id="ytPPText">Play</span></button><button class="yt-ctl" id="ytHideVid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c5.5 0 9 5.2 9.9 7-.4.8-1.3 2.3-2.7 3.7M6.6 6.6C4.4 8 2.9 10.4 2.1 12c.9 1.8 4.4 7 9.9 7 1.7 0 3.2-.5 4.5-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span id="ytHideVidT">Hide video</span></button><button class="yt-big yt-ctl" id="ytBig" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg><span>Bigger video</span></button></div>
+  <button class="yt-small" id="ytSmall" aria-label="Back to normal size"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M10 14l-6.5 6.5M14 10l6.5-6.5"/></svg><span>Normal size</span></button>
   <div class="yt-sing">
     <div class="yt-panel">
       <div class="yt-now">
@@ -160,6 +162,11 @@
         <p class="yt-hint" id="ytHint" aria-live="polite"></p>
         <span class="micm" id="ytMeter" role="img" aria-label="Your microphone level"><i></i><i></i><i></i><i></i><i></i></span>
       </div>
+      <div class="yt-words" id="ytWords" hidden>
+        <div class="yt-words-top"><span class="yt-words-src" id="ytWordsNote"></span><button class="yt-words-btn" id="ytWordsBtn" aria-pressed="true">Hide words</button></div>
+        <div class="yt-words-body" id="ytWordsBody" tabindex="0" aria-label="The words"></div>
+      </div>
+      <button class="yt-words-btn show" id="ytWordsShow" hidden>Show the words</button>
       <div class="yt-lane"><canvas id="ytLane" aria-label="Your voice as you sing"></canvas></div>
     </div>
     <button class="btn paper" id="ytDone">I’m done</button>
@@ -210,6 +217,16 @@
   </div>
   <div class="tv-res"><span class="tv-av big"><svg class="belter" id="tvCheer" data-clap="1" data-mic="none" viewBox="0 -4 120 140"></svg></span><p class="tv-ressong" id="tvResSong"></p><h1 id="tvVerdict"></h1><p class="tv-big" id="tvSub"></p></div>
 </section>
+
+<div class="ask" id="ytLeave" role="alertdialog" aria-modal="true" aria-labelledby="ytLeaveT" aria-describedby="ytLeaveD">
+  <div class="ask-card">
+    <span class="ask-art" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#ffd27a"/><circle cx="24" cy="28" r="3.4" fill="#1d1631"/><circle cx="40" cy="28" r="3.4" fill="#1d1631"/><path d="M23 42q9-6 18 0" stroke="#1d1631" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg></span>
+    <h3 id="ytLeaveT">Leave this song?</h3>
+    <p id="ytLeaveD">What you’ve sung so far won’t be saved.</p>
+    <button class="btn ink" id="ytStay">Keep singing</button>
+    <button class="btn ghost-ink" id="ytGoAway">Leave</button>
+  </div>
+</div>
 
 <div class="busy" id="busy"><div class="mini-eq"><i></i><i></i><i></i><i></i><i></i></div><span>Listening back</span></div>
 
@@ -431,7 +448,7 @@
   "/js/badges.js": "/js/badges.js?v=bcfeba03fc",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/modes.js": "/js/modes.js?v=362866ff8b",
-  "/js/nav.js": "/js/nav.js?v=d10cc9b80e",
+  "/js/nav.js": "/js/nav.js?v=55d3818b39",
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=e69929ea21",
   "/js/party.js": "/js/party.js?v=006f4699d3",
@@ -446,7 +463,7 @@
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
   "/js/tv.js": "/js/tv.js?v=f21badf03e",
   "/js/util.js": "/js/util.js?v=644649005e",
-  "/js/youtube.js": "/js/youtube.js?v=6fa15fb6ea"
+  "/js/youtube.js": "/js/youtube.js?v=840aae8baa"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4e72fcb6c4"></script>
