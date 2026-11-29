@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=55740cb497">
+<link rel="stylesheet" href="/css/app.css?v=8192fa6af3">
 </head>
 <body>
 
@@ -42,12 +42,13 @@
 
 <section id="pick" class="screen" aria-label="Pick a song">
   <div class="beams" aria-hidden="true"><i></i><i></i></div>
+  <div class="yt-probe" id="ytProbe" aria-hidden="true"></div>
   <header class="pick-head">
     <button class="icon" id="pickBack" aria-label="Back to start">&#8592;</button>
     <h2>Pick a song</h2>
     <button class="pill" id="mineBtn">Your profile</button>
   </header>
-  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg><input id="q" type="search" placeholder="Search songs, artists or lyrics" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search songs"><button id="qClear" type="button" aria-label="Clear search" hidden>&#10005;</button></label>
+  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg><input id="q" type="search" placeholder="Search songs, or paste a YouTube link" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search songs"><button id="qClear" type="button" aria-label="Clear search" hidden>&#10005;</button></label>
   <div class="chips" id="chips" role="group" aria-label="Filter songs"></div>
   <div class="wheel-wrap">
     <div class="spot" aria-hidden="true"></div>
@@ -90,7 +91,7 @@
   </div>
   <div class="pick-foot">
     <button class="btn ink" id="pickGo">Sing it</button>
-    <div class="alt-row"><button class="own-btn" id="ownBtn">Use your own song</button><button class="own-btn" id="ytBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="var(--focus,#3ddc97)"/></svg>Sing from YouTube</button></div>
+    <button class="own-btn" id="ownBtn">Use your own song</button>
     <input type="file" id="ownFile" accept="audio/*,video/mp4,video/quicktime,video/x-m4v,.mp3,.m4a,.aac,.wav,.flac,.ogg,.mp4,.m4v,.mov" hidden>
     <input type="file" id="vocalFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg" hidden>
   </div>
@@ -145,21 +146,28 @@
 </section>
 
 <section id="yt" class="screen" aria-label="Sing along to YouTube" data-mode="load">
-  <header class="sing-head">
+  <div class="yt-amb" aria-hidden="true"><img id="ytAmb" alt=""><i class="yt-beam"></i><i class="yt-beam b2"></i></div>
+  <header class="yt-head">
     <button class="icon" id="ytQuit" aria-label="Leave the stage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-    <span class="sing-title"><span class="mini"><svg class="belter" id="ytRider" data-me="1" data-bust="head" viewBox="4 -2 112 112"></svg></span><b id="ytSingTitle"></b></span>
-    <span class="micm" id="ytMeter" role="img" aria-label="Your microphone level"><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="yt-titles"><b id="ytSingTitle"></b><small id="ytSingBy"></small></div>
+    <span class="yt-rec" id="ytRec" data-s="ready"><i aria-hidden="true"></i><span id="ytRecT">Ready</span></span>
   </header>
   <div class="yt-frame" id="ytFrame"></div>
   <div class="yt-sing">
-    <div class="yt-live"><span class="av"><svg class="belter" id="ytMe" data-me="1" viewBox="0 -4 120 140"></svg></span><p class="yt-hint" id="ytHint" aria-live="polite"></p></div>
-    <div class="lanebox"><canvas id="ytLane" aria-label="Your voice as you sing"></canvas></div>
-    <button class="btn ink" id="ytDone">I’m done</button>
+    <div class="yt-panel">
+      <div class="yt-now">
+        <span class="av"><svg class="belter" id="ytMe" data-me="1" viewBox="0 -4 120 140"></svg></span>
+        <p class="yt-hint" id="ytHint" aria-live="polite"></p>
+        <span class="micm" id="ytMeter" role="img" aria-label="Your microphone level"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="yt-lane"><canvas id="ytLane" aria-label="Your voice as you sing"></canvas></div>
+    </div>
+    <button class="btn paper" id="ytDone">I’m done</button>
   </div>
   <div class="yt-res">
     <div class="cheer">
       <span class="av" aria-hidden="true"><svg class="belter" id="ytCheer" data-me="1" data-mic="none" data-clap="1" viewBox="0 -4 120 140"></svg></span>
-      <div class="cheer-text"><p class="yt-song" id="ytResSong"></p><h2 class="verdict" id="ytVerdict"></h2><p class="sub" id="ytSub"></p></div>
+      <div class="cheer-text"><h2 class="verdict" id="ytVerdict"></h2><p class="sub" id="ytSub"></p></div>
     </div>
     <div class="yt-stats" id="ytStats">
       <div><b id="ytHigh">–</b><span>Highest note</span></div>
@@ -171,8 +179,8 @@
       <div class="bal"><label for="ytBal">Mix</label><input type="range" id="ytBal" min="0" max="100" value="55"><div><span>More music</span><span>More you</span></div></div>
     </div>
     <div class="actions">
-      <button class="btn ink" id="ytSave" hidden>Save this take</button>
-      <div class="row2"><button class="btn ghost-ink" id="ytAgain">Sing again</button><button class="btn ghost-ink" id="ytNew">New song</button></div>
+      <button class="btn paper" id="ytSave" hidden>Save this take</button>
+      <div class="row2"><button class="btn glass" id="ytAgain">Sing again</button><button class="btn glass" id="ytNew">New song</button></div>
     </div>
   </div>
 </section>
@@ -267,18 +275,6 @@
   <div class="prof-foot"><button class="text-btn" id="signOut">Sign out</button></div>
 </section>
 
-<div class="sheet" id="ytSheet" role="dialog" aria-modal="true" aria-labelledby="ytTitle">
-  <h3 id="ytTitle">Sing from YouTube</h3>
-  <p class="sheet-meta">Paste a link to any song on YouTube. Karaoke versions work best.</p>
-  <div class="yt-link"><input id="ytUrl" type="url" inputmode="url" placeholder="Paste a YouTube link" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="YouTube link" aria-describedby="ytMsg"><button id="ytPaste" type="button">Paste</button></div>
-  <div class="yt-found" id="ytFound" hidden><img id="ytThumb" alt="" width="112" height="63"><div><b id="ytName"></b><small id="ytBy"></small></div></div>
-  <p class="yt-msg" id="ytMsg" role="status" aria-live="polite"></p>
-  <button class="btn ink" id="ytGo" disabled>Take the stage</button>
-  <button class="btn ghost-ink" id="ytFind">Find a karaoke version</button>
-  <button class="yt-cancel" id="ytCancel">Not now</button>
-  <div class="yt-probe" id="ytProbe" aria-hidden="true"></div>
-</div>
-
 <div class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <h3 id="authTitle">Keep your takes</h3>
   <p class="sheet-meta" id="authSub">Sign in once and your saved takes will be here next time.</p>
@@ -345,19 +341,19 @@
   "/js/badges.js": "/js/badges.js?v=bcfeba03fc",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/modes.js": "/js/modes.js?v=362866ff8b",
-  "/js/nav.js": "/js/nav.js?v=7a8ef6f9b5",
+  "/js/nav.js": "/js/nav.js?v=65e384788c",
   "/js/own-setup.js": "/js/own-setup.js?v=a3d32651c6",
   "/js/own.js": "/js/own.js?v=e69929ea21",
   "/js/party.js": "/js/party.js?v=006f4699d3",
-  "/js/picker.js": "/js/picker.js?v=42b0432ba7",
+  "/js/picker.js": "/js/picker.js?v=fdd78dd2a5",
   "/js/profile.js": "/js/profile.js?v=37e7d1e775",
   "/js/results.js": "/js/results.js?v=d44371062d",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
-  "/js/stage.js": "/js/stage.js?v=1af1689250",
+  "/js/stage.js": "/js/stage.js?v=7801c335da",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
   "/js/util.js": "/js/util.js?v=644649005e",
-  "/js/youtube.js": "/js/youtube.js?v=4a2c5cfffc"
+  "/js/youtube.js": "/js/youtube.js?v=a50bc80cf7"
  }
 }</script>
 <script type="module" src="/js/main.js?v=b92514239c"></script>

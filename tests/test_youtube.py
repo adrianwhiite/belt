@@ -21,6 +21,15 @@ window.YT={Player:class{
 }};
 """
 
+def thumb_jpg():
+    """A stand-in video thumbnail: a warm stage shot, so the lit stage can be seen in screenshots."""
+    from PIL import Image, ImageDraw, ImageFilter
+    path=os.path.join(FIX,'thumb.jpg')
+    if os.path.exists(path):return path
+    im=Image.new('RGB',(480,360),(40,16,60));d=ImageDraw.Draw(im)
+    for (x,y,r,c) in [(110,120,140,(255,93,143)),(360,110,150,(76,201,240)),(240,300,170,(255,176,32))]:d.ellipse([x-r,y-r,x+r,y+r],fill=c)
+    im.filter(ImageFilter.GaussianBlur(30)).save(path,quality=85);return path
+
 def singer_wav():
     """A voice-like tone that moves between notes, held long enough to count, for the fake mic."""
     import math, struct, wave
@@ -44,7 +53,8 @@ async def main():
         b=await pw.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required','--use-fake-ui-for-media-stream',
             '--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+singer_wav()])
         pg=await page(b);await pg.add_init_script(FAKE_YT)
-        await pg.route('https://www.youtube.com/**',lambda r:r.abort());await pg.route('https://i.ytimg.com/**',lambda r:r.abort())
+        await pg.route('https://www.youtube.com/**',lambda r:r.abort())
+        thumb=thumb_jpg();await pg.route('https://i.ytimg.com/**',lambda r:r.fulfill(path=thumb,content_type='image/jpeg'))
         await fresh(pg,prefs={'video':'0'})
 
         # reading links
@@ -58,19 +68,19 @@ async def main():
         c.ok(t[2]['name']=='Hello' and t[2]['artist']=='Adele',f'title clutter removed {t[2]}')
 
         await pg.click('#go');await pg.wait_for_timeout(600)
-        c.ok(await pg.is_visible('#ytBtn'),'picker offers Sing from YouTube')
-        await pg.click('#ytBtn');await pg.wait_for_timeout(400)
-        c.ok(await pg.evaluate("document.getElementById('ytSheet').classList.contains('on')"),'the link sheet opens')
-        await pg.fill('#ytUrl','not a link');await pg.wait_for_timeout(500)
-        c.ok('doesn’t look like a YouTube link' in await pg.inner_text('#ytMsg'),'a wrong link says how to copy one')
-        await pg.fill('#ytUrl','https://youtu.be/blockedvid1');await pg.wait_for_function("document.getElementById('ytMsg').textContent.includes('outside YouTube')",timeout=6000)
-        c.ok(await pg.is_disabled('#ytGo'),'a video that can’t play here can’t be picked');await shot(pg,'yt_sheet_blocked')
-        await pg.fill('#ytUrl','https://www.youtube.com/watch?v=original001');await pg.wait_for_selector('#ytGo:not([disabled])',timeout=6000)
-        c.ok('has the singer in it' in await pg.inner_text('#ytMsg'),'an original video suggests a karaoke version')
-        await pg.fill('#ytUrl','https://www.youtube.com/watch?v=karaoke0001&t=3');await pg.wait_for_function("document.getElementById('ytMsg').textContent.includes('your voice leads')&&!document.getElementById('ytGo').disabled",timeout=6000)
-        c.ok(await pg.inner_text('#ytName')=='Test Song','a karaoke version is welcomed, with the song’s name');await shot(pg,'yt_sheet')
-
-        await pg.click('#ytGo');await pg.wait_for_selector('#yt.on',timeout=6000)
+        c.ok('YouTube' in await pg.get_attribute('#q','placeholder'),'the song search invites a YouTube link')
+        go=lambda:pg.inner_text('#pickGo')
+        await pg.fill('#q','bohemian');await pg.wait_for_timeout(400)
+        c.ok(await pg.evaluate("belt.yt&&[...document.querySelectorAll('#drum .wi b')].at(-1).textContent")=='Find “bohemian”','any search ends with finding it on YouTube')
+        await pg.fill('#q','https://youtube.com/@somechannel');await pg.wait_for_timeout(400)
+        c.ok(await pg.inner_text('#drum .wi b')=='That link isn’t a video','a link that isn’t a video says so')
+        await pg.fill('#q','https://youtu.be/blockedvid1');await pg.wait_for_function("document.getElementById('pickGo').textContent==='Find a karaoke version'",timeout=6000)
+        c.ok('outside YouTube' in await pg.inner_text('#drum .wi small'),'a video that can’t play here says why, and offers a karaoke version');await shot(pg,'yt_pick_blocked')
+        await pg.fill('#q','https://www.youtube.com/watch?v=original001');await pg.wait_for_function("document.getElementById('pickGo').textContent==='Sing Test Song'",timeout=6000)
+        c.ok(await pg.inner_text('#fLvlT')=='With singer' and 'has the singer in it' in await pg.inner_text('#toast'),'an original video can be sung, with a nudge toward karaoke')
+        await pg.fill('#q','https://www.youtube.com/watch?v=karaoke0001&t=3');await pg.wait_for_function("document.getElementById('fLvlT').textContent==='Karaoke'",timeout=6000)
+        c.ok(await go()=='Sing Test Song' and await pg.inner_text('#drum .wi b')=='Test Song','a pasted karaoke link becomes the song on the wheel');await shot(pg,'yt_pick')
+        await pg.click('#pickGo');await pg.wait_for_selector('#yt.on',timeout=6000)
         await pg.wait_for_function("belt.yt.session&&belt.yt.session.playing",timeout=6000)
         c.ok(await pg.evaluate("document.getElementById('yt').dataset.mode")=='sing','the stage is up and the video plays')
         await pg.wait_for_timeout(6000);await shot(pg,'yt_sing')
@@ -104,6 +114,11 @@ async def main():
         await pg.click('#ytNew');await pg.wait_for_timeout(500)
         c.ok(await pg.evaluate("document.querySelector('.screen.on').id")=='pick','New song goes back to the picker')
         c.ok(await pg.evaluate("!belt.run"),'the stage is cleared')
+        c.ok(await pg.input_value('#q')=='','the search is clear again')
+        await pg.click('#chips [data-f=YouTube]');await pg.wait_for_timeout(400)
+        names=await pg.evaluate("[...document.querySelectorAll('#drum .wi b')].map(b=>b.textContent)")
+        c.ok(names==['Test Song','Paste a YouTube link'],f'the YouTube chip keeps songs you’ve sung, ready to sing again {names}')
+        c.ok('Ready to sing (6)' in await pg.inner_text('#chips'),'they count as ready to sing')
         c.ok(not pg.errs,'no page errors '+str(pg.errs[:3]));await b.close()
     if srv:srv.terminate()
     c.done()

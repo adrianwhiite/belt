@@ -134,12 +134,15 @@ export const CATALOG=[];
   else if(h<HITS.length){const [t,a]=HITS[h];CATALOG.push({title:t,artist:a,color:PAL[h%PAL.length],song:null});h++;}}
  while(h<HITS.length){const [t,a]=HITS[h];CATALOG.push({title:t,artist:a,color:PAL[h%PAL.length],song:null});h++;}
  while(p<SONGS.length){const s=SONGS[p++];CATALOG.push({title:s.title,artist:AUTH[s.id],color:s.color,song:s});}}
+const YT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z" fill="var(--paper)"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-7-2a2 2 0 1 1 4 0v2h-4V7z"/></svg>';
 const wheel=$('wheel'),drum=$('drum'),IH=84;
 
 export let focusIdx=-1;let wheelRaf=0;export let VIEW=[];let rows=[];S.filter='ready';
 export const lenOf=s=>s.own?s.len:s.lastEnd-s.lead;
-const genreOf=c=>c.song?(c.song.own?'Yours':GENRE[c.song.id]):null;
+const genreOf=c=>c.yt?'YouTube':c.song?(c.song.own?'Yours':GENRE[c.song.id]):null;
+const ytSaved=()=>S.yt?S.yt.saved():[];
+const ready=c=>!!(c.song||c.yt&&c.yt.ok); // ready to sing right now
 const levelOf=s=>{const r=(s.maxM||0)-(s.minM||0);return r<=7?1:r<=9?2:r<=12?3:r<=15?4:5;};
 const LEVELS=['Easy','Easy','Medium','Stretchy','Big range'];
 export const bests=()=>{try{return JSON.parse(pref('best','{}'))||{};}catch(e){return {};}};
@@ -149,7 +152,8 @@ export function rememberTake(song,sc){
   if(ok.length>8){const hi=ok[Math.floor(ok.length*.97)];if(hi>+pref('top','0'))setPref('top',String(Math.round(hi)));}
 }
 function chipList(){const own=CATALOG.some(c=>c.song&&c.song.own);
-  return [['ready',`Ready to sing (${CATALOG.filter(c=>c.song).length})`],['all',`All ${CATALOG.length}`],...(own?[['Yours','Your songs']]:[]),['Party','Party'],['Holiday','Holiday'],['Ballads','Ballads'],['Classics','Classics']];}
+  const yt=ytSaved();
+  return [['ready',`Ready to sing (${CATALOG.filter(c=>c.song).length+yt.length})`],['all',`All ${CATALOG.length+yt.length}`],...(own?[['Yours','Your songs']]:[]),['YouTube','YouTube'],['Party','Party'],['Holiday','Holiday'],['Ballads','Ballads'],['Classics','Classics']];}
 export function renderChips(){$('chips').innerHTML=chipList().map(([f,l])=>`<button data-f="${esc(f)}" aria-pressed="${f===S.filter}">${esc(l)}</button>`).join('');}
 export function updateCounts(){renderChips();}
 let qT=0;
@@ -158,6 +162,7 @@ $('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('q').blur();}if(e.
 $('qClear').onclick=()=>{$('q').value='';query='';$('qClear').hidden=true;renderWheel(VIEW[focusIdx]);$('q').focus();};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.f===S.filter)return;const keep=VIEW[focusIdx];S.filter=b.dataset.f;renderChips();renderWheel(keep);};
 function metaOf(c){
+  if(c.yt)return (c.yt.ok?YT_ICON:'')+esc(c.meta);
   if(!c.song)return LOCK+esc(c.artist);
   const s=c.song;return esc(s.own?(s.artist||'Your song'):GENRE[s.id])+' · '+fmtLen(lenOf(s));
 }
@@ -190,16 +195,19 @@ function matchScore(c,q){
 }
 let query='';
 export function renderWheel(keep){
-  const base=S.filter==='ready'?CATALOG.filter(c=>c.song):S.filter==='all'?CATALOG:CATALOG.filter(c=>genreOf(c)===S.filter);
-  if(query){VIEW=base.map(c=>[c,matchScore(c,query)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}
-  else{VIEW=base;if(!VIEW.length){S.filter='ready';renderChips();VIEW=CATALOG.filter(c=>c.song);}}
+  const raw=$('q').value.trim(),link=S.yt&&S.yt.linkItem(raw);
+  const all=[...CATALOG,...ytSaved()];
+  const base=S.filter==='ready'?all.filter(ready):S.filter==='all'?all:S.filter==='YouTube'?[...ytSaved(),...(S.yt?[S.yt.pasteItem()]:[])]:all.filter(c=>genreOf(c)===S.filter);
+  if(link)VIEW=[link]; // a pasted YouTube link becomes the song
+  else if(query){VIEW=base.map(c=>[c,c.yt&&!c.yt.id?0:matchScore(c,query)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);if(S.yt)VIEW.push(S.yt.findItem(raw));} // and any search can go to YouTube
+  else{VIEW=base;if(!VIEW.length){S.filter='ready';renderChips();VIEW=all.filter(ready);}}
   if(!VIEW.length){
     drum.innerHTML=`<p class="none">No songs match “${esc($('q').value.trim())}”<small>${S.filter==='all'?'Try fewer letters, or another word from the title, artist or lyrics.':'Try All, or fewer letters.'}</small></p>`;
     wheel.innerHTML='';rows=[];focusIdx=-1;
     const go=$('pickGo');go.disabled=true;go.textContent='No match yet';$('fLen').textContent='–';$('fLvlT').textContent='–';$('fBest').textContent='–';document.querySelectorAll('#fLvl i').forEach(x=>x.classList.remove('on'));
     return;
   }
-  drum.innerHTML=VIEW.map(c=>`<div class="wi${c.song?'':' wide'}"><b>${esc(c.title)}</b><small>${metaOf(c)}</small></div>`).join('');
+  drum.innerHTML=VIEW.map(c=>`<div class="wi${c.yt?' yt':c.song?'':' wide'}"><b>${esc(c.title)}</b><small>${metaOf(c)}</small></div>`).join('');
   wheel.innerHTML='<div class="pad"></div>'+VIEW.map((c,i)=>`<div class="slot" role="option" id="opt${i}" data-i="${i}" aria-label="${esc(c.title+(c.artist?', '+c.artist:''))}"></div>`).join('')+'<div class="pad"></div>';
   rows=[...drum.children];fitTitles();focusIdx=-1;
   const i=Math.max(0,VIEW.indexOf(keep));wheel.scrollTop=i*IH;paintWheel();
@@ -209,6 +217,7 @@ const FOCUS_PX=40,REST_PX=27;
 function fitTitles(){rows.forEach(el=>{const b=el.firstChild;b.style.fontSize=FOCUS_PX+'px';b.style.fontVariationSettings='"wght" 800, "opsz" 96';
   const w=b.scrollWidth,cw=b.clientWidth;el._fit=w>cw+1?Math.max(22,Math.floor(FOCUS_PX*cw/w*10)/10):FOCUS_PX;});}
 function setFacts(c){
+  if(c.yt){$('fLen').textContent=c.yt.dur?fmtLen(c.yt.dur):'–';$('fLvlT').textContent=c.lvl||'YouTube';document.querySelectorAll('#fLvl i').forEach(x=>x.classList.remove('on'));$('fBest').textContent='–';return;}
   const s=c.song,L=s?levelOf(s):0;
   $('fLen').textContent=s?fmtLen(lenOf(s)):'–';
   $('fLvlT').textContent=s?LEVELS[L-1]:'Locked';
@@ -231,7 +240,7 @@ function paintWheel(){
     $('pick').style.setProperty('--focus',c.color);
     wheel.setAttribute('aria-activedescendant','opt'+idx);
     setFacts(c);
-    const go=$('pickGo');go.disabled=!c.song;go.textContent=c.song?`Sing ${c.title}`:'Coming with the licensed catalog';
+    const go=$('pickGo');go.disabled=c.yt?!!c.goOff:!c.song;go.textContent=c.yt?c.go:c.song?`Sing ${c.title}`:'Coming with the licensed catalog';
     paintPreview(c);
     if(pv.on)followPreview();else warmPreview(c);
     if(navigator.vibrate)try{navigator.vibrate(6);}catch(e){}
@@ -244,7 +253,7 @@ if(document.fonts)document.fonts.ready.then(()=>{if(rows.length){fitTitles();pai
 function scrollToIdx(i,smooth){wheel.scrollTo({top:i*IH,behavior:smooth&&!reduceMotion?'smooth':'auto'});}
 wheel.onclick=e=>{const b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.i;if(i!==focusIdx)scrollToIdx(i,true);else choose();};
 wheel.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();scrollToIdx(Math.max(0,Math.min(VIEW.length-1,focusIdx+(e.key==='ArrowDown'?1:-1))),true);}else if(e.key==='Enter')choose();};
-function choose(){const c=VIEW[focusIdx];if(c&&c.song){stopPreview();openSheet(c.song);}}
+function choose(){const c=VIEW[focusIdx];if(c&&c.yt&&!c.goOff){stopPreview();S.yt.choose(c);return;}if(c&&c.song){stopPreview();openSheet(c.song);}}
 
 // A soft, light version of the song's colour for the glow behind the record.
 const glowOf=hex=>{const n=parseInt(hex.slice(1),16),m=x=>Math.round(x+(255-x)*.55);return `rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`;};
@@ -257,10 +266,10 @@ const DWELL=650,SETTLE=150;
 const pvMuted=()=>pref('pvOff','0')==='1';
 function paintPreview(c){
   const d=$('preview'),ok=!!(c&&c.song);
-  if(ok){const t=c.title.length>24?c.title.slice(0,23)+'…':c.title,el=$('recTitle');el.textContent=t;
+  if(ok||c&&c.yt&&c.yt.ok){const t=c.title.length>24?c.title.slice(0,23)+'…':c.title,el=$('recTitle');el.textContent=t;
     el.setAttribute('font-size',Math.max(5.2,Math.min(9,74/(t.length*.6))).toFixed(1));$('pick').style.setProperty('--glow',glowOf(c.color));}
   d.setAttribute('aria-disabled',String(!ok));d.classList.remove('hint');
-  d.setAttribute('aria-label',!ok?'No preview for this song yet':pv.on?`Mute previews (playing ${c.title})`:`Play previews, starting with ${c.title}`);
+  d.setAttribute('aria-label',!ok?(c&&c.yt?'No preview for YouTube songs':'No preview for this song yet'):pv.on?`Mute previews (playing ${c.title})`:`Play previews, starting with ${c.title}`);
 }
 // Fine grooves with a little variation, and a few darker gaps between tracks.
 {const g=$('grooves');let h='';for(let r=56;r<97.6;r+=.55)h+=`<circle r="${r.toFixed(2)}" stroke-opacity="${(.035+.035*Math.abs(Math.sin(r*1.7)*Math.cos(r*.31))).toFixed(3)}"/>`;

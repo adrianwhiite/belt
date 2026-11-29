@@ -159,7 +159,8 @@ const RANGES=[[48,'Bass'],[53,'Baritone'],[58,'Tenor'],[62,'Alto'],[66,'Mezzo'],
 export function drawLane(song,t,lvl,cv=$('lane')){
   const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const g=cv.getContext('2d'),L=song.light,C=L?'255,255,255':'29,22,49',INK_=L?'#fff':INK; // light: drawn in white on a dark stage
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
   const F=(wt,px)=>`${wt} ${px}px "Bricolage Grotesque", system-ui, sans-serif`;
   const left=40,at=song.nowAt??.09,nowX=left+(w-left)*at,pps=(at<.5?w-nowX:nowX-left)/(song.span??4),X=tt=>nowX+(tt-t)*pps,padT=30,padB=26,bh=9,rr=bh/2;
   let lo=song.minM-1.5,hi=song.maxM+1.5;
@@ -169,19 +170,19 @@ export function drawLane(song,t,lvl,cv=$('lane')){
     lo=S.run.rlo-1.5;hi=S.run.rhi+1.5;
   }
   const Y=m=>padT+(1-(m-lo)/(hi-lo))*(h-padT-padB);
-  for(let k=0;k<=4;k++){const y=padT+k/4*(h-padT-padB);g.fillStyle='rgba(29,22,49,.08)';g.fillRect(left,y-.5,w-left-8,1);}
-  g.fillStyle='rgba(29,22,49,.55)';g.font=F(700,10);g.textBaseline='middle';g.fillText('High',10,padT);g.fillText('Low',10,h-padB);
+  for(let k=0;k<=4;k++){const y=padT+k/4*(h-padT-padB);g.fillStyle=`rgba(${C},.08)`;g.fillRect(left,y-.5,w-left-8,1);}
+  g.fillStyle=`rgba(${C},.55)`;g.font=F(700,10);g.textBaseline='middle';g.fillText('High',10,padT);g.fillText('Low',10,h-padB);
   g.save();g.beginPath();g.rect(left,0,w-left,h);g.clip();
   const rnd=(x,y,wd,ht)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,wd,ht,Math.min(rr,wd/2));else g.rect(x,y,wd,ht);};
   for(const n of song.notes){
     const x0=X(n.t)+1.5,x1=Math.max(x0+3,X(n.t+n.d)-1.5);if(x1<left||x0>w)continue;const y=Y(Math.max(lo+.6,Math.min(hi-.6,n.midi)))-rr;
     const past=x1<=nowX,active=x0<=nowX&&x1>nowX;
-    if(past){const st=S.run.ns.get(n),hit=st&&st.v>=2&&st.h/st.v>=.5;g.fillStyle=hit?'rgba(29,22,49,.8)':'rgba(29,22,49,.2)';rnd(x0,y,x1-x0,bh);g.fill();}
+    if(past){const st=S.run.ns.get(n),hit=st&&st.v>=2&&st.h/st.v>=.5;g.fillStyle=hit?`rgba(${C},.8)`:`rgba(${C},.2)`;rnd(x0,y,x1-x0,bh);g.fill();}
     else{
-      g.fillStyle='rgba(29,22,49,.08)';g.strokeStyle='rgba(29,22,49,.3)';g.lineWidth=.9;rnd(x0,y,x1-x0,bh);g.fill();g.stroke();
-      if(active){g.save();rnd(x0,y,x1-x0,bh);g.clip();g.fillStyle=INK;g.fillRect(x0,y,nowX-x0,bh);g.restore();}
+      g.fillStyle=`rgba(${C},.08)`;g.strokeStyle=`rgba(${C},.3)`;g.lineWidth=.9;rnd(x0,y,x1-x0,bh);g.fill();g.stroke();
+      if(active){g.save();rnd(x0,y,x1-x0,bh);g.clip();g.fillStyle=INK_;g.fillRect(x0,y,nowX-x0,bh);g.restore();}
     }
-    if(n.syl&&x1-x0>4){g.fillStyle=active?INK:'rgba(29,22,49,.55)';g.font=F(active?800:600,10.5);g.textBaseline='top';g.fillText(n.syl,x0+1,y+bh+4);}
+    if(n.syl&&x1-x0>4){g.fillStyle=active?INK_:`rgba(${C},.55)`;g.font=F(active?800:600,10.5);g.textBaseline='top';g.fillText(n.syl,x0+1,y+bh+4);}
   }
   // your voice: one smooth line that fades out behind you. The wobble of a real voice is averaged away for the drawing only.
   const segs=[];{let cur=null,prev=null;
@@ -196,19 +197,19 @@ export function drawLane(song,t,lvl,cv=$('lane')){
   }
   if(segs.length){const e=segs[segs.length-1],lastP=S.run.trail[S.run.trail.length-1];if(lastP&&lastP.m!=null){ // ease the last stretch onto the live dot
     tipY=e[e.length-1][1];}}
-  const fade=g.createLinearGradient(X(t-(song.trail??1.5)),0,nowX,0);fade.addColorStop(0,'rgba(29,22,49,0)');fade.addColorStop(.45,'rgba(29,22,49,.55)');fade.addColorStop(1,'rgba(29,22,49,1)');
-  g.strokeStyle=fade;g.lineWidth=3;g.lineCap='round';g.lineJoin='round';g.beginPath();
+  const fade=g.createLinearGradient(X(t-(song.trail??1.5)),0,nowX,0);fade.addColorStop(0,`rgba(${C},0)`);fade.addColorStop(.45,`rgba(${C},.55)`);fade.addColorStop(1,`rgba(${C},1)`);
+  g.strokeStyle=fade;g.lineWidth=3;if(L){g.shadowColor='rgba(255,255,255,.55)';g.shadowBlur=10;}g.lineCap='round';g.lineJoin='round';g.beginPath();
   for(const sg of segs){if(sg.length<2)continue;g.moveTo(sg[0][0],sg[0][1]);for(let i=1;i<sg.length-1;i++){const mx=(sg[i][0]+sg[i+1][0])/2,my=(sg[i][1]+sg[i+1][1])/2;g.quadraticCurveTo(sg[i][0],sg[i][1],mx,my);}const e=sg[sg.length-1];g.lineTo(e[0],e[1]);}
-  g.stroke();g.restore();
+  g.stroke();g.shadowBlur=0;g.restore();
   // now line with a small cap
-  g.fillStyle='rgba(29,22,49,.7)';g.fillRect(nowX-.5,padT-6,1,h-padT-padB+12);
+  g.fillStyle=`rgba(${C},.7)`;g.fillRect(nowX-.5,padT-6,1,h-padT-padB+12);
   g.beginPath();g.moveTo(nowX-4,padT-8);g.lineTo(nowX+4,padT-8);g.lineTo(nowX,padT-3);g.fill();
   // where you are: a flat ring
   const last=S.run.trail[S.run.trail.length-1];
   if(last&&last.m!=null){const yRaw=Y(Math.max(lo,Math.min(hi,last.m)));S.run.dotY=S.run.dotY==null||Math.abs(yRaw-S.run.dotY)>40?yRaw:S.run.dotY+(yRaw-S.run.dotY)*.35;
-    const y=S.run.dotY,r=6+Math.min(3,lvl*30);if(tipY!=null){g.strokeStyle=INK;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(nowX-1,tipY);g.lineTo(nowX,y);g.stroke();}g.fillStyle='#fbf9ff';g.beginPath();g.arc(nowX,y,r,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=1.6;g.stroke();}
-  else{S.run.dotY=null;const y=Y(Math.max(lo,Math.min(hi,S.run.lastM??(lo+hi)/2)));g.strokeStyle='rgba(29,22,49,.35)';g.lineWidth=1.6;g.beginPath();g.arc(nowX,y,6,0,7);g.stroke();}
-  if(S.run.range){g.fillStyle='rgba(29,22,49,.55)';g.font=F(700,10);g.textBaseline='alphabetic';g.fillText(S.run.range,w-g.measureText(S.run.range).width-12,h-8);}
+    const y=S.run.dotY,r=6+Math.min(3,lvl*30);if(tipY!=null){g.strokeStyle=INK_;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(nowX-1,tipY);g.lineTo(nowX,y);g.stroke();}g.fillStyle=L?(song.accent||'#fff'):'#fbf9ff';g.beginPath();g.arc(nowX,y,r,0,7);g.fill();g.strokeStyle=INK_;g.lineWidth=1.6;g.stroke();}
+  else{S.run.dotY=null;const y=Y(Math.max(lo,Math.min(hi,S.run.lastM??(lo+hi)/2)));g.strokeStyle=`rgba(${C},.35)`;g.lineWidth=1.6;g.beginPath();g.arc(nowX,y,6,0,7);g.stroke();}
+  if(S.run.range){g.fillStyle=`rgba(${C},.55)`;g.font=F(700,10);g.textBaseline='alphabetic';g.fillText(S.run.range,w-g.measureText(S.run.range).width-12,h-8);}
   // grade chip: dark plate, own color and own shape (star, double tick, tick)
   if(S.run.pop){const age=(performance.now()-S.run.pop.t0)/900;if(age>1)S.run.pop=null;else{
     const [txt,col]=GR[S.run.pop.g];g.font=F(800,12.5);g.textBaseline='middle';

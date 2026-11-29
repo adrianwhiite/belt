@@ -7,7 +7,7 @@ import {closeQuit,closeSheet} from './stage.js';
 import {stopMix} from './results.js';
 import {SONG_BY_ID,closeAuth,closeCast} from './account.js';
 import {closeOwn,loadOwnLibrary} from './own-setup.js';
-import {closeYt} from './youtube.js';
+import './youtube.js';
 
 // Opened from a challenge link? Remember who to beat, then tidy the address bar.
 try{
@@ -30,7 +30,6 @@ function goBack(){
   const open=id=>$(id).classList.contains('on');
   if(open('quitSheet'))return closeQuit();
   if(open('ownSheet'))return closeOwn();
-  if(open('ytSheet'))return closeYt();
   if(open('authSheet'))return closeAuth();
   if(open('castSheet'))return closeCast();
   if(open('sheet'))return closeSheet();

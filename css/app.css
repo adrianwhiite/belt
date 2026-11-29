@@ -103,7 +103,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
   background:radial-gradient(closest-side,var(--glow,#fff),transparent);opacity:calc(.5 + var(--pulse,0) * .45);transform:scale(calc(1 + var(--pulse,0) * .14));transition:background .45s ease}
 .band{position:absolute;left:-8px;right:-8px;top:50%;height:86px;transform:translateY(-50%);border-radius:24px;background:linear-gradient(180deg,rgba(29,22,49,.07),rgba(29,22,49,.13));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(29,22,49,.08),0 14px 26px -16px rgba(29,22,49,.45);pointer-events:none}
 .drum{position:absolute;inset:0;perspective:640px;perspective-origin:50% 50%;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
-.wi.wide{right:8px}
+.wi.wide,.wi.yt{right:8px}
 .wi{position:absolute;left:12px;right:132px;top:50%;height:84px;margin-top:-42px;transform-origin:50% 50% -150px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;will-change:transform,opacity}
 .wi b{letter-spacing:-.045em;line-height:1.05;overflow:hidden;text-overflow:ellipsis;font-weight:800}
 .wi small{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;opacity:.72;margin-top:6px}
@@ -452,8 +452,8 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 
 .toast{position:fixed;z-index:50;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);background:var(--paper);color:var(--ink);font-weight:700;font-size:16px;padding:14px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 8px 30px rgba(10,6,22,.35);max-width:calc(100% - 40px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.toast.act{pointer-events:auto;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 20px;white-space:nowrap;max-width:calc(100vw - 32px)}
-.toast button{font-weight:800;font-size:15px;background:var(--ink);color:var(--paper);border-radius:99px;padding:8px 14px}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;max-width:calc(100vw - 32px);width:max-content;text-align:left;line-height:1.25}
+.toast button{flex:none;white-space:nowrap;font-weight:800;font-size:15px;background:var(--ink);color:var(--paper);border-radius:99px;padding:8px 14px}
 
 /* page wash: the next page grows out of the button you pressed */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
@@ -663,59 +663,78 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 .panel .pinb .pin{width:100%;height:100%}
 .panel .v-kicker{display:none}
 
-/* Sing from YouTube: the link sheet */
-.alt-row{display:flex;justify-content:center;flex-wrap:wrap;gap:2px}
-.own-btn svg{width:20px;height:20px;vertical-align:-5px;margin-right:6px;fill:var(--ink)}
-.yt-link{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:18px;background:rgba(29,22,49,.07);box-shadow:inset 0 0 0 1.5px rgba(29,22,49,.12)}
-.yt-link:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
-.yt-link input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:17px;font-weight:600;color:var(--ink);outline:none;min-height:44px}
-.yt-link input::placeholder{color:rgba(29,22,49,.45)}
-.yt-link button{flex:none;min-height:44px;padding:0 16px;border-radius:13px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:800}
-.yt-found{display:flex;align-items:center;gap:12px}
-.yt-found img{width:112px;height:63px;border-radius:12px;object-fit:cover;background:rgba(29,22,49,.1);flex:none}
-.yt-found div{display:grid;gap:3px;min-width:0}
-.yt-found b{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.yt-found small{font-size:14px;font-weight:600;opacity:.65}
-.yt-found.wait b{opacity:.55}
-.yt-msg{font-size:15px;font-weight:600;line-height:1.4;color:rgba(29,22,49,.72)}
-.yt-msg:empty{display:none}
-.yt-msg.warn{color:#9a3d00}
-.yt-cancel{align-self:center;font-size:16px;font-weight:700;padding:10px 18px;color:var(--ink);opacity:.7}
-.yt-probe{position:fixed;left:0;bottom:0;width:320px;height:180px;opacity:.01;pointer-events:none;z-index:-1} /* on screen (browsers pause video that is off it), behind everything */
+/* Sing from YouTube */
+#pick > .yt-probe{position:fixed;left:0;bottom:0;width:320px;height:180px;opacity:.01;pointer-events:none;z-index:-1} /* on screen (browsers pause video that's off it), behind everything */
+.wi.yt small svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px;fill:currentColor}
 
-/* Sing from YouTube: the stage, then your highlights under the same video */
-#yt{background:var(--song);color:var(--ink);overflow-y:auto;gap:12px}
-.yt-frame{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#0b0816;box-shadow:0 18px 36px -18px rgba(29,22,49,.7);flex:none}
+/* The stage: lit by the video itself. Its picture, blurred huge, is the light; two soft beams in the song's colour drift through it,
+   and the light breathes with your voice. Everything else sits on glass. */
+#yt{--yt-bg:#0d0a16;background:var(--yt-bg);color:#fff;overflow-y:auto;overflow-x:hidden;gap:14px;isolation:isolate}
+.yt-amb{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.yt-amb img{position:absolute;left:-25%;top:-15%;width:150%;height:105%;object-fit:cover;filter:blur(64px) saturate(1.7) brightness(.9);opacity:.85;
+  transform:scale(calc(1.1 + var(--lvl,0) * .08));transition:transform .18s ease-out,opacity .6s}
+.yt-amb img[src=""],.yt-amb img:not([src]){opacity:0}
+.yt-amb::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(13,10,22,.05) 0%,rgba(13,10,22,.45) 38%,rgba(13,10,22,.7) 70%,rgba(13,10,22,.86) 100%)}
+.yt-beam{position:absolute;width:115vw;height:115vw;max-width:720px;max-height:720px;border-radius:50%;left:-40%;top:22%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--song) 55%,transparent),transparent 72%);mix-blend-mode:screen;opacity:calc(.5 + var(--lvl,0) * .5);
+  animation:ytDrift 19s ease-in-out infinite alternate}
+.yt-beam.b2{left:auto;right:-45%;top:48%;background:radial-gradient(closest-side,rgba(155,138,255,.38),transparent 72%);animation-duration:23s;animation-direction:alternate-reverse}
+@keyframes ytDrift{from{transform:translate(0,0)}to{transform:translate(18%,-14%)}}
+@media (prefers-reduced-motion: reduce){.yt-beam{animation:none}.yt-amb img{transition:none;transform:scale(1.1)}}
+
+.yt-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;min-height:48px}
+#yt .icon{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.yt-titles{display:grid;min-width:0}
+.yt-titles b{font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-titles small{font-size:13px;font-weight:600;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-titles small:empty{display:none}
+.yt-rec{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 11px;border-radius:99px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;
+  background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.yt-rec i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45)}
+.yt-rec[data-s=rec] i{background:#ff4d6d;box-shadow:0 0 0 0 rgba(255,77,109,.6);animation:ytRec 1.6s ease-out infinite}
+.yt-rec[data-s=paused] i{background:#ffb020}
+@keyframes ytRec{70%{box-shadow:0 0 0 7px rgba(255,77,109,0)}100%{box-shadow:0 0 0 0 rgba(255,77,109,0)}}
+#yt:not([data-mode=sing]):not([data-mode=load]) .yt-rec{display:none}
+
+.yt-frame{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;flex:none;
+  box-shadow:0 0 0 1px rgba(255,255,255,.1),0 28px 60px -22px rgba(0,0,0,.85),0 0 90px -30px var(--song)}
 .yt-frame iframe,.yt-frame > div{position:absolute;inset:0;width:100%;height:100%;border:0}
-.yt-sing,.yt-res{display:none;flex-direction:column;gap:12px}
+
+.yt-sing,.yt-res{display:none;flex-direction:column;gap:14px}
 #yt[data-mode=sing] .yt-sing,#yt[data-mode=load] .yt-sing,#yt[data-mode=busy] .yt-sing{display:flex;flex:1}
 #yt[data-mode=done] .yt-res{display:flex}
-#yt:not([data-mode=sing]) .micm{display:none}
-#yt[data-mode=done] .sing-title .mini{display:none}
-.yt-live{display:flex;align-items:center;gap:16px;min-height:96px}
-.yt-live .av{width:88px;height:88px;box-shadow:0 0 0 3px rgba(29,22,49,.85),0 12px 22px -10px rgba(29,22,49,.55)}
-.yt-live .av svg{width:80px;height:94px}
-.yt-hint{flex:1;font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-wrap:balance}
-#yt .lanebox{margin:0 -6px;flex:1 1 150px;min-height:140px;max-height:190px}
-#ytDone{margin-top:auto}
-.yt-song{font-size:15px;font-weight:800;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#yt .cheer{margin-top:4px}
-#yt .cheer .av{box-shadow:0 0 0 3px var(--ink),0 14px 24px -10px rgba(29,22,49,.55)}
-#yt .verdict{font-size:clamp(28px,8.2vw,40px)}
-#yt .sub{color:rgba(29,22,49,.72);margin:0;font-size:16px}
+.yt-panel{display:flex;flex-direction:column;flex:1;min-height:250px;border-radius:26px;padding:14px 14px 6px;
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 20px 40px -24px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3)}
+.yt-now{display:flex;align-items:center;gap:14px}
+.yt-now .av{width:64px;height:64px;flex:none;box-shadow:0 0 0 2.5px var(--song),0 0 26px -4px var(--song)}
+.yt-now .av svg{width:58px;height:68px}
+.yt-hint{flex:1;font-size:16px;font-weight:700;line-height:1.3;color:rgba(255,255,255,.82);text-wrap:balance}
+.yt-hint.is-note{display:flex;align-items:baseline;gap:10px;color:#fff}
+.yt-hint.is-note b{font-size:38px;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.yt-hint.is-note small{font-size:14px;font-weight:700;color:rgba(255,255,255,.6)}
+#yt .micm{align-self:center}
+#yt .micm i{background:rgba(255,255,255,.55)}
+.yt-lane{position:relative;flex:1;min-height:150px;margin:6px -6px 0}
+.yt-lane canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* after the song: the same stage, the house lights up a little */
+#yt .cheer{margin-top:2px}
+#yt .cheer .av{box-shadow:0 0 0 3px var(--song),0 0 34px -6px var(--song)}
+#yt .verdict{color:#fff;font-size:clamp(28px,8.2vw,40px)}
+#yt .sub{color:rgba(255,255,255,.7);margin:0;font-size:16px}
 .yt-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.yt-stats div{border-radius:18px;padding:12px 12px 11px;min-height:86px;display:flex;flex-direction:column;justify-content:space-between;background:rgba(29,22,49,.1)}
-.yt-stats b{font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.yt-stats span{font-size:13px;font-weight:700;opacity:.7;margin-top:8px}
+.yt-stats div,.yt-take{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.yt-stats div{border-radius:20px;padding:13px 12px 12px;min-height:90px;display:flex;flex-direction:column;justify-content:space-between}
+.yt-stats b{font-size:27px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yt-stats span{font-size:13px;font-weight:700;color:rgba(255,255,255,.62);margin-top:8px}
 .yt-stats.go div{animation:rsIn .55s cubic-bezier(.22,1,.36,1) backwards}
 .yt-stats.go div:nth-child(2){animation-delay:.08s}.yt-stats.go div:nth-child(3){animation-delay:.16s}
 @media (prefers-reduced-motion: reduce){.yt-stats.go div{animation:none}}
-.yt-take{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:22px;background:rgba(29,22,49,.1)}
-#yt .play{background:var(--ink);color:var(--paper)}
-#yt .bal{color:rgba(29,22,49,.7)}
-#yt input[type=range]{accent-color:var(--ink)}
-#yt .actions{padding-top:6px}
-.yt-hint.is-note{display:grid;gap:2px}
-.yt-hint.is-note b{font-size:44px;font-weight:800;letter-spacing:-.05em;line-height:.95;font-variant-numeric:tabular-nums}
-.yt-hint.is-note small{font-size:14px;font-weight:700;opacity:.65}
-#yt .lanebox{max-height:300px}
+.yt-take{display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:24px}
+#yt .play{background:#fff;color:var(--ink);box-shadow:0 0 30px -6px var(--song)}
+#yt .bal{color:rgba(255,255,255,.65)}
+#yt input[type=range]{accent-color:var(--song)}
+#yt .actions{padding-top:4px}
+.btn.glass{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}

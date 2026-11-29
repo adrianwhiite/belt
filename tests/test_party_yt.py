@@ -23,8 +23,8 @@ async def main():
         await g.click('#modes [data-mode=party]');await g.click('[data-tab=join]');await g.fill('#pName','Gus');await g.fill('#pCode',code);await g.click('#pGo');await g.wait_for_selector('.p-code b',timeout=8000)
         await h.wait_for_timeout(400);await h.click('[data-rounds="1"]');await h.click('#pStart');await h.wait_for_timeout(500)
         # the host's turn: a YouTube link
-        await h.click('#pSing');await h.wait_for_timeout(600);await h.click('#ytBtn')
-        await h.fill('#ytUrl','https://youtu.be/karaoke0001');await h.wait_for_selector('#ytGo:not([disabled])',timeout=6000);await h.click('#ytGo')
+        await h.click('#pSing');await h.wait_for_timeout(600)
+        await h.fill('#q','https://youtu.be/karaoke0001');await h.wait_for_function("document.getElementById('pickGo').textContent==='Sing Test Song'",timeout=6000);await h.click('#pickGo')
         await h.wait_for_function("belt.yt.session&&belt.yt.session.playing",timeout=6000);await h.wait_for_timeout(2500)
         t=await g.inner_text('.p-stage');c.ok('is singing Test Song' in t and 'cheers are the score' in t,'the room sees a YouTube song and that cheers score it')
         for _ in range(3):await g.click('[data-cheer="0"]');await g.wait_for_timeout(250)

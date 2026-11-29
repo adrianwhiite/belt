@@ -8,13 +8,12 @@
 import {S} from './state.js';
 import {$,pref,setPref} from './util.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,releaseMic,show,stayAwake} from './audio.js';
-import {buildBelter,fmtLen,openPicker,poseBelter,stopPreview} from './picker.js';
+import {buildBelter,fmtLen,openPicker,poseBelter,renderWheel} from './picker.js';
 import {drawLane,livePitch,pinsAfterSong} from './stage.js';
 import {authFor,kv,toast,toWav,uploadTake} from './account.js';
 import {CROWD,recordPerformance} from './profile.js';
 import {impulse,noteName} from './results.js';
 import {backToParty,inParty,partyEmit,partyTurn} from './party.js';
-import {MODES,renderModes} from './modes.js';
 
 /* ---------- Reading a link ---------- */
 const ID=/^[\w-]{11}$/;
@@ -70,15 +69,27 @@ const kill=p=>{try{p&&p.destroy();}catch(e){}};
 const WHY={2:'That link doesn’t point to a video.',100:'That video is private or has been taken down.',101:'This video can’t play outside YouTube. Karaoke channels usually allow it, so try a karaoke version.',150:'This video can’t play outside YouTube. Karaoke channels usually allow it, so try a karaoke version.'};
 const why=code=>WHY[code]||WHY[code===152||code===153?150:0]||'This video won’t play here. Try another link.';
 
-/* ---------- The sheet: paste a link ---------- */
-let pick=null,seen=null,tok=0,probeP=null,typeT=0; // seen: the last video checked, even one that can't play here (for the karaoke search)
-const msg=(t,warn)=>{const m=$('ytMsg');m.textContent=t||'';m.classList.toggle('warn',!!warn);};
-export function openYt(){
-  stopPreview();$('scrim').classList.add('on');$('ytSheet').classList.add('on');
-  if(!$('ytUrl').value)resetSheet();setTimeout(()=>$('ytUrl').focus(),320);
+/* ---------- On the song wheel: pasted links, saved YouTube songs, and "find it on YouTube" ---------- */
+// The picker asks S.yt for these. Each is a wheel entry: {title, meta, color, go (button text), goOff, lvl, yt:{...}}.
+const items=new Map(),saved=()=>{try{return JSON.parse(pref('ytSongs','[]'))||[];}catch(e){return [];}};
+function remember(song){const l=saved().filter(x=>x.id!==song.id);l.unshift({id:song.id,name:song.name,artist:song.artist||'',kara:!!song.kara,dur:song.dur||0});setPref('ytSongs',JSON.stringify(l.slice(0,40)));}
+function entry(key,make){if(!items.has(key))items.set(key,make());return items.get(key);}
+function playable(e,song){
+  Object.assign(e.yt,song,{ok:true,state:'ok'});e.title=song.name;e.artist=song.artist||'';
+  e.meta=['YouTube',song.kara?'':'singer included',song.dur?fmtLen(song.dur):''].filter(Boolean).join(' · ');
+  e.lvl=song.kara?'Karaoke':'With singer';e.go=`Sing ${song.name}`;e.goOff=false;e.act=null;
 }
-export function closeYt(){$('ytSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');tok++;kill(probeP);probeP=null;}
-function resetSheet(){pick=null;$('ytFound').hidden=true;$('ytGo').disabled=true;$('ytGo').textContent='Take the stage';msg('');$('ytFind').textContent='Find a karaoke version';}
+let probeP=null,checking=null;
+function linkItem(text){
+  const id=videoId(text);
+  if(!id)return /youtu\.?be|youtube\./i.test(text)?entry('bad',()=>({yt:{state:'bad'},title:'That link isn’t a video',meta:'On the video, tap Share, then Copy link',color:'#ff5d8f',go:'Paste a different link',goOff:true})):null;
+  const known=saved().find(x=>x.id===id);
+  return entry('v:'+id,()=>{
+    const e={yt:{id,state:'checking'},title:known?known.name:'Checking the video',meta:'YouTube',color:colorOf(id),go:'Checking the video',goOff:true};
+    if(known){playable(e,known);return e;}
+    check(e);return e;
+  });
+}
 // Before anyone takes the stage, check the video really plays here: a muted, hidden player tries it.
 function probe(id){
   return new Promise(async res=>{
@@ -86,50 +97,52 @@ function probe(id){
       let d={};try{d=p&&p.getVideoData?p.getVideoData()||{}:{};}catch(e){}
       const dur=p&&p.getDuration?+p.getDuration()||0:0;kill(p);if(probeP===p)probeP=null;res({...r,title:d.title||'',author:d.author||'',dur});};
     const to=setTimeout(()=>end({ok:true}),5000); // couldn't tell (some phones never autoplay): let the stage find out
-    try{p=await player($('ytProbe'),id,{state:s=>{if(s===1)end({ok:true});},error:c=>end({ok:false,code:c})});probeP=p;if(done){kill(p);return;}
+    try{kill(probeP);p=await player($('ytProbe'),id,{state:s=>{if(s===1)end({ok:true});},error:c=>end({ok:false,code:c})});probeP=p;if(done){kill(p);return;}
       try{p.mute();p.playVideo();}catch(e){}}
     catch(e){end({ok:false,net:true});}
   });
 }
-async function check(text){
-  const t=++tok,id=videoId(text);resetSheet();seen=null;
-  if(!String(text||'').trim())return;
-  if(!id){msg('That doesn’t look like a YouTube link. On the video, tap Share, then Copy link.',true);return;}
-  $('ytFound').hidden=false;$('ytThumb').style.display='';$('ytThumb').src=`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;$('ytName').textContent='Checking the video';$('ytBy').textContent='';
-  $('ytFound').classList.add('wait');
-  const r=await probe(id);if(t!==tok)return;$('ytFound').classList.remove('wait');
-  if(r.net){$('ytFound').hidden=true;msg('Couldn’t reach YouTube. Check your connection and try again.',true);return;}
-  if(r.title)seen=readTitle(r.title,r.author);
-  if(!r.ok){$('ytName').textContent=seen?seen.name:'This video';$('ytBy').textContent='';msg(why(r.code),true);$('ytFind').textContent='Find a karaoke version';return;}
-  const info=readTitle(r.title,r.author);pick={id,...info,dur:r.dur};
-  $('ytName').textContent=info.name;$('ytBy').textContent=[info.artist,r.dur?fmtLen(r.dur):''].filter(Boolean).join(' · ');
-  msg(info.kara?'A karaoke version, so your voice leads.':'This version has the singer in it, so they’ll sing with you. A karaoke version lets your voice lead.',!info.kara);
-  $('ytFind').textContent=info.kara?'Find a different version':'Find a karaoke version';
-  $('ytGo').disabled=false;
+async function check(e){
+  const id=e.yt.id;checking=id;const r=await probe(id);
+  if(r.net){items.delete('v:'+id);Object.assign(e,{title:'Couldn’t reach YouTube',meta:'Check your connection',go:'Try again',goOff:false,act:'retry'});}
+  else if(!r.ok){const t=r.title?readTitle(r.title,r.author):null;e.yt.state='blocked';e.yt.find=t;
+    Object.assign(e,{title:t?t.name:'This video',meta:why(r.code),lvl:'Can’t play here',go:'Find a karaoke version',goOff:false,act:'find'});}
+  else{const t=readTitle(r.title,r.author);playable(e,{id,...t,dur:r.dur});
+    if(!t.kara)toast('This one has the singer in it.',{label:'Find karaoke',ms:6000,fn:()=>findOnYouTube([t.artist,t.name].filter(Boolean).join(' '))});}
+  if(videoId($('q').value)===id&&$('pick').classList.contains('on'))renderWheel(e);
 }
-$('ytBtn').onclick=openYt;
-$('ytThumb').onerror=()=>{$('ytThumb').style.display='none';};
-$('ytUrl').addEventListener('input',()=>{clearTimeout(typeT);typeT=setTimeout(()=>check($('ytUrl').value),250);});
-$('ytUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('ytGo').disabled)$('ytGo').click();else{clearTimeout(typeT);check($('ytUrl').value);}}});
-$('ytPaste').onclick=async()=>{
-  try{const t=navigator.clipboard&&navigator.clipboard.readText?await navigator.clipboard.readText():'';if(t&&t.trim()){$('ytUrl').value=t.trim();check(t);return;}}catch(e){}
-  $('ytUrl').focus();msg('Press and hold in the box, then tap Paste.');
-};
-$('ytFind').onclick=()=>{
-  const s=pick||seen,q=[s&&s.artist,s&&s.name,'karaoke'].filter(Boolean).join(' ');
-  window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener');
-  msg('Found one? Tap Share on the video, copy the link, then come back and tap Paste.');
-};
-// coming back from YouTube with a link: put the cursor where it goes
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('ytSheet').classList.contains('on')&&!pick)$('ytUrl').focus();});
-$('ytCancel').onclick=closeYt;
-$('scrim').addEventListener('click',()=>{if($('ytSheet').classList.contains('on'))closeYt();});
-$('ytGo').onclick=async()=>{
-  if(!pick)return;ensureCtx();
-  $('ytGo').disabled=true;$('ytGo').textContent='Getting the mic';
+const findItem=text=>entry('f:'+text,()=>({yt:{state:'find',q:text},title:`Find “${text}”`,meta:'On YouTube · karaoke versions',color:'#ff5d8f',lvl:'YouTube',go:'Search YouTube',goOff:false,act:'find'}));
+const pasteItem=()=>entry('paste',()=>({yt:{state:'paste'},title:'Paste a YouTube link',meta:'Any song · karaoke versions work best',color:'#ff5d8f',lvl:'YouTube',go:'Paste a link',goOff:false,act:'paste'}));
+// Off to YouTube to find a karaoke version; when you come back, the search box is waiting for the link.
+let away=false;
+function findOnYouTube(q){
+  away=true;window.open('https://www.youtube.com/results?search_query='+encodeURIComponent([q,'karaoke'].filter(Boolean).join(' ')),'_blank','noopener');
+}
+async function pasteLink(){
+  try{const t=navigator.clipboard&&navigator.clipboard.readText?await navigator.clipboard.readText():'';
+    if(videoId(t)){$('q').value=t.trim();$('q').dispatchEvent(new Event('input'));return true;}}catch(e){}
+  $('q').value='';$('q').dispatchEvent(new Event('input'));$('q').focus();toast('Copy a video’s link on YouTube (Share, then Copy link), then paste it in the search.');return false;
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!away||!$('pick').classList.contains('on'))return;away=false;
+  toast('Got the link? Paste it here.',{label:'Paste',ms:8000,fn:pasteLink});
+});
+async function choose(e){
+  if(e.act==='find')return findOnYouTube(e.yt.q||(e.yt.find?[e.yt.find.artist,e.yt.find.name].filter(Boolean).join(' '):''));
+  if(e.act==='paste')return pasteLink();
+  if(e.act==='retry'){$('q').dispatchEvent(new Event('input'));return;}
+  if(!e.yt.ok)return;
+  ensureCtx();const go=$('pickGo');go.disabled=true;go.textContent='Getting the mic';
   const ok=await getMic(true); // the song comes out of the speaker, so cancel it out of the mic like a video call
-  if(!ok){$('ytGo').disabled=false;$('ytGo').textContent='Take the stage';msg('Belt needs your microphone to hear you sing. Allow it for this site in your browser settings, then try again.',true);return;}
-  const p=pick;closeYt();$('ytUrl').value='';resetSheet();stage(p);
+  go.disabled=false;go.textContent=e.go;
+  if(!ok){toast('Belt needs your microphone to hear you sing. Allow it for this site in your browser settings.');return;}
+  const song={id:e.yt.id,name:e.yt.name,artist:e.yt.artist,kara:e.yt.kara,dur:e.yt.dur};remember(song);
+  if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'));}
+  stage(song);
+}
+S.yt={
+  saved:()=>saved().map(x=>{const e=entry('v:'+x.id,()=>({yt:{id:x.id},color:colorOf(x.id)}));playable(e,x);return e;}),
+  linkItem,findItem,pasteItem,choose,
 };
 
 /* ---------- The stage ---------- */
@@ -138,17 +151,24 @@ let Y=null,raf=0;
 const COLORS=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'];
 const colorOf=id=>COLORS[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 const vNow=()=>Y&&Y.p&&Y.p.getCurrentTime?+Y.p.getCurrentTime()||0:0;
-function setMode(m){Y.mode=m;$('yt').dataset.mode=m;}
+function setMode(m){Y.mode=m;$('yt').dataset.mode=m;if(m!=='sing')$('yt').style.setProperty('--lvl','0');}
+// top right: Ready, then Recording with the time you've recorded, or Paused
+function recPill(st){
+  const t=st==='rec'?'Recording '+fmtLen(recorded()):st==='paused'?'Paused':'Ready';
+  if(Y&&Y.recS===t)return;if(Y)Y.recS=t;$('ytRec').dataset.s=st;$('ytRecT').textContent=t;
+}
 function hint(t){const h=$('ytHint');h.textContent=t;h.classList.remove('is-note');if(Y)Y.note=null;}
 export async function stage(song,take){
   cancelAnimationFrame(raf);if(Y)kill(Y.p);stopVoice();
   Y={...song,mode:'load',p:null,playing:false,ended:false,segs:[],seg:null,lastVt:-1,lt:0,lastF:performance.now(),center:57,take:take||null,
-    sent:false,note:'',song:{notes:[],minM:51,maxM:63,own:false,nowAt:.84,span:5,trail:5}};
+    sent:false,note:'',lv:0,recS:'',song:{notes:[],minM:51,maxM:63,own:false,nowAt:.84,span:5,trail:5,light:true,accent:colorOf(song.id)}};
   document.documentElement.style.setProperty('--song',colorOf(song.id));
-  $('ytSingTitle').textContent=song.name;$('ytResSong').textContent=[song.name,song.artist].filter(Boolean).join(' · ');
+  $('ytSingTitle').textContent=song.name;$('ytSingBy').textContent=song.artist||'';
+  const amb=$('ytAmb');amb.onerror=()=>amb.removeAttribute('src');amb.src=`https://i.ytimg.com/vi/${song.id}/hqdefault.jpg`; // the video's own picture lights the stage
+  recPill('ready');
   S.run={yt:true,rec:false,chunks:[],recT:null,pt0:null,trail:[],lvl:0,lastM:null,sm:null,disp:null,dispT:0,pop:null,range:'',dotY:null,rlo:null,rhi:null,sung:[],ns:new Map(),abuf:new Float32Array(2048)};
   setMode(take?'done':'load');hint('Loading the video');
-  ['ytRider','ytMe','ytCheer'].forEach(i=>buildBelter($(i)));
+  ['ytMe','ytCheer'].forEach(i=>buildBelter($(i)));
   show('yt');stayAwake(!take);
   if(take)paintDone();
   try{
@@ -222,7 +242,9 @@ function loop(){
   }else if(Y.playing){r.sm=null;r.disp=null;r.trail.push({t:Y.lt,m:null,ok:null});}
   while(r.trail.length&&r.trail[0].t<Y.lt-5.2)r.trail.shift();
   const loud=pm!=null?Math.min(1,.25+lvl*12):0,lift=pm!=null?Math.max(0,Math.min(1,(r.disp-Y.song.minM)/12)):0;
-  poseBelter($('ytRider')._b,loud,lift,now);poseBelter($('ytMe')._b,loud,lift,now);
+  poseBelter($('ytMe')._b,loud,lift,now);
+  Y.lv=Y.lv*.86+loud*.14;$('yt').style.setProperty('--lvl',Y.lv.toFixed(3)); // the light breathes with your voice
+  recPill(Y.playing?'rec':Y.segs.length?'paused':'ready');
   drawLane(Y.song,Y.lt,lvl,$('ytLane'));meter();
   if(Y.playing){const n=pm!=null?noteName(r.sm):'';if(n!==Y.note&&(n||now-(Y.noteT||0)>600)){Y.note=n;Y.noteT=now;
     $('ytHint').innerHTML=n?`<b>${n}</b><small>Your note</small>`:'<span>Belt is listening</span>';$('ytHint').classList.toggle('is-note',!!n);}
@@ -392,9 +414,6 @@ S.openYtTake=async(path,songId,title)=>{
   }catch(e){$('busy').classList.remove('on');toast('Couldn’t open that take.');}
 };
 
-// a tile on the home screen too: for lots of people this is the main way in
-MODES.splice(1,0,{id:'youtube',name:'Sing from YouTube',blurb:'Paste a link to any song',start:()=>{S.mode='karaoke';openPicker();setTimeout(openYt,60);}});
-renderModes();
 
 // debug handle for the tests
-setTimeout(()=>{if(window.belt)window.belt.yt={videoId,readTitle,highlights,get session(){return Y;},finish:()=>finish(),open:openYt};},0);
+setTimeout(()=>{if(window.belt)window.belt.yt={videoId,readTitle,highlights,get session(){return Y;},finish:()=>finish()};},0);
