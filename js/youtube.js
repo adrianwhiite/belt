@@ -160,23 +160,34 @@ async function addCheck(text){
   $('addGo').disabled=false;$('addGo').textContent=`Sing ${info.name}`;
 }
 $('ownBtn').onclick=openAdd;$('emptyAdd').onclick=openAdd;
-$('addYT').onclick=()=>{const sh=$('addSheet'),on=sh.dataset.v!=='yt';sh.dataset.v=on?'yt':'pick';$('addYT').setAttribute('aria-pressed',String(on));if(on)setTimeout(()=>$('addUrl').focus({preventScroll:true}),280);};
+$('addYT').onclick=()=>{const sh=$('addSheet'),on=sh.dataset.v!=='yt';sh.dataset.v=on?'yt':'pick';$('addYT').setAttribute('aria-pressed',String(on));};  // no keyboard: most people arrive with a link copied, and Paste is one tap
 $('addFiles').onclick=()=>{closeAdd();pickOwnFile();};
 $('addClose').onclick=closeAdd;
 $('scrim').addEventListener('click',()=>{if($('addSheet').classList.contains('on'))closeAdd();});
 $('addThumb').onerror=()=>{$('addThumb').style.display='none';};
 $('addUrl').addEventListener('input',()=>{clearTimeout(addT);addT=setTimeout(()=>addCheck($('addUrl').value),250);});
 $('addUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('addGo').disabled)$('addGo').click();}});
-$('addPaste').onclick=async()=>{
-  try{const t=navigator.clipboard&&navigator.clipboard.readText?await navigator.clipboard.readText():'';if(t&&t.trim()){$('addUrl').value=t.trim();addCheck(t);return;}}catch(e){}
-  $('addUrl').focus();addMsg('Press and hold in the box, then tap Paste.');
+// Paste reads the clipboard straight away (it must start inside the tap). iPhones show a small "Paste" bubble to allow it.
+$('addPaste').onclick=()=>{
+  $('addPaste').classList.remove('nudge');
+  const cb=navigator.clipboard;
+  if(!cb||!cb.readText){addMsg('Tap the box, then press and hold and choose Paste.');return;}
+  const wait=setTimeout(()=>addMsg('Tap Paste in the little bubble to let Belt read your link.'),400);
+  cb.readText().then(t=>{
+    clearTimeout(wait);t=String(t||'').trim();
+    if(!t){addMsg('Nothing copied yet. On YouTube, tap Share under the video, then Copy link.',true);return;}
+    const box=$('addUrl');box.value=t;box.blur();addCheck(t);
+  },()=>{clearTimeout(wait);addMsg('Belt couldn’t read your clipboard. Tap the box, then press and hold and choose Paste.');});
 };
 $('addFind').onclick=()=>{
   const s=addPick||addSeen;window.open('https://www.youtube.com/results?search_query='+encodeURIComponent([s&&s.artist,s&&s.name,'karaoke'].filter(Boolean).join(' ')),'_blank','noopener');
   addMsg('Found one? Tap Share under the video, then Copy link, and come back here to paste it.');
 };
-// back from YouTube with a link copied: the box is ready for it
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('addSheet').classList.contains('on')&&$('addSheet').dataset.v==='yt'&&!addPick)$('addUrl').focus({preventScroll:true});});
+// back from YouTube with a link copied: point at Paste (no keyboard)
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('addSheet').classList.contains('on')&&$('addSheet').dataset.v==='yt'&&!addPick){const b=$('addPaste');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');}});
+// when the keyboard does open, lift sheets above it so the box stays in view
+if(window.visualViewport){const vv=visualViewport,fit=()=>{const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--kb',kb>80?kb+'px':'0px');};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);}
+$('addUrl').addEventListener('focus',()=>setTimeout(()=>$('addUrl').scrollIntoView({block:'nearest',behavior:'smooth'}),320));
 $('addGo').onclick=async()=>{if(!addPick)return;const p=addPick;if(await singYT(p,$('addGo')))closeAdd();};
 
 S.yt={
