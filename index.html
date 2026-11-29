@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=6489152e32">
+<link rel="stylesheet" href="/css/app.css?v=7a169cf73b">
 </head>
 <body>
 
@@ -340,6 +340,31 @@
   <button class="text-btn tv-close" id="tvClose">Not now</button>
 </div>
 
+<div class="sheet add-sheet" id="addSheet" role="dialog" aria-modal="true" aria-labelledby="addT" data-v="pick">
+  <h3 id="addT">Add a song</h3>
+  <p class="sheet-meta">Sing anything you like. Where’s the song?</p>
+  <div class="add-ways" role="group" aria-label="Where the song is">
+    <button class="add-way yt" id="addYT" aria-pressed="false">
+      <span class="add-art" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="36" rx="12" fill="#ff3355"/><rect x="6" y="14" width="52" height="18" rx="12" fill="#fff" opacity=".14"/><path d="M27 23.5v17l14-8.5z" fill="#fff"/><g fill="#1d1631"><circle cx="50" cy="12" r="2.4"/><circle cx="56" cy="20" r="1.6"/></g><path d="M8 56c6-3 12-3 18 0s12 3 18 0 12-3 18 0" stroke="#1d1631" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".18"/></svg></span>
+      <b>From YouTube</b><small>Paste a link</small><i class="add-tick" aria-hidden="true"></i>
+    </button>
+    <button class="add-way files" id="addFiles">
+      <span class="add-art" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 20a6 6 0 0 1 6-6h10l5 5h17a6 6 0 0 1 6 6v21a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="#3ddc97"/><path d="M10 26h44v20a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="#2bc283"/><path d="M36 28v12.5a4 4 0 1 1-2.5-3.7V31l-7 2v10.5a4 4 0 1 1-2.5-3.7V31.2z" fill="#fff"/></svg></span>
+      <b>From your files</b><small>A song saved on this phone</small>
+    </button>
+  </div>
+  <div class="add-yt" id="addYtPanel">
+    <label class="add-lbl" for="addUrl">Paste the YouTube link</label>
+    <div class="yt-link"><input id="addUrl" type="url" inputmode="url" placeholder="youtube.com/…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="addMsg"><button id="addPaste" type="button">Paste</button></div>
+    <p class="add-help" id="addHelp">On YouTube, tap <b>Share</b> under the video, then <b>Copy link</b>.</p>
+    <div class="add-found" id="addFound" hidden><img id="addThumb" alt="" width="104" height="58"><div><b id="addName"></b><small id="addBy"></small><span class="add-tag" id="addTag" hidden></span></div></div>
+    <p class="add-msg" id="addMsg" role="status" aria-live="polite"></p>
+    <button class="btn ink" id="addGo" disabled>Sing it</button>
+    <button class="text-btn add-find" id="addFind">Find a karaoke version on YouTube</button>
+  </div>
+  <button class="text-btn" id="addClose">Not now</button>
+</div>
+
 <div class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <h3 id="authTitle">Keep your takes</h3>
   <p class="sheet-meta" id="authSub">Sign in once and your saved takes will be here next time.</p>
@@ -406,11 +431,11 @@
   "/js/badges.js": "/js/badges.js?v=bcfeba03fc",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/modes.js": "/js/modes.js?v=362866ff8b",
-  "/js/nav.js": "/js/nav.js?v=65e384788c",
-  "/js/own-setup.js": "/js/own-setup.js?v=4cb6699802",
+  "/js/nav.js": "/js/nav.js?v=d10cc9b80e",
+  "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=e69929ea21",
   "/js/party.js": "/js/party.js?v=006f4699d3",
-  "/js/picker.js": "/js/picker.js?v=5fcb93d377",
+  "/js/picker.js": "/js/picker.js?v=5878879bf6",
   "/js/profile.js": "/js/profile.js?v=37e7d1e775",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
   "/js/results.js": "/js/results.js?v=d44371062d",
@@ -421,7 +446,7 @@
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
   "/js/tv.js": "/js/tv.js?v=f21badf03e",
   "/js/util.js": "/js/util.js?v=644649005e",
-  "/js/youtube.js": "/js/youtube.js?v=cbe677962c"
+  "/js/youtube.js": "/js/youtube.js?v=6fa15fb6ea"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4e72fcb6c4"></script>

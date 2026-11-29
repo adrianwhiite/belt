@@ -850,3 +850,50 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   #yt > .yt-sing,#yt > .yt-res{grid-column:2;grid-row:2;min-height:0;overflow-y:auto}
   .yt-panel{min-height:0}
 }
+
+/* Add a song: two friendly tiles, then (for YouTube) a paste box right here */
+.add-ways{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.add-way{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 14px 16px;border-radius:24px;min-height:168px;color:var(--ink);
+  transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .2s,background .2s}
+.add-way.yt{background:linear-gradient(160deg,#ffe3e8,#ffd0d9)}
+.add-way.files{background:linear-gradient(160deg,#dcf8ec,#c3f2de)}
+.add-way:active{transform:scale(.97)}
+.add-way:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.add-art{width:72px;height:72px;margin:2px 0 auto -4px;display:block;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.add-art svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 8px rgba(29,22,49,.14))}
+.add-way.yt .add-art{transform:rotate(-6deg)}.add-way.files .add-art{transform:rotate(5deg)}
+@media (hover:hover){.add-way:hover .add-art{transform:rotate(0) scale(1.06)}}
+.add-way b{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:10px}
+.add-way small{font-size:14.5px;font-weight:600;opacity:.66;line-height:1.3}
+.add-tick{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--ink);opacity:0;transform:scale(.4);transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.add-tick::after{content:"";position:absolute;left:10px;top:6px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.add-way[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 14px 26px -16px rgba(29,22,49,.55)}
+.add-way[aria-pressed=true] .add-tick{opacity:1;transform:none}
+.add-way[aria-pressed=true] .add-art{transform:rotate(0) scale(1.04)}
+.add-yt{display:none;flex-direction:column;gap:12px}
+.yt-link{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:18px;background:rgba(29,22,49,.06);box-shadow:inset 0 0 0 1.5px rgba(29,22,49,.14)}
+.yt-link:focus-within{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.yt-link input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:17px;font-weight:600;color:var(--ink);outline:none;min-height:46px}
+.yt-link input::placeholder{color:rgba(29,22,49,.42)}
+.yt-link button{flex:none;min-height:46px;padding:0 18px;border-radius:13px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:800}
+.add-sheet[data-v=yt] .add-yt{display:flex;animation:addIn .32s cubic-bezier(.22,1,.36,1)}
+@keyframes addIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.add-sheet[data-v=yt] .add-yt{animation:none}.add-art,.add-tick{transition:none}}
+.add-lbl{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.add-help{font-size:15px;font-weight:600;color:rgba(29,22,49,.66);line-height:1.4}
+.add-help[hidden]{display:none}
+.add-found{display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;background:rgba(29,22,49,.05)}
+.add-found[hidden]{display:none}
+.add-found img{width:104px;height:58px;border-radius:12px;object-fit:cover;background:rgba(29,22,49,.1);flex:none}
+.add-found div{display:grid;gap:3px;min-width:0;justify-items:start}
+.add-found b{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.add-found small{font-size:14px;font-weight:600;opacity:.65}
+.add-found.wait b{opacity:.55}
+.add-tag{font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:#3ddc97;color:var(--ink);margin-top:2px}
+.add-tag.warn{background:#ffd27a}
+.add-tag[hidden]{display:none}
+.add-msg{font-size:15px;font-weight:600;line-height:1.4;color:rgba(29,22,49,.72)}
+.add-msg:empty{display:none}
+.add-msg.warn{color:#9a3d00}
+.add-find{align-self:center}
+#addClose{align-self:center}

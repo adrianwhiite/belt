@@ -9,7 +9,8 @@ import {S} from './state.js';
 import {$,pref,setPref} from './util.js';
 import {songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,releaseMic,show,stayAwake} from './audio.js';
-import {buildBelter,fmtLen,openPicker,poseBelter,renderWheel} from './picker.js';
+import {buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview} from './picker.js';
+import {pickOwnFile} from './own-setup.js';
 import {drawLane,livePitch,pinsAfterSong} from './stage.js';
 import {authFor,kv,toast,toWav,uploadTake} from './account.js';
 import {CROWD,recordPerformance} from './profile.js';
@@ -107,41 +108,77 @@ async function check(e){
   else if(!r.ok){const t=r.title?readTitle(r.title,r.author):null;e.yt.state='blocked';e.yt.find=t;
     Object.assign(e,{title:t?t.name:'This video',meta:why(r.code),lvl:'Can’t play here',go:'Find a karaoke version',goOff:false,act:'find'});}
   else{const t=readTitle(r.title,r.author);playable(e,{id,...t,dur:r.dur});
-    if(!t.kara)toast('This one has the singer in it.',{label:'Find karaoke',ms:6000,fn:()=>findOnYouTube([t.artist,t.name].filter(Boolean).join(' '))});}
+    if(!t.kara)toast('This one has the singer in it.',{label:'Find karaoke',ms:6000,fn:()=>window.open('https://www.youtube.com/results?search_query='+encodeURIComponent([t.artist,t.name,'karaoke'].filter(Boolean).join(' ')),'_blank','noopener')});}
   if(videoId($('q').value)===id&&$('pick').classList.contains('on'))renderWheel(e);
 }
-const findItem=text=>entry('f:'+text,()=>({yt:{state:'find',q:text},title:`Find “${text}”`,meta:'On YouTube · karaoke versions',color:'#ff5d8f',lvl:'YouTube',go:'Search YouTube',goOff:false,act:'find'}));
-const pasteItem=()=>entry('paste',()=>({yt:{state:'paste'},title:'Paste a YouTube link',meta:'Any song · karaoke versions work best',color:'#ff5d8f',lvl:'YouTube',go:'Paste a link',goOff:false,act:'paste'}));
-// Off to YouTube to find a karaoke version; when you come back, the search box is waiting for the link.
-let away=false;
-function findOnYouTube(q){
-  away=true;window.open('https://www.youtube.com/results?search_query='+encodeURIComponent([q,'karaoke'].filter(Boolean).join(' ')),'_blank','noopener');
+// Into the stage with a YouTube song: the mic first (it needs the tap), then remember it on the YouTube chip
+async function singYT(song,btn){
+  ensureCtx();const was=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Getting the mic';}
+  const ok=await getMic(true); // the song comes out of the speaker, so cancel it out of the mic like a video call
+  if(btn){btn.disabled=false;btn.textContent=was;}
+  if(!ok){toast('Belt needs your microphone to hear you sing. Allow it for this site in your browser settings.');return false;}
+  remember(song);if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'));}
+  stage(song);return true;
 }
-async function pasteLink(){
-  try{const t=navigator.clipboard&&navigator.clipboard.readText?await navigator.clipboard.readText():'';
-    if(videoId(t)){$('q').value=t.trim();$('q').dispatchEvent(new Event('input'));return true;}}catch(e){}
-  $('q').value='';$('q').dispatchEvent(new Event('input'));$('q').focus();toast('Copy a video’s link on YouTube (Share, then Copy link), then paste it in the search.');return false;
-}
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible'||!away||!$('pick').classList.contains('on'))return;away=false;
-  toast('Got the link? Paste it here.',{label:'Paste',ms:8000,fn:pasteLink});
-});
 async function choose(e){
-  if(e.act==='find')return findOnYouTube(e.yt.q||(e.yt.find?[e.yt.find.artist,e.yt.find.name].filter(Boolean).join(' '):''));
-  if(e.act==='paste')return pasteLink();
+  if(e.act==='find')return window.open('https://www.youtube.com/results?search_query='+encodeURIComponent([e.yt.find&&e.yt.find.artist,e.yt.find&&e.yt.find.name,'karaoke'].filter(Boolean).join(' ')),'_blank','noopener');
   if(e.act==='retry'){$('q').dispatchEvent(new Event('input'));return;}
   if(!e.yt.ok)return;
-  ensureCtx();const go=$('pickGo');go.disabled=true;go.textContent='Getting the mic';
-  const ok=await getMic(true); // the song comes out of the speaker, so cancel it out of the mic like a video call
-  go.disabled=false;go.textContent=e.go;
-  if(!ok){toast('Belt needs your microphone to hear you sing. Allow it for this site in your browser settings.');return;}
-  const song={id:e.yt.id,name:e.yt.name,artist:e.yt.artist,kara:e.yt.kara,dur:e.yt.dur};remember(song);
-  if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'));}
-  stage(song);
+  singYT({id:e.yt.id,name:e.yt.name,artist:e.yt.artist,kara:e.yt.kara,dur:e.yt.dur},$('pickGo'));
 }
+
+/* ---------- Add a song: From YouTube or From your files ---------- */
+// "Use your own song" opens this. Files go straight to the phone's file picker; YouTube opens a paste box right here.
+let addPick=null,addSeen=null,addTok=0,addT=0;
+const addMsg=(t,warn)=>{const m=$('addMsg');m.textContent=t||'';m.classList.toggle('warn',!!warn);};
+function addReset(){addPick=null;addSeen=null;$('addFound').hidden=true;$('addGo').disabled=true;$('addGo').textContent='Sing it';addMsg('');$('addHelp').hidden=false;$('addFind').textContent='Find a karaoke version on YouTube';}
+export function openAdd(){
+  stopPreview();const sh=$('addSheet');sh.dataset.v='pick';$('addYT').setAttribute('aria-pressed','false');
+  $('addUrl').value='';addReset();$('scrim').classList.add('on');sh.classList.add('on');
+}
+export function closeAdd(){$('addSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');addTok++;}
+async function addCheck(text){
+  const t=++addTok,id=videoId(text);addReset();
+  if(!String(text||'').trim())return;
+  if(!id){addMsg('That doesn’t look like a YouTube link. On the video, tap Share, then Copy link.',true);return;}
+  $('addHelp').hidden=true;$('addFound').hidden=false;$('addFound').classList.add('wait');
+  $('addThumb').style.display='';$('addThumb').src=`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;$('addName').textContent='Checking the video';$('addBy').textContent='';$('addTag').hidden=true;
+  const known=saved().find(x=>x.id===id);
+  const r=known?{ok:true,title:'',author:'',dur:known.dur}:await probe(id);if(t!==addTok)return;
+  $('addFound').classList.remove('wait');
+  if(r.net){$('addFound').hidden=true;addMsg('Couldn’t reach YouTube. Check your connection and try again.',true);return;}
+  const info=known?{name:known.name,artist:known.artist,kara:known.kara}:readTitle(r.title,r.author);addSeen=info;
+  if(!r.ok){$('addName').textContent=info.name||'This video';$('addBy').textContent='';addMsg(why(r.code),true);return;}
+  addPick={id,...info,dur:r.dur};
+  $('addName').textContent=info.name;$('addBy').textContent=[info.artist,r.dur?fmtLen(r.dur):''].filter(Boolean).join(' · ');
+  const tag=$('addTag');tag.hidden=false;tag.textContent=info.kara?'Karaoke version':'Singer included';tag.classList.toggle('warn',!info.kara);
+  if(!info.kara)addMsg('The original singer will sing along with you. For just your voice, find a karaoke version.');
+  $('addFind').textContent=info.kara?'Find a different version':'Find a karaoke version on YouTube';
+  $('addGo').disabled=false;$('addGo').textContent=`Sing ${info.name}`;
+}
+$('ownBtn').onclick=openAdd;
+$('addYT').onclick=()=>{const sh=$('addSheet'),on=sh.dataset.v!=='yt';sh.dataset.v=on?'yt':'pick';$('addYT').setAttribute('aria-pressed',String(on));if(on)setTimeout(()=>$('addUrl').focus({preventScroll:true}),280);};
+$('addFiles').onclick=()=>{closeAdd();pickOwnFile();};
+$('addClose').onclick=closeAdd;
+$('scrim').addEventListener('click',()=>{if($('addSheet').classList.contains('on'))closeAdd();});
+$('addThumb').onerror=()=>{$('addThumb').style.display='none';};
+$('addUrl').addEventListener('input',()=>{clearTimeout(addT);addT=setTimeout(()=>addCheck($('addUrl').value),250);});
+$('addUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('addGo').disabled)$('addGo').click();}});
+$('addPaste').onclick=async()=>{
+  try{const t=navigator.clipboard&&navigator.clipboard.readText?await navigator.clipboard.readText():'';if(t&&t.trim()){$('addUrl').value=t.trim();addCheck(t);return;}}catch(e){}
+  $('addUrl').focus();addMsg('Press and hold in the box, then tap Paste.');
+};
+$('addFind').onclick=()=>{
+  const s=addPick||addSeen;window.open('https://www.youtube.com/results?search_query='+encodeURIComponent([s&&s.artist,s&&s.name,'karaoke'].filter(Boolean).join(' ')),'_blank','noopener');
+  addMsg('Found one? Tap Share under the video, then Copy link, and come back here to paste it.');
+};
+// back from YouTube with a link copied: the box is ready for it
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('addSheet').classList.contains('on')&&$('addSheet').dataset.v==='yt'&&!addPick)$('addUrl').focus({preventScroll:true});});
+$('addGo').onclick=async()=>{if(!addPick)return;const p=addPick;if(await singYT(p,$('addGo')))closeAdd();};
+
 S.yt={
   saved:()=>saved().map(x=>({...x,name:songTitle(x.name,x.artist)})).map(x=>{const e=entry('v:'+x.id,()=>({yt:{id:x.id},color:colorOf(x.id)}));playable(e,x);return e;}),
-  linkItem,findItem,pasteItem,choose,
+  linkItem,choose,
 };
 
 /* ---------- The stage ---------- */

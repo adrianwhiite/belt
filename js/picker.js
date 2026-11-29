@@ -153,7 +153,7 @@ export function rememberTake(song,sc){
 }
 function chipList(){const own=CATALOG.some(c=>c.song&&c.song.own);
   const yt=ytSaved();
-  return [['ready',`Ready to sing (${CATALOG.filter(c=>c.song).length+yt.length})`],['all',`All ${CATALOG.length+yt.length}`],...(own?[['Yours','Your songs']]:[]),['YouTube','YouTube'],['Party','Party'],['Holiday','Holiday'],['Ballads','Ballads'],['Classics','Classics']];}
+  return [['ready',`Ready to sing (${CATALOG.filter(c=>c.song).length+yt.length})`],['all',`All ${CATALOG.length+yt.length}`],...(own?[['Yours','Your songs']]:[]),...(yt.length?[['YouTube','YouTube']]:[]),['Party','Party'],['Holiday','Holiday'],['Ballads','Ballads'],['Classics','Classics']];}
 export function renderChips(){$('chips').innerHTML=chipList().map(([f,l])=>`<button data-f="${esc(f)}" aria-pressed="${f===S.filter}">${esc(l)}</button>`).join('');}
 export function updateCounts(){renderChips();}
 let qT=0;
@@ -197,9 +197,9 @@ let query='';
 export function renderWheel(keep){
   const raw=$('q').value.trim(),link=S.yt&&S.yt.linkItem(raw);
   const all=[...CATALOG,...ytSaved()];
-  const base=S.filter==='ready'?all.filter(ready):S.filter==='all'?all:S.filter==='YouTube'?[...ytSaved(),...(S.yt?[S.yt.pasteItem()]:[])]:all.filter(c=>genreOf(c)===S.filter);
+  const base=S.filter==='ready'?all.filter(ready):S.filter==='all'?all:S.filter==='YouTube'?ytSaved():all.filter(c=>genreOf(c)===S.filter);
   if(link)VIEW=[link]; // a pasted YouTube link becomes the song
-  else if(query){VIEW=base.map(c=>[c,c.yt&&!c.yt.id?0:matchScore(c,query)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);if(S.yt)VIEW.push(S.yt.findItem(raw));} // and any search can go to YouTube
+  else if(query){VIEW=base.map(c=>[c,matchScore(c,query)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}
   else{VIEW=base;if(!VIEW.length){S.filter='ready';renderChips();VIEW=all.filter(ready);}}
   if(!VIEW.length){
     drum.innerHTML=`<p class="none">No songs match “${esc($('q').value.trim())}”<small>${S.filter==='all'?'Try fewer letters, or another word from the title, artist or lyrics.':'Try All, or fewer letters.'}</small></p>`;

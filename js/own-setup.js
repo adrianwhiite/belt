@@ -246,9 +246,10 @@ async function finishOwn(job){
   p.an=an;p.vocal={file:sp.vocal,vb,notes,al,wt,ai:verdict,wordsWhy};p.inst={blob:sp.inst,buf:ib};
   ownFound();
 }
-$('ownBtn').onclick=async()=>{
+// a song file from this phone (the Add a song sheet's "From your files")
+export async function pickOwnFile(){
   if(!aiOn()){if(!testerMode()){authFor('own');return;}if(!await guestSignIn())return;}
-  ensureCtx();const f=$('ownFile');f.value='';f.click();};
+  ensureCtx();const f=$('ownFile');f.value='';f.click();}
 $('ownFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)ingestOwn(f);};
 $('ownWrong').onclick=()=>ownForm('');
 $('ownCancel').onclick=closeOwn;$('ownWorkClose').onclick=closeOwn;
