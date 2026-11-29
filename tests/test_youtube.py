@@ -55,7 +55,7 @@ async def main():
         pg=await page(b);await pg.add_init_script(FAKE_YT)
         await pg.route('https://www.youtube.com/**',lambda r:r.abort())
         thumb=thumb_jpg();await pg.route('https://i.ytimg.com/**',lambda r:r.fulfill(path=thumb,content_type='image/jpeg'))
-        await fresh(pg,prefs={'video':'0'})
+        await fresh(pg,prefs={'testNoVideo':'1'})
 
         # reading links
         ids=await pg.evaluate("""['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42','https://youtu.be/dQw4w9WgXcQ?si=abc','youtube.com/shorts/dQw4w9WgXcQ',

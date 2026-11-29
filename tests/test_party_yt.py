@@ -15,7 +15,7 @@ async def main():
             pg=await ctx.new_page();pg.errs=[];pg.on('pageerror',lambda e,pg=pg:pg.errs.append(str(e)))
             for u in ('https://fonts.googleapis.com/**','https://cdn.jsdelivr.net/**','https://www.youtube.com/**','https://i.ytimg.com/**'):await pg.route(u,lambda r:r.abort())
             await pg.goto(BASE+'/')
-            if i==0:await pg.evaluate("indexedDB.deleteDatabase('belt');localStorage.clear();localStorage.setItem('belt.video','0');localStorage.setItem('belt.pvOff','1')");await pg.reload()
+            if i==0:await pg.evaluate("indexedDB.deleteDatabase('belt');localStorage.clear();localStorage.setItem('belt.testNoVideo','1');localStorage.setItem('belt.pvOff','1')");await pg.reload()
             await pg.wait_for_timeout(600);await pg.evaluate(ROOM);pgs.append(pg)
         h,g=pgs
         await h.click('#modes [data-mode=party]');await h.fill('#pName','Hana');await h.click('#pGo');await h.wait_for_selector('.p-code b')

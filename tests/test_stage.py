@@ -5,7 +5,7 @@ async def main():
     c=Check('stage');srv=serve()
     async with async_playwright() as pw:
         b=await browser(pw,mic=True);pg=await page(b)
-        await fresh(pg,prefs={'video':'0'})
+        await fresh(pg,prefs={'testNoVideo':'1'})
         await pg.click('#go');await pg.wait_for_timeout(800);await pg.click('#pickGo');await pg.wait_for_selector('#start:not([disabled])',timeout=30000)
         await pg.click('#start');await pg.wait_for_timeout(700);c.ok(not await pg.evaluate("belt.demo"),'fake mic is used')
         await pg.click('#readyGo');await pg.wait_for_timeout(3000);await shot(pg,'stage_sing')

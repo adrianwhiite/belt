@@ -63,9 +63,9 @@ $('start').onclick=async()=>{if(S.current&&S.current.own&&!S.current.notes.lengt
 const rider=()=>$('rider')._b;
 // The song waits for you: lights up, one tap to start.
 // the music video: on unless you've switched it off (or asked your phone for less motion)
-const videoOn=()=>pref('video',reduceMotion?'0':'1')==='1';
-$('video').checked=videoOn();
-$('video').onchange=()=>setPref('video',$('video').checked?'1':'0');
+// The music video always plays behind the lyrics: it's part of the show. (Not for people who've asked their device for less motion;
+// the tests switch it off with a pref nobody else can set.)
+const videoOn=()=>!reduceMotion&&pref('testNoVideo','0')!=='1';
 // One loop per kind of music. Add a scene here (and its clip in /backdrops) and point genres at it below.
 const SCENES={rock:'band',pop:'pop',rap:'rap',rnb:'rnb',country:'country'};
 // Belt's own songs: a live band suits the brassy and old-time ones, a singer in the spotlight suits the rest.

@@ -24,7 +24,7 @@ async def main():
         async def j(route,body):await route.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=json.dumps(body))
         async def f(route):await route.fulfill(status=200,content_type='audio/wav',headers={'access-control-allow-origin':'*'},body=open(os.path.join(FIX,route.request.url.split('/')[-1]),'rb').read())
         await pg.route('https://lrclib.net/**',lambda r:j(r,LR));await pg.route('https://musicbrainz.org/**',lambda r:j(r,MB));await pg.route('https://test.local/**',f)
-        await fresh(pg,prefs={'video':'0'});await shot(pg,'flow_home')
+        await fresh(pg,prefs={'testNoVideo':'1'});await shot(pg,'flow_home')
         await pg.click('#go');await pg.wait_for_timeout(600)
         await pg.click('#pickGo');await pg.wait_for_selector('#start:not([disabled])',timeout=30000)
         await pg.click('#start');await pg.wait_for_timeout(400);await pg.click('#readyGo')

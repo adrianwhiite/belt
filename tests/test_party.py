@@ -15,7 +15,7 @@ async def main():
             pg=await ctx.new_page();pg.errs=[];pg.on('pageerror',lambda e,pg=pg:pg.errs.append(str(e)))
             await pg.route('https://fonts.googleapis.com/**',lambda r:r.abort());await pg.route('https://cdn.jsdelivr.net/**',lambda r:r.abort())
             await pg.goto(BASE+'/')
-            if i==0:await pg.evaluate("indexedDB.deleteDatabase('belt');localStorage.clear();localStorage.setItem('belt.video','0');localStorage.setItem('belt.pvOff','1')");await pg.reload()
+            if i==0:await pg.evaluate("indexedDB.deleteDatabase('belt');localStorage.clear();localStorage.setItem('belt.testNoVideo','1');localStorage.setItem('belt.pvOff','1')");await pg.reload()
             await pg.wait_for_timeout(600);await pg.evaluate(ROOM);pgs.append(pg)
         h,g=pgs
         c.ok(await h.locator('#modes [data-mode=party]').count()==1,'home shows a Party tile')

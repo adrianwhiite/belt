@@ -5,7 +5,7 @@ async def main():
     c=Check('share');srv=serve()
     async with async_playwright() as pw:
         b=await browser(pw);pg=await page(b)
-        await fresh(pg,'/?c=jingle.86.Adrian',prefs={'video':'0'})
+        await fresh(pg,'/?c=jingle.86.Adrian',prefs={'testNoVideo':'1'})
         await pg.goto(BASE+'/?c=jingle.86.Adrian');await pg.wait_for_timeout(600)
         st=lambda:pg.evaluate("({scr:document.querySelector('.screen.on').id,sheet:[...document.querySelectorAll('.sheet.on')].map(x=>x.id).join(','),url:location.search})")
         c.ok('86%' in await pg.evaluate("belt.$('tonightLabel').textContent"),'challenge shows on home');c.ok((await st())['url']=='','address bar is tidied')
