@@ -12,7 +12,7 @@ async def main():
             pg=await ctx.new_page();pg.errs=[];pg.on('pageerror',lambda e,pg=pg:pg.errs.append(str(e)))
             for u in ('https://fonts.googleapis.com/**','https://cdn.jsdelivr.net/**'):await pg.route(u,lambda r:r.abort())
             await pg.goto(BASE+'/')
-            if clear:await pg.evaluate("indexedDB.deleteDatabase('belt');localStorage.clear();localStorage.setItem('belt.testNoVideo','1');localStorage.setItem('belt.pvOff','1')");await pg.reload()
+            if clear:await pg.evaluate("indexedDB.deleteDatabase('belt');localStorage.clear();localStorage.setItem('belt.testNoVideo','1');localStorage.setItem('belt.testSongs','1');localStorage.setItem('belt.pvOff','1')");await pg.reload()
             await pg.wait_for_timeout(600);await pg.evaluate(ROOM);return pg
         tv=await mk(cx,True);await tv.set_viewport_size({'width':1280,'height':720});await tv.reload();await tv.wait_for_timeout(600);await tv.evaluate(ROOM)
         ph=await mk(cx,False)

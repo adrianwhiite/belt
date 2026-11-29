@@ -15,7 +15,7 @@ import {pickVocal} from './ai.js';
 let lyricStyle=pref('lyric','fill');if(!['fill','sweep','glow','bounce'].includes(lyricStyle))lyricStyle='fill';
 function paintStyles(){document.querySelectorAll('.sty').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sty===lyricStyle));}
 $('styles').onclick=e=>{const b=e.target.closest('.sty');if(!b)return;lyricStyle=b.dataset.sty;setPref('lyric',lyricStyle);paintStyles();};
-for(const [id,d] of [['monitor','0'],['bold','0']]){const el=$(id);el.checked=pref(id,d)==='1';el.onchange=()=>setPref(id,el.checked?'1':'0');}
+for(const [id,d] of [['monitor','0']]){const el=$(id);el.checked=pref(id,d)==='1';el.onchange=()=>setPref(id,el.checked?'1':'0');}
 // the guide is its own choice per kind of song: on for the built-in tunes, off for your songs (it's the real singer)
 const guideKey=()=>S.current&&S.current.own?'guideOwn':'guide';
 $('guide').onchange=()=>setPref(guideKey(),$('guide').checked?'1':'0');
@@ -137,7 +137,7 @@ function startSong(){
   if(!S.demo)$('micLabel').textContent=hear?'You can hear yourself':bt&&$('guide').checked?'On a speaker, the guide melody stays off so Belt hears just you':'';
   const tr=micStream&&micStream.getAudioTracks()[0],ts=tr&&tr.getSettings?tr.getSettings():{};
   S.run={song,startAt,back,gd,guideGain,hear,chunks:[],recT:null,inLat:typeof ts.latency==='number'&&ts.latency<.5?ts.latency:0,rec:!S.demo,idx:-1,spans:[],trail:[],abuf:new Float32Array(2048),lastM:null,sm:null,diffs:[],key:0,center:null,lastF:performance.now(),bg:null,
-    fake:inKeyMode(song)&&S.demo?fakePlan(song):null,dashes:[...$('breath').children],rlo:null,rhi:null,ns:new Map(),ni:0,pop:null,lvl:0,sung:[],range:'',bold:$('bold').checked,loud:[]};
+    fake:inKeyMode(song)&&S.demo?fakePlan(song):null,dashes:[...$('breath').children],rlo:null,rhi:null,ns:new Map(),ni:0,pop:null,lvl:0,sung:[],range:'',loud:[]};
   requestAnimationFrame(loop);
 }
 // once: on a speaker, how you hold the phone matters more than anything else
@@ -261,8 +261,7 @@ function loop(){
   const L=song.lines[S.run.idx],fill=lyricStyle==='fill';
   L.syl.forEach((s,i)=>{const p=Math.max(0,Math.min(1,(t-s.start)/Math.max(.08,s.end-s.start))),sp=S.run.spans[i];if(!sp)return;
     if(fill)sp.style.setProperty('--p',(p*100).toFixed(1)+'%');
-    sp.classList.toggle('lit',p>0);sp.classList.toggle('now',p>0&&p<1);
-    if(S.run.bold&&p>0&&S.run.loud[i]==null){S.run.loud[i]=Math.min(1,S.run.lvl*14);sp.style.fontVariationSettings=`"wght" ${Math.round(480+S.run.loud[i]*420)}, "opsz" 96`;}});
+    sp.classList.toggle('lit',p>0);sp.classList.toggle('now',p>0&&p<1);});
   // breaks: four dashes above the lyrics run down over the last four seconds
   {let on=false;const i=song.lines.findIndex(L=>L.start>t);
    if(i>=0){const nx=song.lines[i],prevEnd=i?song.lines[i-1].end:-1e9,to=nx.start-t;

@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=b8f006f8e6">
+<link rel="stylesheet" href="/css/app.css?v=f799de6135">
 </head>
 <body>
 
@@ -56,6 +56,19 @@
     <div class="band" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true"></div>
     <button class="icon mute" id="pvMute" type="button" aria-pressed="false" aria-label="Mute previews"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="pvMuteIcon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <div class="pick-empty" id="pickEmpty">
+      <div class="ghosts" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="empty-card">
+        <span class="empty-art" aria-hidden="true"><svg viewBox="0 0 96 96">
+          <circle cx="48" cy="50" r="34" fill="#1d1631"/><circle cx="48" cy="50" r="27" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.5"/><circle cx="48" cy="50" r="20" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.5"/>
+          <circle cx="48" cy="50" r="12" fill="#ffd27a"/><circle cx="44" cy="48" r="1.7" fill="#1d1631"/><circle cx="52" cy="48" r="1.7" fill="#1d1631"/><path d="M44.5 53q3.5 3 7 0" stroke="#1d1631" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+          <circle cx="76" cy="22" r="11" fill="#ff5d8f"/><path d="M76 16.5v11M70.5 22h11" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <path d="M18 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" opacity=".9"/><path d="M84 66l1.4 3.4 3.4 1.4-3.4 1.4L84 75.6l-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#fff" opacity=".8"/></svg></span>
+        <h3>Your setlist is empty</h3>
+        <p>Belt sings along to anything you love. Add a song from YouTube or your phone, and it’ll be waiting right here.</p>
+        <button class="btn ink" id="emptyAdd">Add your first song</button>
+      </div>
+    </div>
     <div class="drum" id="drum" aria-hidden="true"></div>
     <div class="wheel" id="wheel" tabindex="0" role="listbox" aria-label="Songs. Use the arrow keys to move."></div>
     <button class="disc" id="preview" type="button" aria-pressed="false" aria-label="Play a preview">
@@ -111,7 +124,6 @@
   </div>
   <label class="tg" id="guideRow"><span id="guideText">Guide melody<small>Plays the tune softly</small></span><input type="checkbox" id="guide" role="switch" checked><i></i></label>
   <label class="tg"><span>Hear yourself<small>Headphones only, or the speaker will squeal</small></span><input type="checkbox" id="monitor" role="switch"><i></i></label>
-  <label class="tg"><span>Louder words get bolder<small>Belt it and the words thicken</small></span><input type="checkbox" id="bold" role="switch"><i></i></label>
   <button class="btn ink" id="start" disabled>Tuning up</button>
   <button class="text-btn" id="ownRemove" hidden>Remove this song from this device</button>
 </div>
@@ -454,18 +466,18 @@
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=e69929ea21",
   "/js/party.js": "/js/party.js?v=006f4699d3",
-  "/js/picker.js": "/js/picker.js?v=5878879bf6",
+  "/js/picker.js": "/js/picker.js?v=34704a9b76",
   "/js/profile.js": "/js/profile.js?v=37e7d1e775",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
   "/js/results.js": "/js/results.js?v=df044431ae",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
-  "/js/stage.js": "/js/stage.js?v=07a154e3ac",
+  "/js/stage.js": "/js/stage.js?v=de3c44556c",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/titles.js": "/js/titles.js?v=242b904b1a",
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
   "/js/tv.js": "/js/tv.js?v=f21badf03e",
   "/js/util.js": "/js/util.js?v=abe7cbd66f",
-  "/js/youtube.js": "/js/youtube.js?v=bdeace149f"
+  "/js/youtube.js": "/js/youtube.js?v=5ba4110264"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4e72fcb6c4"></script>

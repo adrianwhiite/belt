@@ -159,7 +159,7 @@ async function addCheck(text){
   $('addFind').textContent=info.kara?'Find a different version':'Find a karaoke version on YouTube';
   $('addGo').disabled=false;$('addGo').textContent=`Sing ${info.name}`;
 }
-$('ownBtn').onclick=openAdd;
+$('ownBtn').onclick=openAdd;$('emptyAdd').onclick=openAdd;
 $('addYT').onclick=()=>{const sh=$('addSheet'),on=sh.dataset.v!=='yt';sh.dataset.v=on?'yt':'pick';$('addYT').setAttribute('aria-pressed',String(on));if(on)setTimeout(()=>$('addUrl').focus({preventScroll:true}),280);};
 $('addFiles').onclick=()=>{closeAdd();pickOwnFile();};
 $('addClose').onclick=closeAdd;

@@ -129,7 +129,9 @@ export const GENRE={bday:'Party',jingle:'Holiday',saints:'Party',grace:'Ballads'
 const HITS=[['Espresso','Sabrina Carpenter'],['APT.','ROSÉ & Bruno Mars'],['Birds of a Feather','Billie Eilish'],['Good Luck, Babe!','Chappell Roan'],['Die With a Smile','Lady Gaga & Bruno Mars'],['Flowers','Miley Cyrus'],['As It Was','Harry Styles'],['drivers license','Olivia Rodrigo'],['Anti-Hero','Taylor Swift'],['Levitating','Dua Lipa'],['Blinding Lights','The Weeknd'],['Mr. Brightside','The Killers'],['Rolling in the Deep','Adele'],['Bohemian Rhapsody','Queen'],["Don’t Stop Believin’",'Journey']];
 const PAL=['#ff7a59','#f7a8ff','#4cc9f0','#ffd23f','#9b8aff','#3ddc97','#ff5d8f','#7ee0ff'];
 export const CATALOG=[];
-{let h=0,p=0;const order='hhshshhshhshshhshhs';
+// Belt ships with no songs of its own: you bring them (YouTube or your files). The old built-in tunes and the
+// licensed-catalog titles only come back for the tests, through a setting nobody else can reach.
+if(pref('testSongs','0')==='1'){let h=0,p=0;const order='hhshshhshhshshhshhs';
  for(const c of order){if(c==='s'&&p<SONGS.length){const s=SONGS[p++];CATALOG.push({title:s.title,artist:AUTH[s.id],color:s.color,song:s});}
   else if(h<HITS.length){const [t,a]=HITS[h];CATALOG.push({title:t,artist:a,color:PAL[h%PAL.length],song:null});h++;}}
  while(h<HITS.length){const [t,a]=HITS[h];CATALOG.push({title:t,artist:a,color:PAL[h%PAL.length],song:null});h++;}
@@ -197,6 +199,9 @@ let query='';
 export function renderWheel(keep){
   const raw=$('q').value.trim(),link=S.yt&&S.yt.linkItem(raw);
   const all=[...CATALOG,...ytSaved()];
+  // nothing here yet: an empty stage that says how to fill it (unless a YouTube link was just pasted into the search)
+  const empty=!all.length&&!link;$('pick').classList.toggle('no-songs',empty);
+  if(empty){drum.innerHTML='';wheel.innerHTML='';rows=[];focusIdx=-1;VIEW=[];paintPreview(null);return;}
   const base=S.filter==='ready'?all.filter(ready):S.filter==='all'?all:S.filter==='YouTube'?ytSaved():all.filter(c=>genreOf(c)===S.filter);
   if(link)VIEW=[link]; // a pasted YouTube link becomes the song
   else if(query){VIEW=base.map(c=>[c,matchScore(c,query)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}

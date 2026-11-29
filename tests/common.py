@@ -28,7 +28,7 @@ async def page(b,w=390,h=844,scale=2):
 async def fresh(pg,path='/',prefs=None):
     """Open Belt with empty storage (and optional belt.* prefs)."""
     await pg.goto(BASE+path)
-    js="indexedDB.deleteDatabase('belt');localStorage.clear();"+''.join(f"localStorage.setItem('belt.{k}',{json.dumps(v)});" for k,v in (prefs or {}).items())
+    js="indexedDB.deleteDatabase('belt');localStorage.clear();localStorage.setItem('belt.testSongs','1');"+''.join(f"localStorage.setItem('belt.{k}',{json.dumps(v)});" for k,v in (prefs or {}).items())
     await pg.evaluate(js);await pg.reload();await pg.wait_for_timeout(600)
 
 def shot(pg,name):return pg.screenshot(path=os.path.join(OUT,name+'.png'))

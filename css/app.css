@@ -952,3 +952,24 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .micm i{background:rgba(255,255,255,.4)}
 #yt .micm i{background:rgba(255,255,255,.4)}
 .ask .ask-leave{font-size:16px;font-weight:700;color:rgba(29,22,49,.62);padding:10px 14px;margin-top:-2px}
+
+/* No songs yet: a faded, empty setlist behind a friendly card that says how to fill it */
+.pick-empty{display:none}
+#pick.no-songs .pick-empty{display:flex;position:absolute;inset:0;z-index:4;flex-direction:column;justify-content:center;gap:22px}
+#pick.no-songs .search,#pick.no-songs .chips,#pick.no-songs .facts,#pick.no-songs #pickGo,#pick.no-songs #ownBtn,
+#pick.no-songs .disc,#pick.no-songs .mute,#pick.no-songs .wheel,#pick.no-songs .drum,#pick.no-songs .band{display:none}
+/* where songs will go: three faded, dashed rows that clearly aren't songs (and can't be tapped) */
+.ghosts{display:flex;flex-direction:column;gap:10px;padding:0 6px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 70%);mask-image:linear-gradient(180deg,transparent,#000 70%)}
+.ghosts i{display:block;height:52px;border-radius:16px;border:2px dashed rgba(29,22,49,.3);opacity:.7;background:
+  linear-gradient(rgba(29,22,49,.22),rgba(29,22,49,.22)) 16px 14px/48% 11px no-repeat,
+  linear-gradient(rgba(29,22,49,.15),rgba(29,22,49,.15)) 16px 31px/28% 8px no-repeat}
+.ghosts i:nth-child(2){background-size:62% 11px,22% 8px}.ghosts i:nth-child(3){background-size:40% 11px,32% 8px}.ghosts i:nth-child(4){display:none}
+.empty-card{position:relative;width:auto;max-width:none;margin:0 6px;background:var(--paper);color:var(--ink);border-radius:30px;padding:24px 22px 22px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;box-shadow:0 24px 50px -22px rgba(29,22,49,.55)}
+.empty-art{width:96px;height:96px;margin:-58px 0 2px;filter:drop-shadow(0 10px 14px rgba(29,22,49,.3));animation:emptyBob 3.2s ease-in-out infinite}
+.empty-art svg{width:100%;height:100%}
+@keyframes emptyBob{50%{transform:translateY(-5px) rotate(-4deg)}}
+@media (prefers-reduced-motion: reduce){.empty-art{animation:none}}
+.empty-card h3{font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1.05}
+.empty-card p{font-size:16.5px;font-weight:600;color:rgba(29,22,49,.68);line-height:1.42;margin-bottom:8px;text-wrap:pretty}
+.empty-card .btn{width:100%}
