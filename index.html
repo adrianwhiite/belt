@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=f799de6135">
+<link rel="stylesheet" href="/css/app.css?v=106d23f256">
 </head>
 <body>
 
@@ -179,7 +179,8 @@
         <div class="yt-words-body" id="ytWordsBody" tabindex="0" aria-label="The words"></div>
       </div>
       <button class="yt-words-btn show" id="ytWordsShow" hidden>Show the words</button>
-      <div class="yt-lane"><canvas id="ytLane" aria-label="Your voice as you sing"></canvas></div>
+      <div class="yt-counts" aria-live="off"><span><b id="ytLongest">–</b>Longest note</span><span><b id="ytSungT">0:00</b>Time singing</span></div>
+      <div class="yt-lane"><canvas id="ytLane" aria-label="Your voice: higher when you sing higher, thicker when you sing louder"></canvas></div>
     </div>
     <button class="btn paper" id="ytDone">I’m done</button>
   </div>
@@ -477,7 +478,7 @@
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
   "/js/tv.js": "/js/tv.js?v=f21badf03e",
   "/js/util.js": "/js/util.js?v=abe7cbd66f",
-  "/js/youtube.js": "/js/youtube.js?v=d19503142f"
+  "/js/youtube.js": "/js/youtube.js?v=7e3fa34f38"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4e72fcb6c4"></script>

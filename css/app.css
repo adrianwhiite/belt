@@ -973,3 +973,12 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .empty-card h3{font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1.05}
 .empty-card p{font-size:16.5px;font-weight:600;color:rgba(29,22,49,.68);line-height:1.42;margin-bottom:8px;text-wrap:pretty}
 .empty-card .btn{width:100%}
+/* YouTube stage: plain words for what's happening, and two live counters */
+.yt-hint{font-size:20px;font-weight:800;letter-spacing:-.015em;color:#fff;transition:color .2s}
+.yt-hint.hold{color:#ffd27a}
+.yt-hint.pop{color:#ffd27a;animation:ytPop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes ytPop{from{transform:scale(.85);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.yt-hint.pop{animation:none}}
+.yt-counts{display:flex;gap:8px;margin:10px 0 2px}
+.yt-counts span{flex:1;display:flex;flex-direction:column;gap:1px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.07);font-size:12.5px;font-weight:700;color:rgba(255,255,255,.6)}
+.yt-counts b{font-size:20px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}

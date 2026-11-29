@@ -250,7 +250,7 @@ function hint(t){const h=$('ytHint');h.textContent=t;h.classList.remove('is-note
 export async function stage(song,take){
   cancelAnimationFrame(raf);if(Y)kill(Y.p);stopVoice();
   Y={...song,mode:'load',p:null,playing:false,ended:false,segs:[],seg:null,lastVt:-1,lt:0,lastF:performance.now(),center:57,take:take||null,
-    sent:false,note:'',lv:0,recS:'',song:{notes:[],minM:51,maxM:63,own:false,nowAt:.84,span:5,trail:5,light:true,accent:colorOf(song.id)}};
+    sent:false,note:'',lv:0,recS:'',v:null,vlo:null,vhi:null,song:{notes:[],minM:51,maxM:63,own:false,nowAt:.84,span:5,trail:5,light:true,accent:colorOf(song.id)}};
   document.documentElement.style.setProperty('--song',colorOf(song.id));
   $('ytSingTitle').textContent=song.name;$('ytSingBy').textContent=song.artist||'';
   const amb=$('ytAmb');amb.onerror=()=>amb.removeAttribute('src');amb.src=`https://i.ytimg.com/vi/${song.id}/hqdefault.jpg`; // the video's own picture lights the stage
@@ -337,15 +337,79 @@ function loop(){
   poseBelter($('ytMe')._b,loud,lift,now);
   Y.lv=Y.lv*.86+loud*.14;$('yt').style.setProperty('--lvl',Y.lv.toFixed(3)); // the light breathes with your voice
   recPill(Y.playing?'rec':Y.segs.length?'paused':'ready');
-  drawLane(Y.song,Y.lt,lvl,$('ytLane'));meter();followWords();
-  if(Y.playing){const n=pm!=null?noteName(r.sm):'';if(n!==Y.note&&(n||now-(Y.noteT||0)>600)){Y.note=n;Y.noteT=now;
-    $('ytHint').innerHTML=n?`<b>${n}</b><small>Your note</small>`:'<span>Belt is listening</span>';$('ytHint').classList.toggle('is-note',!!n);}
-    if(n)Y.noteT=now;}
+  if(Y.playing)moments(r.disp,pm!=null?lvl:0,dt,now);
+  ribbon($('ytLane'),Y.lt);meter();followWords();
   // in a party, the room sees you singing
   if(partyTurn()&&now-liveT>300){liveT=now;
     if(!Y.sent){Y.sent=true;partyEmit({t:'pick',song:Y.name,artist:Y.artist||'',yt:true});}
     partyEmit({t:'live',loud:Math.min(1,lvl*12+(pm!=null?.25:0)),score:-1,line:''});}
   raf=requestAnimationFrame(loop);
+}
+/* ---------- Your voice, without a song to compare it to ---------- */
+// No note names and no dots. A smooth ribbon of your voice (higher when you sing higher, thicker when you sing
+// louder), the highest you've reached so far as a line to beat, and plain words for the moments that matter:
+// holding a note, beating your longest or highest, and whether the mic can hear you well. The two counters are
+// the same highlights you get at the end.
+function moments(m,lvl,dt,now){
+  const v=Y.v||(Y.v={pts:[],hold:0,holdM:null,best:0,high:null,sung:0,steady:0,msg:null,msgT:0,quietT:0,loudT:0,shown:''});
+  v.pts.push({t:Y.lt,m:m??null,l:lvl});while(v.pts.length&&v.pts[0].t<Y.lt-6.2)v.pts.shift();
+  if(m!=null){
+    v.sung+=dt;
+    if(v.holdM!=null&&Math.abs(m-v.holdM)<.65){v.hold+=dt;v.holdM+=(m-v.holdM)*.05;}
+    else{if(v.hold>=1.5&&v.hold>v.best+.2&&v.best>0)pop('Longest note yet! '+v.hold.toFixed(1)+'s');if(v.hold>v.best)v.best=v.hold;v.hold=0;v.holdM=m;}
+    v.steady=Math.abs(m-(v.lastM??m))<.4?v.steady+dt:0;v.lastM=m;
+    // a new high only counts once it's held a moment, and after you've warmed up
+    if(v.steady>.25&&(v.high==null||m>v.high)){if(v.high!=null&&v.sung>8&&m>v.high+.9)pop('New high note!');v.high=v.high==null?m:Math.max(v.high,m);}
+  }else{if(v.hold>v.best)v.best=v.hold;if(v.hold)v.gap=(v.gap||0)+dt;if((v.gap||0)>.2){v.hold=0;v.holdM=null;v.gap=0;}}
+  // is the mic hearing you well? quiet while the song plays, or into the red
+  let pk=0;if(analyser){const a=S.run.abuf;for(let i=0;i<a.length;i+=4){const x=Math.abs(a[i]);if(x>pk)pk=x;}}
+  v.quietT=m==null&&lvl<.004?v.quietT+dt:0;v.loudT=pk>.97?v.loudT+dt:Math.max(0,v.loudT-dt*.5); // too loud = close to distorting
+  let say='',cls='';
+  if(v.msg&&now-v.msgT<2200){say=v.msg;cls='pop';}
+  else if(v.hold>=.7){say=`Hold it… ${v.hold.toFixed(1)}s`;cls='hold';}
+  else if(v.loudT>.8)say='A bit loud. Hold the phone a little further away';
+  else if(v.sung>3&&v.quietT>6)say='Sing out a little louder';
+  else say=m!=null?'Singing':'Belt is listening';
+  const k=say+'|'+cls;if(k!==v.shown){v.shown=k;const h=$('ytHint');h.textContent=say;h.className='yt-hint'+(cls?' '+cls:'');}
+  const longest=Math.max(v.best,v.hold);$('ytLongest').textContent=longest>=.3?longest.toFixed(1)+'s':'–';$('ytSungT').textContent=fmtLen(v.sung);
+}
+function pop(t){if(!Y||!Y.v)return;Y.v.msg=t;Y.v.msgT=performance.now();}
+function ribbon(cv,now){
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const v=Y.v,pts=v?v.pts:[],span=6,nowX=w*.86,X=t=>nowX-(now-t)/span*nowX,pad=22;
+  // the scale follows your own voice: roughly your last half minute, never squashed flat
+  const ms=pts.filter(p=>p.m!=null).map(p=>p.m);let lo=Y.vlo??57,hi=Y.vhi??62;
+  if(ms.length){const a=Math.min(...ms),b=Math.max(...ms,v.high??-Infinity);lo+=(Math.min(a,b-6)-1-lo)*.03;hi+=(Math.max(b,a+6)+1-hi)*.03;}
+  Y.vlo=lo;Y.vhi=hi;const Yp=m=>h-pad-(m-lo)/(hi-lo)*(h-2*pad);
+  g.font='700 12px system-ui,sans-serif';g.fillStyle='rgba(255,255,255,.45)';g.fillText('Higher',4,14);g.fillText('Lower',4,h-5);
+  // your highest so far: a line to beat
+  if(v&&v.high!=null&&v.sung>4){const y=Math.max(10,Yp(v.high));g.setLineDash([5,6]);g.strokeStyle='rgba(255,210,122,.75)';g.lineWidth=1.5;g.beginPath();g.moveTo(54,y);g.lineTo(w,y);g.stroke();g.setLineDash([]);
+    g.fillStyle='rgba(255,210,122,.95)';g.font='800 12px system-ui,sans-serif';g.fillText('Your highest',58,y-6);}
+  // the ribbon: drop flickers shorter than 0.15s, bridge breaks shorter than 0.3s, then smooth it
+  const runs=[];let cur=null;
+  for(const p of pts){if(p.m==null){if(cur){cur.end=p.t;}continue;}
+    if(cur&&p.t-(cur.pts[cur.pts.length-1].t)<.3)cur.pts.push(p);else{cur={pts:[p]};runs.push(cur);}}
+  const acc=Y.song.accent||'#ff5d8f';
+  for(const run of runs){
+    const q=run.pts;if(q[q.length-1].t-q[0].t<.15)continue;
+    const sm=q.map((p,i)=>{let s=0,n=0;for(let j=Math.max(0,i-4);j<=Math.min(q.length-1,i+4);j++){s+=q[j].m;n++;}return {x:X(p.t),y:Yp(s/n),l:p.l};});
+    // one smooth stroke per phrase (curves through the midpoints), as thick as you sang it, fading into the past
+    const lw=3+Math.min(6,q.reduce((s,p)=>s+p.l,0)/q.length*100);
+    const fade=g.createLinearGradient(0,0,nowX,0);fade.addColorStop(0,'rgba(255,255,255,0)');fade.addColorStop(.35,'rgba(255,255,255,.55)');fade.addColorStop(1,'#fff');
+    g.beginPath();g.moveTo(sm[0].x,sm[0].y);
+    for(let i=1;i<sm.length-1;i++){const mx=(sm[i].x+sm[i+1].x)/2,my=(sm[i].y+sm[i+1].y)/2;g.quadraticCurveTo(sm[i].x,sm[i].y,mx,my);}
+    if(sm.length>1)g.lineTo(sm[sm.length-1].x,sm[sm.length-1].y);
+    g.lineCap='round';g.lineJoin='round';
+    g.strokeStyle=acc;g.globalAlpha=.3;g.lineWidth=lw+6;g.stroke();g.globalAlpha=1; // a soft glow in the song's colour
+    g.strokeStyle=fade;g.lineWidth=lw;g.stroke();
+  }
+  // now: where your voice is, with a ring that fills while you hold a note
+  const last=pts.length?pts[pts.length-1]:null,live=last&&last.m!=null;
+  g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1;g.beginPath();g.moveTo(nowX,6);g.lineTo(nowX,h-6);g.stroke();
+  if(live){const y=Yp(last.m);g.fillStyle=acc;g.beginPath();g.arc(nowX,y,8,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();
+    if(v.hold>.3){const f=Math.min(1,v.hold/3);g.strokeStyle='rgba(255,210,122,.95)';g.lineWidth=3.5;g.beginPath();g.arc(nowX,y,15,-Math.PI/2,-Math.PI/2+f*Math.PI*2);g.stroke();}}
 }
 const RANGE=[[48,'Bass'],[53,'Baritone'],[58,'Tenor'],[62,'Alto'],[66,'Mezzo'],[99,'Soprano']];
 
