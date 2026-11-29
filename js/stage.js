@@ -1,7 +1,7 @@
 import {S} from './state.js';
 import {checkPins,performanceRow,recordPerformance} from './profile.js';
 import {celebrate} from './badges.js';
-import {$,esc,pref,reduceMotion,setPref} from './util.js';
+import {$,paintMeter,esc,pref,reduceMotion,setPref} from './util.js';
 import {analyser,cache,ctx,detectPitch,ensureCtx,fakeVoice,fold,getMic,micStream,monitor,pv,releaseMic,renderTracks,scoreIt,show,stayAwake} from './audio.js';
 import {AUTH,GENRE,INK,fmtLen,lenOf,poseBelter,rememberTake,resumePreview,stopPreview} from './picker.js';
 import {showResults,stopMix} from './results.js';
@@ -221,13 +221,12 @@ export function drawLane(song,t,lvl,cv=$('lane')){
     else{const tick=ox=>{g.beginPath();g.moveTo(cx+ox-ic*.38,py+ic*.02);g.lineTo(cx+ox-ic*.1,py+ic*.3);g.lineTo(cx+ox+ic*.38,py-ic*.32);g.stroke();};if(S.run.pop.g===1){tick(-ic*.18);tick(ic*.22);}else tick(0);}
     g.fillStyle=col;g.fillText(txt,px+ic+15,py+.5);g.restore();}}
 }
-const micBuf=new Float32Array(1024),MIC_COLS=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'];let micLv=0;
+const micBuf=new Float32Array(1024);let micLv=0;
 function paintMicMeter(){
   if(!analyser||S.demo)return;
   analyser.getFloatTimeDomainData(micBuf);let e=0;for(let i=0;i<micBuf.length;i++)e+=micBuf[i]*micBuf[i];
   const db=20*Math.log10(Math.sqrt(e/micBuf.length)+1e-6),v=Math.max(0,Math.min(1,(db+58)/40));micLv=v>micLv?v:micLv*.9+v*.1;
-  const bars=$('micMeter').children;
-  for(let k=0;k<5;k++){const on=micLv>k*.2+.04,h=on?Math.min(1,.35+(micLv-k*.2)*3.2):.25;bars[k].style.transform=`scaleY(${h.toFixed(2)})`;bars[k].style.opacity=on?1:.22;bars[k].style.background=on?MIC_COLS[k]:'';}
+  paintMeter($('micMeter'),micLv);
 }
 // Skip a long intro: jump to a few seconds before the first words. Your recording starts from there.
 $('skipIntro').onclick=()=>{

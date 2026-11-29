@@ -6,7 +6,7 @@
 // YouTube song gets the crowd's reaction and your highlights (highest note, longest note, time singing)
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
 import {S} from './state.js';
-import {$,pref,setPref} from './util.js';
+import {$,paintMeter,pref,setPref} from './util.js';
 import {songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,releaseMic,show,stayAwake} from './audio.js';
 import {buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview} from './picker.js';
@@ -298,11 +298,11 @@ const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1];};
 const pct=(s,q)=>s[Math.min(s.length-1,Math.max(0,Math.floor(s.length*q)))];
 const segOff=sg=>{if(!sg.offs.length)return null;const s=[...sg.offs].sort((a,b)=>a-b);return pct(s,.8);};
 
-const micBuf=new Float32Array(1024),MIC_COLS=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'];let micLv=0;
+const micBuf=new Float32Array(1024);let micLv=0;
 function meter(){
   if(!analyser)return;analyser.getFloatTimeDomainData(micBuf);let e=0;for(let i=0;i<micBuf.length;i++)e+=micBuf[i]*micBuf[i];
   const db=20*Math.log10(Math.sqrt(e/micBuf.length)+1e-6),v=Math.max(0,Math.min(1,(db+58)/40));micLv=v>micLv?v:micLv*.9+v*.1;
-  const bars=$('ytMeter').children;for(let k=0;k<5;k++){const on=micLv>k*.2+.04,h=on?Math.min(1,.35+(micLv-k*.2)*3.2):.25;bars[k].style.transform=`scaleY(${h.toFixed(2)})`;bars[k].style.opacity=on?1:.22;bars[k].style.background=on?MIC_COLS[k]:'';}
+  paintMeter($('ytMeter'),micLv);
 }
 let liveT=0;
 function loop(){

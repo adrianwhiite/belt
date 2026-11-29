@@ -947,3 +947,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 /* the video folds away but keeps playing: it's still the music */
 #yt.novid .yt-frame{height:0;aspect-ratio:auto;opacity:0;margin-bottom:-14px;box-shadow:none;pointer-events:none}
 #yt.novid .yt-under{margin-top:0}
+/* the mic meter on a small dark pill, so green and red read on any song colour */
+.micm{background:rgba(20,16,31,.78);padding:4px 6px;border-radius:8px;height:24px;box-sizing:border-box;gap:2.5px}
+.micm i{background:rgba(255,255,255,.4)}
+#yt .micm i{background:rgba(255,255,255,.4)}
