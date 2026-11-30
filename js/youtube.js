@@ -7,7 +7,7 @@
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
 import {S} from './state.js';
 import {$,paintMeter,pref,setPref} from './util.js';
-import {songTitle} from './titles.js';
+import {DASH,songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseMic,show,stayAwake} from './audio.js';
 import {buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview} from './picker.js';
 import {getJSON,pickOwnFile} from './own-setup.js';
@@ -38,9 +38,14 @@ export function readTitle(title,author){
   const raw=String(title||'').replace(/\s+/g,' ').trim(),by=String(author||'').trim();
   const kara=KARAOKE.test(raw)||KARAOKE_CHANNELS.test(by);
   let t=songTitle(raw.replace(/\s+(karaoke( version)?|instrumental|sing ?along)\s*$/i,''));
-  let artist='',name=t;const m=t.match(/^(.+?)\s[-–—]\s(.+)$/);
-  if(m){artist=m[1].trim();name=m[2].trim();}
-  else if(!kara)artist=by.replace(/VEVO$/i,'').replace(/\s-\sTopic$/i,'').replace(/\s*official$/i,'').replace(/([a-z])([A-Z])/g,'$1 $2').trim(); // TenaciousDVEVO → Tenacious D
+  const chan=by.replace(/VEVO$/i,'').replace(/\s-\sTopic$/i,'').replace(/\s*official$/i,'').replace(/([a-z])([A-Z])/g,'$1 $2').trim(); // TenaciousDVEVO → Tenacious D
+  const lt=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');
+  let artist='',name=t;const m=t.match(DASH);
+  if(m){artist=m[1].trim();name=m[2].trim();
+    if(chan&&lt(name)===lt(chan)&&lt(artist)!==lt(chan))[artist,name]=[name,artist]; // "Song - Artist"
+    // "Shaggy feat. Rayvon - Angel": the guest goes with the song, like on the record
+    const f=artist.match(/^(.+?)\s+(?:ft\.?|feat\.?|featuring)\s+(.+)$/i);if(f&&!/\(feat\./i.test(name)){artist=f[1].trim();name=`${name} (feat. ${f[2].trim()})`;}}
+  else if(!kara)artist=chan;
   name=songTitle(name,artist)||raw||'Your YouTube song';
   return {name,artist,kara};
 }
@@ -74,12 +79,14 @@ const why=code=>WHY[code]||WHY[code===152||code===153?150:0]||'This video won’
 
 /* ---------- On the song wheel: pasted links, saved YouTube songs, and "find it on YouTube" ---------- */
 // The picker asks S.yt for these. Each is a wheel entry: {title, meta, color, go (button text), goOff, lvl, yt:{...}}.
-const items=new Map(),saved=()=>{try{return JSON.parse(pref('ytSongs','[]'))||[];}catch(e){return [];}};
+// saved songs get today's cleanup too, so older names ("Tenacious D- Tribute") come out right
+const tidy=x=>{const r=readTitle(x.artist?`${x.artist} - ${x.name}`:x.name,'');const a=r.artist||x.artist||'';return {...x,name:r.name||x.name,artist:/\s/.test(a)?a:a.replace(/([a-z])([A-Z])/g,'$1 $2')};};
+const items=new Map(),saved=()=>{try{return (JSON.parse(pref('ytSongs','[]'))||[]).map(tidy);}catch(e){return [];}};
 function remember(song){const l=saved().filter(x=>x.id!==song.id);l.unshift({id:song.id,name:song.name,artist:song.artist||'',kara:!!song.kara,dur:song.dur||0});setPref('ytSongs',JSON.stringify(l.slice(0,40)));}
 function entry(key,make){if(!items.has(key))items.set(key,make());return items.get(key);}
 function playable(e,song){
   Object.assign(e.yt,song,{ok:true,state:'ok'});e.title=song.name;e.artist=song.artist||'';
-  e.meta=['YouTube',song.kara?'':'singer included',song.dur?fmtLen(song.dur):''].filter(Boolean).join(' · ');
+  e.meta=[song.artist||'YouTube',song.dur?fmtLen(song.dur):''].filter(Boolean).join(' · '); // like your own songs: artist · length (the YouTube mark sits in front)
   e.lvl=song.kara?'Karaoke':'With singer';e.go=`Sing ${song.name}`;e.goOff=false;e.act=null;
 }
 let probeP=null,checking=null;

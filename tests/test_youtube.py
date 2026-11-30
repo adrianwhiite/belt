@@ -81,6 +81,12 @@ async def main():
         g2=await pg.evaluate("belt.yt.readTitle('Tribute (Official Video)','TenaciousDVEVO')")
         c.ok(g2=={'name':'Tribute','artist':'Tenacious D','kara':False},f'a channel name run together reads as the artist {g2}')
         g=await pg.evaluate("belt.yt.readTitle('Gene Chandler - Rainbow 65 (Full Version)','GeneChandlerVEVO')")
+        tc=[['Tenacious D- Tribute','TenaciousDVEVO','Tribute','Tenacious D'],['Shaggy - Angel (Official Music Video) ft. Rayvon','ShaggyVEVO','Angel (feat. Rayvon)','Shaggy'],
+            ['Shaggy feat. Rayvon - Angel','Shaggy','Angel (feat. Rayvon)','Shaggy'],['Shaggy - Angel(','Shaggy','Angel','Shaggy'],['Shaggy - Angel (Official Music Video','Shaggy','Angel','Shaggy'],
+            ['Angel (Official Video) [ft. Rayvon]','ShaggyVEVO','Angel (feat. Rayvon)','Shaggy'],['Ne-Yo - So Sick (Official Music Video)','NeYoVEVO','So Sick','Ne-Yo'],['Song Name -','Artist','Song Name','Artist']]
+        got=await pg.evaluate("cs=>cs.map(([t,a])=>{const r=belt.yt.readTitle(t,a);return [r.name,r.artist]})",tc)
+        miss=[f'{t!r} → {g}' for (t,a,n,ar),g in zip(tc,got) if g!=[n,ar]]
+        c.ok(not miss,'loose dashes, unclosed brackets and featured artists come out clean: '+('; '.join(miss) or 'Tribute / Tenacious D, Angel (feat. Rayvon) / Shaggy'))
         w=await pg.evaluate("""async()=>{const {findWords}=await import('/js/youtube.js');const real=window.fetch;
           window.fetch=async u=>{u=String(u);const only=/track_name=Tribute$/.test(u);
             const body=only?[{trackName:'Tribute',artistName:'Some Cover Band',duration:200,plainLyrics:'wrong band'},{trackName:'Tribute',artistName:'Tenacious D',duration:248,plainLyrics:'This is the greatest\\nand best song'}]:[];
