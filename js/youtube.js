@@ -124,7 +124,7 @@ async function check(e){
 // Into the stage with a YouTube song: the mic first (it needs the tap), then remember it on the YouTube chip
 async function singYT(song,btn){
   ensureCtx();const was=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Getting the mic';}
-  const ok=await getMic(true); // the song comes out of the speaker, so cancel it out of the mic like a video call
+  const ok=await getMic(false); // no phone-call echo cancelling: on Android it ducks the song whenever it hears a voice (even the singer's). Cleanup happens after you sing
   if(btn){btn.disabled=false;btn.textContent=was;}
   if(!ok){toast('Belt needs your microphone to hear you sing. Allow it for this site in your browser settings.');return false;}
   remember(song);if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'));}
@@ -279,6 +279,7 @@ export async function stage(song,take){
   setMode(take?'done':'load');hint('Loading the video');
   ['ytMe','ytCheer'].forEach(i=>buildBelter($(i)));
   show('yt');stayAwake(!take);if(!take&&onBluetooth())btTip();
+  else if(!take&&!song.kara&&!pref('ytEarTip',''))setTimeout(()=>{setPref('ytEarTip','1');toast('This video has the singer in it. For a recording that’s just you, sing with earphones in.',{ms:7000});},1800);
   if(take)paintDone();
   // the words: from the song's name and artist, shown whenever Belt finds them. You can hide them, or the video; Belt remembers.
   Y.words=null;Y.wordsOn=pref('ytWords','1')==='1';paintWords();videoOn(pref('ytVideo','1')==='1');
@@ -557,7 +558,7 @@ $('ytSave').onclick=async()=>{
 };
 $('ytAgain').onclick=async()=>{
   if(!Y)return;const song={id:Y.id,name:Y.name,artist:Y.artist,kara:Y.kara,dur:Y.dur};
-  ensureCtx();const ok=await getMic(true);if(!ok){toast('Belt needs your microphone. Allow it in your browser settings.');return;}stage(song);
+  ensureCtx();const ok=await getMic(false);if(!ok){toast('Belt needs your microphone. Allow it in your browser settings.');return;}stage(song);
 };
 $('ytNew').onclick=()=>{leave();openPicker();};
 
