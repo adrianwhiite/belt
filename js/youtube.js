@@ -5,6 +5,7 @@
 // clock, so replay lines your voice up with the video again. There's no melody to score against, so a
 // YouTube song gets the crowd's reaction and your highlights (highest note, longest note, time singing)
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
+import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
 import {S} from './state.js';
 import {$,paintMeter,pref,setPref} from './util.js';
@@ -18,7 +19,7 @@ import {esc} from './util.js';
 import {btTip,drawLane,livePitch,pinsAfterSong} from './stage.js';
 import {authFor,kv,toast,toWav,uploadTake} from './account.js';
 import {CROWD,recordPerformance} from './profile.js';
-import {drawCard,impulse,noteName,shareCard} from './results.js';
+import {drawCard,impulse,noteName,shareCard,shareLevel} from './results.js';
 const reduceMotionNow=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 import {backToParty,inParty,partyEmit,partyTurn} from './party.js';
 
@@ -327,7 +328,7 @@ export async function stage(song,take){
   ['ytMe','ytCheer'].forEach(i=>buildBelter($(i)));
   show('yt');stayAwake(!take);if(!take&&onBluetooth())btTip();
   else if(!take&&!song.kara&&!pref('ytEarTip',''))setTimeout(()=>{setPref('ytEarTip','1');toast('This video has the singer in it. For a recording that’s just you, sing with earphones in.',{ms:7000});},1800);
-  if(take)paintDone();
+  if(take){take.revealed=true;take.fromSaved=true;paintDone();}
   // the words: from the song's name and artist, shown whenever Belt finds them. You can hide them, or the video; Belt remembers.
   Y.words=null;Y.wordsOn=song.starter?pref('ytWordsK','0')==='1':pref('ytWords','1')==='1';paintWords();videoOn(pref('ytVideo','1')==='1');
   // the words need the video's length to trust their timing: known already, or read from the player once it's ready
@@ -582,12 +583,13 @@ function finish(){
       if(Y.starter)logPlay(Y.sid,'finish',h.quiet?0:sa.score);
       track('song_finished',{kind:Y.starter?'starter':'youtube',song:Y.starter?Y.name:'',score:h.quiet?0:sa.score,party:party?'yes':''});
       if(Y.dur)learnDur(Y.id,Y.dur);
+      if(h.quiet)noXP();else expectXP();
       if(!h.quiet){
-        const row={song_id:'yt:'+Y.id,song_title:Y.name.slice(0,120),own:false,mode:party?'party':'youtube',score:null,singalong:sa.score,cover:+h.cover.toFixed(3),
+        const row={song_id:'yt:'+Y.id,song_title:Y.name.slice(0,120),own:false,mode:party?'party':'youtube',score:null,singalong:sa.score,span_seconds:v?+Math.max(0,v.last-v.first).toFixed(1):0,cover:+h.cover.toFixed(3),
           sang_seconds:+h.sung.toFixed(1),finished:Y.ended,song_len:Y.dur?+Y.dur.toFixed(1):(+(Y.p&&Y.p.getDuration&&Y.p.getDuration())||null),
           low_midi:h.lo!=null?+h.lo.toFixed(1):null,high_midi:h.hi!=null?+h.hi.toFixed(1):null,key_shift:0,lines:[],sharp_flat:null,lag_ms:0,device:device()};
         setPref('sung',String(+pref('sung','0')+1));
-        recordPerformance(row).then(pinsAfterSong).catch(e=>console.warn('belt: performance',e));
+        recordPerformance(row).then(()=>pinsAfterSong(row)).catch(e=>console.warn('belt: performance',e));
       }
       if(party){partyEmit({t:'done',yt:true,song:Y.name,pts:0,score:h.quiet?0:sa.score,cover:h.quiet?0:h.cover});leave(true);backToParty();return;}
       setMode('done');paintDone();track('results_viewed',{kind:Y.starter?'starter':'youtube',score:h.quiet?0:sa.score});
@@ -607,15 +609,16 @@ function paintDone(){
   $('ytTime').textContent=h.sung>=1?fmtLen(h.sung):'–';
   $('ytStats').classList.remove('go');void $('ytStats').offsetWidth;$('ytStats').classList.add('go');
   // the sing-along score: counts up, with what it's made of underneath
-  const sa=Y.take.sa||{score:0,parts:{words:0,holds:0,clear:0},light:true},box=$('ytScoreBox'),num=$('ytScore');
-  box.hidden=h.quiet;$('ytShare').hidden=h.quiet;
+  const sa=Y.take.sa||{score:0,parts:{words:0,holds:0,clear:0},light:true};
+  $('ytShare').hidden=h.quiet;$('ytScoreWhy').hidden=h.quiet;
+  // the results moment: a fresh take gets the full reveal; opening a saved take just shows where it landed
+  if(!Y.take.revealed){Y.take.revealed=true;reveal($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet,onShareLevel:shareLevel});}
+  else if(Y.take.fromSaved)revealStatic($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet||!Y.take.sa});
   if(!h.quiet){
     $('ytScoreWhy').textContent=`Words on time ${sa.parts.words}/60 · Held notes ${sa.parts.holds}/20 · Clear singing ${sa.parts.clear}/20`;
     const notes=[];if(sa.light)notes.push('Lighter score: Belt couldn’t find timed lyrics for this video, so it counted how much you sang instead.');
     if(!Y.kara)notes.push('This video has the singer in it, so on a speaker Belt hears them too. Most accurate with earphones.');
     $('ytScoreNote').textContent=notes.join(' ');$('ytScoreNote').hidden=!notes.length;
-    const t0=performance.now(),dur=reduceMotionNow()?0:900;num.textContent='0';
-    (function up(){const k=dur?Math.min(1,(performance.now()-t0)/dur):1;num.textContent=String(Math.round(sa.score*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(up);})();
     Y.take.card=null;const me=Y.take;
     drawCard({score:sa.score,pct:false,label:'sing-along score on',title:Y.name,artist:Y.artist,color:colorOf(Y.id),cta:'Beat me at letsbelt.com'}).then(b=>{me.card=b;}).catch(()=>{});
   }else $('ytScoreNote').hidden=true;

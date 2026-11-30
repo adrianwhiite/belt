@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=85f9794164">
+<link rel="stylesheet" href="/css/app.css?v=f4d3806b4d">
 </head>
 <body>
 
@@ -190,10 +190,8 @@
       <span class="av" aria-hidden="true"><svg class="belter" id="ytCheer" data-me="1" data-mic="none" data-clap="1" viewBox="0 -4 120 140"></svg></span>
       <div class="cheer-text"><h2 class="verdict" id="ytVerdict"></h2><p class="sub" id="ytSub"></p></div>
     </div>
-    <div class="yt-score" id="ytScoreBox">
-      <b id="ytScore" aria-describedby="ytScoreL">0</b>
-      <div class="yt-score-t"><span id="ytScoreL">Sing-along score</span><small id="ytScoreWhy"></small></div>
-    </div>
+    <div class="reveal" id="ytReveal"></div>
+    <p class="yt-why" id="ytScoreWhy"></p>
     <p class="yt-score-note" id="ytScoreNote" hidden></p>
     <div class="yt-stats" id="ytStats">
       <div><b id="ytHigh">–</b><span>Highest note</span></div>
@@ -260,8 +258,8 @@
     <span class="av" aria-hidden="true"><svg class="belter" id="cheerMe" data-me="1" data-mic="none" data-clap="1" viewBox="0 -4 120 140"></svg></span>
     <div class="cheer-text"><h2 class="verdict" id="verdict"></h2><p class="sub" id="sub"></p></div>
   </div>
+  <div class="reveal" id="resReveal"></div>
   <div class="rstats" id="rstats">
-    <div class="rs rs-score"><b><span id="rsScore">0</span><small>%</small></b><span id="rsScoreL">On pitch</span></div>
     <div class="rs rs-crowd"><b id="rsCrowd">–</b><span>The crowd</span></div>
     <div class="rs rs-line" id="rsLineBox"><span>Your best line</span><b id="rsLine">–</b><em id="rsLineSub"></em></div>
   </div>
@@ -493,18 +491,20 @@
   "/js/own.js": "/js/own.js?v=e69929ea21",
   "/js/party.js": "/js/party.js?v=24bff281a5",
   "/js/picker.js": "/js/picker.js?v=521b265079",
-  "/js/profile.js": "/js/profile.js?v=37e7d1e775",
+  "/js/profile.js": "/js/profile.js?v=7ff70e20e8",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=d60da341dd",
+  "/js/results.js": "/js/results.js?v=b43b237b94",
+  "/js/reveal.js": "/js/reveal.js?v=5d4fc771a7",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
-  "/js/stage.js": "/js/stage.js?v=439f775f69",
+  "/js/stage.js": "/js/stage.js?v=c70565fab4",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/titles.js": "/js/titles.js?v=6ac75f3e58",
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
   "/js/track.js": "/js/track.js?v=09ed830777",
   "/js/tv.js": "/js/tv.js?v=f21badf03e",
   "/js/util.js": "/js/util.js?v=abe7cbd66f",
-  "/js/youtube.js": "/js/youtube.js?v=21dfae4bdf"
+  "/js/xp.js": "/js/xp.js?v=f00f055d29",
+  "/js/youtube.js": "/js/youtube.js?v=f7080b38be"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4e72fcb6c4"></script>

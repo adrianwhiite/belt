@@ -120,6 +120,6 @@ export function voiceTraits(rows,n=20){
 // Pins: where you stand on every pin, and which ones you just earned.
 export const builtInIds=()=>SONGS.map(s=>s.id);
 export async function checkPins(){
-  const rows=await loadPerformances(500),state=pinState(rows,builtInIds());
+  const rows=await loadPerformances(3000),state=pinState(rows,builtInIds());
   return {state,rows,...newPins(state,rows.filter(r=>r.cover>=.3).length)};
 }

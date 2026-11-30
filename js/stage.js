@@ -1,4 +1,6 @@
 import {S} from './state.js';
+import {scoreOf,xpForNewest} from './xp.js';
+import {expectXP,noXP} from './reveal.js';
 import {track} from './track.js';
 import {checkPins,performanceRow,recordPerformance} from './profile.js';
 import {celebrate} from './badges.js';
@@ -396,8 +398,9 @@ function finish(){
       if(lag){const v2=new Float32Array(total);if(lag>0)v2.set(voice.subarray(lag));else v2.set(voice.subarray(0,total+lag),-lag);voice=v2;}
     }
     const until=r.stopT??null,sc=scoreTake(song,voice,sr,until);
+    if(S.demo||sc.cover<.15)noXP();else expectXP();
     S.last={song,voice,sc,until};track('song_finished',{kind:song.own?'file':'built-in',score:Math.round(sc.acc*100)});if(!S.demo){rememberTake(song,sc);setPref('sung',String(+pref('sung','0')+1));
-      try{recordPerformance(performanceRow(song,sc,until,lag,sr)).then(pinsAfterSong).catch(e=>console.warn('belt: performance',e));}catch(e){console.warn('belt: performance',e);}}
+      try{const row=performanceRow(song,sc,until,lag,sr);recordPerformance(row).then(()=>pinsAfterSong(row)).catch(e=>console.warn('belt: performance',e));}catch(e){console.warn('belt: performance',e);}}
     $('busy').classList.remove('on');showResults();
    }catch(e){ // never leave anyone stuck on the stage
     console.error('finish',e);$('busy').classList.remove('on');
@@ -416,12 +419,17 @@ document.addEventListener('visibilitychange',()=>{
 
 
 // New pins pop up a moment after the results land, so the score and the confetti get their beat first.
-export async function pinsAfterSong(){
-  let r;try{r=await checkPins();}catch(e){return console.warn('belt: pins',e);}
+export async function pinsAfterSong(row){
+  let r;try{r=await checkPins();}catch(e){if(S.xpRes)S.xpRes(null);return console.warn('belt: pins',e);}
+  // the XP this song earned, from the history it was just added to (the newest row, if it's from just now)
+  try{const top=r.rows[0],recent=top&&Date.now()-new Date(top.created_at||0).getTime()<5*60*1000&&(!row||(top.song_id===row.song_id&&scoreOf(top)===scoreOf(row)));
+    if(S.xpRes)S.xpRes(recent?xpForNewest(r.rows,r.state.filter(p=>p.earned).length,r.fresh.length):null);}catch(e){console.warn('belt: xp',e);if(S.xpRes)S.xpRes(null);}
   if(!r.fresh.length&&!r.first)return;
+  // pins wait for the results moment to finish, so the score and the level get their beat first
+  try{await Promise.race([S.revealDone||Promise.resolve(),new Promise(x=>setTimeout(x,9000))]);}catch(e){}
   const t0=Date.now();
   const wait=()=>{const up=['result','party','yt'].find(id=>$(id).classList.contains('on'))&&!document.querySelector('.sheet.on');
-    if(up){setTimeout(()=>{if(r.fresh.length)celebrate(r.fresh);else toast(`You’ve already earned ${r.first} pins. They’re on your profile.`);},1400);}
+    if(up){setTimeout(()=>{if(r.fresh.length)celebrate(r.fresh);else toast(`You’ve already earned ${r.first} pins. They’re on your profile.`);},500);}
     else if(Date.now()-t0<20000)setTimeout(wait,400);};
   wait();
 }

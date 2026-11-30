@@ -1,4 +1,5 @@
 import {S} from './state.js';
+import {reveal} from './reveal.js';
 import {track} from './track.js';
 import {currentMode} from './modes.js';
 import {CROWD,lineStatsFor} from './profile.js';
@@ -33,40 +34,73 @@ export function showResults(){
   $('demoNote').classList.toggle('on',S.demo);
   setSaveState();
   show('result');setCoach(coachPref()&&!quiet,false);cheer(!quiet);paintStats(quiet);
-  if(!quiet)setTimeout(()=>confetti(sc.acc*Math.min(1,sc.cover/.6)),180);
+  reveal($('resReveal'),{score:Math.round(sc.acc*100),unit:'%',label:inKeyMode(song)?'In tune':'On pitch',quiet,onShareLevel:shareLevel});
 }
 // Sharing: a picture of your score plus a link. For Belt's own songs the link is a challenge: it opens
 // the same song for your friend with your score to beat. (Your own songs live on your device, so those just share the score.)
 const SITE='https://letsbelt.com';
 const firstName=()=>{const m=S.user&&S.user.user_metadata,n=m&&(m.full_name||m.name)||'';return String(n).trim().split(/\s+/)[0].replace(/[^\p{L}\-]/gu,'').slice(0,16);};
 function shareLink(){const {song,sc}=S.last,n=firstName();return song.own?SITE:`${SITE}/?c=${song.id}.${Math.round(sc.acc*100)}${n?'.'+encodeURIComponent(n):''}`;}
-function scoreCard(){const {song,sc}=S.last;return drawCard({score:Math.round(sc.acc*100),pct:true,label:inKeyMode(song)?'in tune on':'on pitch on',title:song.title,color:song.color,cta:song.own?'Sing yours at letsbelt.com':'Beat me at letsbelt.com'});}
-// The share card: a big score, what it measures, the song. Used for every song (YouTube ones get the sing-along score).
-export async function drawCard({score,pct,label,title,artist,color,cta}){
-  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+function scoreCard(){const {song,sc}=S.last;return drawCard({score:Math.round(sc.acc*100),pct:true,label:inKeyMode(song)?'in tune on':'on pitch on',title:song.title,artist:song.own?song.artist:'',color:song.color,cta:song.own?'Sing yours at letsbelt.com':'Beat me at letsbelt.com'});}
+// Share cards are 9:16, sized for Stories, TikTok and Messages: 1080×1920, with the important parts kept
+// clear of the top and bottom where Stories put their own buttons.
+const INKC='#1d1631',PAPERC='#fbf9ff',FONT=(w,px)=>`${w} ${px}px "Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif`;
+// your Belter, as a picture: the avatar already drawn on the results screen, copied with its colours
+export async function belterImage(){
+  const src=document.querySelector('#result.on svg.belter[data-me], #yt.on svg.belter[data-me], svg.belter[data-me]');if(!src)return null;
+  const svg=src.cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','600');svg.setAttribute('height','700');
+  // carry over the colours that come from the stylesheet, so the picture matches the screen
+  const a=[...src.querySelectorAll('*')],b=[...svg.querySelectorAll('*')];
+  a.forEach((el,i)=>{const cs=getComputedStyle(el),t=b[i];if(!t||!t.style)return;for(const k of ['fill','stroke','opacity','stroke-width'])if(!t.getAttribute(k)&&cs[k]&&cs[k]!=='none')t.style[k]=cs[k];});
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+  try{const im=new Image();im.src=url;await im.decode();return im;}catch(e){return null;}finally{setTimeout(()=>URL.revokeObjectURL(url),2000);}
+}
+async function canvas916(color){
   if(document.fonts&&document.fonts.load)try{await document.fonts.load('800 100px "Bricolage Grotesque"');}catch(e){}
-  const g=cv.getContext('2d'),ink='#1d1631',F=(w,px)=>`${w} ${px}px "Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif`;
+  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   g.fillStyle=color;g.fillRect(0,0,W,H);
-  // the bars from the home screen, big and faint, as the backdrop
-  const cols=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'],hs=[.86,.5,.36,.74,.58],bw=168,gap=30,x0=(W-5*bw-4*gap)/2;
-  g.globalAlpha=.16;g.fillStyle=ink;hs.forEach((h,i)=>{const bh=h*420,x=x0+i*(bw+gap),y=H-bh;g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh+60,[46,46,0,0]):g.rect(x,y,bw,bh);g.fill();});g.globalAlpha=1;
-  g.fillStyle=ink;g.textBaseline='alphabetic';
-  g.font=F(800,84);g.letterSpacing='-4px';g.fillText('belt',84,150);
-  g.font=F(800,430);g.letterSpacing='-26px';const num=String(score),nw=g.measureText(num).width;g.fillText(num,70,640);
-  g.font=F(800,170);g.letterSpacing='-6px';g.fillText(pct?'%':'/100',70+nw+6,640);
-  g.letterSpacing='-1px';g.font=F(700,52);g.globalAlpha=.75;g.fillText(label,84,740);g.globalAlpha=1;
-  // the song title, shrunk to fit on up to two lines
-  let px=104,lines;const wrap=()=>{g.font=F(800,px);g.letterSpacing=(-px*.04).toFixed(1)+'px';const ws=String(title).split(' ');lines=[''];for(const w of ws){const t=lines[lines.length-1]?lines[lines.length-1]+' '+w:w;if(g.measureText(t).width>W-168&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t;}};
-  for(wrap();(lines.length>2||lines.some(l=>g.measureText(l).width>W-168))&&px>48;px-=6,wrap());
-  lines.slice(0,2).forEach((l,i)=>g.fillText(l,84,860+i*px*1.02));
-  if(artist){g.font=F(700,46);g.letterSpacing='-1px';g.globalAlpha=.7;g.fillText(String(artist).slice(0,40),84,860+(Math.min(2,lines.length)-1)*px*1.02+78);g.globalAlpha=1;}
-  g.font=F(800,50);g.letterSpacing='-1px';const cw=g.measureText(cta).width+92;
-  g.beginPath();g.roundRect?g.roundRect(84,H-216,cw,116,58):g.rect(84,H-216,cw,116);g.fill();g.fillStyle='#fbf9ff';g.fillText(cta,130,H-140);
-  return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('no card')),'image/png'));
+  // Belt's five bars, big and faint, rising from the bottom
+  const hs=[.86,.5,.36,.74,.58],bw=168,gap=30,x0=(W-5*bw-4*gap)/2;
+  g.globalAlpha=.16;g.fillStyle=INKC;hs.forEach((h,i)=>{const bh=h*560,x=x0+i*(bw+gap),y=H-bh;g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh+80,[50,50,0,0]):g.rect(x,y,bw,bh);g.fill();});g.globalAlpha=1;
+  g.textBaseline='alphabetic';g.fillStyle=INKC;g.font=FONT(800,92);g.letterSpacing='-4px';g.fillText('belt',84,330);
+  return {cv,g,W,H};
+}
+async function avatarAt(g,x,y,r,ring){
+  g.save();g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=PAPERC;g.fill();g.lineWidth=14;g.strokeStyle=ring;g.stroke();g.clip();
+  const im=await belterImage();if(im){const w=r*1.9,h=w*700/600;g.drawImage(im,x-w/2,y-r*.98,w,h);}
+  g.restore();
+}
+function fitTitle(g,text,max,px0,min){let px=px0,lines;
+  const wrap=()=>{g.font=FONT(800,px);g.letterSpacing=(-px*.04).toFixed(1)+'px';const ws=String(text).split(' ');lines=[''];for(const w of ws){const t=lines[lines.length-1]?lines[lines.length-1]+' '+w:w;if(g.measureText(t).width>max&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t;}};
+  for(wrap();(lines.length>2||lines.some(l=>g.measureText(l).width>max))&&px>min;px-=6,wrap());return {lines:lines.slice(0,2),px};}
+function pill(g,text,x,y){g.font=FONT(800,54);g.letterSpacing='-1px';const w=g.measureText(text).width+100;g.fillStyle=INKC;g.beginPath();g.roundRect?g.roundRect(x,y,w,124,62):g.rect(x,y,w,124);g.fill();g.fillStyle=PAPERC;g.fillText(text,x+50,y+82);}
+const toBlob=cv=>new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('no card')),'image/png'));
+// the score card: your Belter, the score, the song and artist, letsbelt.com
+export async function drawCard({score,pct,label,title,artist,color,cta}){
+  const {cv,g,W}=await canvas916(color);
+  await avatarAt(g,W-250,300,150,INKC);
+  g.fillStyle=INKC;g.font=FONT(800,470);g.letterSpacing='-28px';const num=String(score),nw=g.measureText(num).width;g.fillText(num,62,920);
+  g.font=FONT(800,pct?190:120);g.letterSpacing='-6px';g.fillText(pct?'%':'/100',62+nw+10,920);
+  g.letterSpacing='-1px';g.font=FONT(700,58);g.globalAlpha=.75;g.fillText(label,84,1030);g.globalAlpha=1;
+  const t=fitTitle(g,title,W-168,118,56);t.lines.forEach((l,i)=>g.fillText(l,84,1170+i*t.px*1.02));
+  if(artist){g.font=FONT(700,54);g.letterSpacing='-1px';g.globalAlpha=.7;g.fillText(String(artist).slice(0,36),84,1170+(t.lines.length-1)*t.px*1.02+86);g.globalAlpha=1;}
+  pill(g,cta,84,1500);
+  return toBlob(cv);
+}
+// the level-up card: the new level, your Belter, letsbelt.com
+export async function drawLevelCard(L){
+  const {cv,g,W}=await canvas916('#9b8aff');
+  await avatarAt(g,W/2,640,230,INKC);
+  g.fillStyle=INKC;g.textAlign='center';
+  g.font=FONT(800,76);g.letterSpacing='-2px';g.fillText(`Level ${L.n}`,W/2,990);
+  const t=fitTitle(g,L.name,W-140,150,70);g.textAlign='center';t.lines.forEach((l,i)=>g.fillText(l,W/2,1140+i*t.px*1.0));
+  g.font=FONT(700,56);g.letterSpacing='-1px';g.globalAlpha=.75;g.fillText('just leveled up on Belt',W/2,1140+(t.lines.length-1)*t.px+100);g.globalAlpha=1;
+  g.textAlign='left';g.font=FONT(800,54);const cta='Sing with me at letsbelt.com',w=g.measureText(cta).width+100;pill(g,cta,(W-w)/2,1520);
+  return toBlob(cv);
 }
 // Share a card and a line of text: as a picture where the phone allows it, otherwise the link, otherwise copied.
-export async function shareCard(card,text,url,kind){
-  track('share_tapped',{what:'score',kind});
+export async function shareCard(card,text,url,kind,what='score'){
+  track('share_tapped',{what,kind});
   const copy=async()=>{try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Paste it to a friend.');}catch(e){toast('Sharing isn’t available in this browser.');}};
   try{
     const file=card?new File([card],'belt-score.png',{type:'image/png'}):null;
@@ -82,7 +116,6 @@ $('shareScore').onclick=()=>{
 // The numbers: score counts up, then your top note and longest note (or how much you sang).
 function paintStats(quiet){
   const {song,sc}=S.last,own=inKeyMode(song),key=sc.key||0,box=$('rstats');
-  $('rsScoreL').textContent='Notes hit';
   // how a room full of people would react, in words anyone gets
   const pc=Math.round(sc.acc*100);
   $('rsCrowd').textContent=quiet?'Still waiting':CROWD.find(c=>pc>=c[0])[1];
@@ -92,11 +125,12 @@ function paintStats(quiet){
   if(best){const w=best.L.text.trim().replace(/[,.;:]+$/,''),p=Math.round(best.pct*100);
     $('rsLine').textContent='\u201c'+(w.length>60?w.slice(0,59)+'\u2026':w)+'\u201d';
     $('rsLineSub').textContent=p>=95?'Every note, right on':p>=70?`${p}% on pitch. Sing them all like this`:`Your strongest moment, ${p}% on pitch`;}
-  const target=quiet?0:Math.round(sc.acc*100),el=$('rsScore'),t0=performance.now();
   box.classList.remove('go');void box.offsetWidth;if(!reduceMotion)box.classList.add('go');
-  if(quiet){el.textContent='–';return;}
-  const tick=now=>{const k=reduceMotion?1:Math.min(1,(now-t0)/900);el.textContent=Math.round(target*(1-Math.pow(1-k,3)));if(k<1&&$('result').classList.contains('on'))requestAnimationFrame(tick);};
-  requestAnimationFrame(tick);
+}
+// Level up: a 9:16 card with the new level, your Belter and letsbelt.com, through the same share flow as the score
+export async function shareLevel(L){
+  let card=null;try{card=await drawLevelCard(L);}catch(e){}
+  shareCard(card,`I just reached Level ${L.n}, ${L.name}, on Belt. Come sing with me.`,SITE,'level','level');
 }
 // One burst of confetti in Belt's colors when the results arrive. More for a better take. Never loops.
 function confetti(q){
