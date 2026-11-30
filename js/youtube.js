@@ -302,7 +302,7 @@ function onState(s){
   if(!Y)return;
   const was=Y.playing;Y.playing=s===1;paintPP();
   if(Y.mode==='sing'){
-    if(Y.playing&&!was){Y.seg={c0:ctx.currentTime,c1:null,offs:[]};Y.segs.push(Y.seg);S.run.rec=true;hint('Belt is listening');}
+    if(Y.playing&&!was){Y.seg={c0:ctx.currentTime,c1:null,offs:[]};Y.segs.push(Y.seg);S.run.rec=true;hint('Sing along!');}
     if(!Y.playing&&was){closeSeg();S.run.rec=false;}
     if(s===2)hint('Paused. Tap play on the video to keep going.');
     if(s===0){Y.ended=true;finish();}
@@ -387,10 +387,10 @@ function moments(m,lvl,dt,now){
   v.quietT=m==null&&lvl<.004?v.quietT+dt:0;v.loudT=pk>.97?v.loudT+dt:Math.max(0,v.loudT-dt*.5); // too loud = close to distorting
   let say='',cls='';
   if(v.msg&&now-v.msgT<2200){say=v.msg;cls='pop';}
-  else if(v.hold>=.7){say=`Hold it… ${v.hold.toFixed(1)}s`;cls='hold';}
+  else if(v.hold>=1.2){say=`Hold it… ${v.hold.toFixed(1)}s`;cls='hold';}
   else if(v.loudT>.8)say='A bit loud. Hold the phone a little further away';
   else if(v.sung>3&&v.quietT>6)say='Sing out a little louder';
-  else say=m!=null?'Singing':'Belt is listening';
+  else say='Sing along!'; // steady: on a speaker Belt can't tell your voice from the singer's, so it doesn't claim to
   const k=say+'|'+cls;if(k!==v.shown){v.shown=k;const h=$('ytHint');h.textContent=say;h.className='yt-hint'+(cls?' '+cls:'');}
   const longest=Math.max(v.best,v.hold);$('ytLongest').textContent=longest>=.3?longest.toFixed(1)+'s':'–';$('ytSungT').textContent=fmtLen(v.sung);
 }

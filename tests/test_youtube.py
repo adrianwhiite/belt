@@ -148,7 +148,7 @@ async def main():
         c.ok(await pg.evaluate("document.getElementById('yt').classList.contains('big')") and r[1]>600,f'Bigger video turns the video sideways to fill the screen {r}')
         await pg.click('#ytSmall');await pg.wait_for_timeout(300)
         c.ok(not await pg.evaluate("document.getElementById('yt').classList.contains('big')"),'and back to normal size')
-        hint=await pg.inner_text('#ytHint');c.ok(hint in ('Singing','Belt is listening') or hint.startswith('Hold it') or 'yet' in hint or 'high' in hint,f'plain words for what’s happening, no note names ({hint})')
+        hint=await pg.inner_text('#ytHint');c.ok(hint=='Sing along!' or hint.startswith('Hold it') or 'yet' in hint or 'high' in hint,f'plain words for what’s happening, no note names ({hint})')
         c.ok((await pg.inner_text('#ytSungT'))!='0:00' and (await pg.inner_text('#ytLongest'))!='–',f"live counters: longest note {await pg.inner_text('#ytLongest')}, time singing {await pg.inner_text('#ytSungT')}")
         c.ok(await pg.evaluate("belt.run&&belt.run.chunks.length>20"),'your voice records while the video plays')
         c.ok(await pg.evaluate("belt.run.trail.some(p=>p.m!=null)"),'your voice draws its line')
