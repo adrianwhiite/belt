@@ -7,7 +7,7 @@ import {closeQuit,closeSheet} from './stage.js';
 import {stopMix} from './results.js';
 import {SONG_BY_ID,closeAuth,closeCast} from './account.js';
 import {closeOwn,loadOwnLibrary} from './own-setup.js';
-import {closeAdd} from './youtube.js';
+import {closeAdd,openShared} from './youtube.js';
 
 // Opened from a challenge link? Remember who to beat, then tidy the address bar.
 try{
@@ -17,7 +17,7 @@ try{
     history.replaceState(null,'',location.pathname);}
 }catch(e){}
 paintTonight();renderChips();paintAuth();
-loadOwnLibrary();
+loadOwnLibrary();S.yt.loadShelf();openShared();
 
 /* ---------- The phone's back button or back swipe goes back one step in Belt instead of leaving the site ---------- */
 let guard=false,skipPop=false;

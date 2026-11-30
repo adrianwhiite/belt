@@ -1,4 +1,4 @@
-"""A first visit: no songs yet, a friendly empty setlist, and the way to add one."""
+"""A first visit with no starter shelf (say offline): no songs yet, a friendly empty setlist, and the way to add one."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
@@ -9,13 +9,14 @@ async def main():
         b=await pw.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream'])
         pg=await page(b);await pg.add_init_script(FAKE_YT)
         for u in ('https://www.youtube.com/**','https://i.ytimg.com/**','https://lrclib.net/**'):await pg.route(u,lambda r:r.abort())
-        await fresh(pg,prefs={'testSongs':'0','testNoVideo':'1'})
+        await fresh(pg,prefs={'testSongs':'0','testNoVideo':'1','testShelf':'[]'})
         await pg.click('#go');await pg.wait_for_timeout(1600)
         c.ok(await pg.is_visible('#welcome') and await pg.evaluate("document.activeElement.id")=='welGo','first visit: a welcome card, with Let’s Belt! ready to press')
         steps=await pg.inner_text('.wel-steps');c.ok('MP3' in steps and 'YouTube' in steps,'it says which songs work: YouTube links and MP3/M4A/WAV/AAC files')
         await shot(pg,'welcome')
         await pg.click('#welLater');await pg.wait_for_timeout(400)
-        c.ok(not await pg.is_visible('#welcome'),'I’ll look around first closes it')
+        c.ok(not await pg.is_visible('#welcome') and await pg.evaluate("document.getElementById('addSheet').classList.contains('on')"),'Add my own song closes it and opens Add a song')
+        await pg.click('#addClose');await pg.wait_for_timeout(400)
         await pg.click('#emptyHow');await pg.wait_for_timeout(500)
         c.ok(await pg.is_visible('#welcome'),'How does Belt work? brings it back')
         await pg.click('#welGo');await pg.wait_for_timeout(600)

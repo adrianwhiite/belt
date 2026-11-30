@@ -144,6 +144,9 @@ export let focusIdx=-1;let wheelRaf=0;export let VIEW=[];let rows=[];S.filter='r
 export const lenOf=s=>s.own?s.len:s.lastEnd-s.lead;
 const genreOf=c=>c.yt?'YouTube':c.song?(c.song.own?'Yours':GENRE[c.song.id]):null;
 const ytSaved=()=>S.yt?S.yt.saved():[];
+const starterSongs=()=>S.yt&&S.yt.starters?S.yt.starters():[];
+// Your own songs (files or YouTube links you added). Until there are some, the starter shelf is the list.
+const mine=()=>[...CATALOG,...ytSaved()];
 const ready=c=>!!(c.song||c.yt&&c.yt.ok); // ready to sing right now
 const levelOf=s=>{const r=(s.maxM||0)-(s.minM||0);return r<=7?1:r<=9?2:r<=12?3:r<=15?4:5;};
 const LEVELS=['Easy','Easy','Medium','Stretchy','Big range'];
@@ -154,8 +157,9 @@ export function rememberTake(song,sc){
   if(ok.length>8){const hi=ok[Math.floor(ok.length*.97)];if(hi>+pref('top','0'))setPref('top',String(Math.round(hi)));}
 }
 function chipList(){const own=CATALOG.some(c=>c.song&&c.song.own);
-  const yt=ytSaved();
-  return [['ready',`Ready to sing (${CATALOG.filter(c=>c.song).length+yt.length})`],['all',`All ${CATALOG.length+yt.length}`],...(own?[['Yours','Your songs']]:[]),...(yt.length?[['YouTube','YouTube']]:[]),['Party','Party'],['Holiday','Holiday'],['Ballads','Ballads'],['Classics','Classics']];}
+  const yt=ytSaved(),st=starterSongs(),has=mine().length>0;
+  if(!has)return st.length?[['ready',`Ready to sing (${st.length})`]]:[]; // first visit: just the shelf
+  return [['ready',`Ready to sing (${CATALOG.filter(c=>c.song).length+yt.length})`],['all',`All ${CATALOG.length+yt.length}`],...(own?[['Yours','Your songs']]:[]),...(yt.length?[['YouTube','YouTube']]:[]),...(st.length?[['Starter','Starter songs']]:[]),['Party','Party'],['Holiday','Holiday'],['Ballads','Ballads'],['Classics','Classics']];}
 export function renderChips(){$('chips').innerHTML=chipList().map(([f,l])=>`<button data-f="${esc(f)}" aria-pressed="${f===S.filter}">${esc(l)}</button>`).join('');}
 export function updateCounts(){renderChips();}
 let qT=0;
@@ -164,7 +168,7 @@ $('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('q').blur();}if(e.
 $('qClear').onclick=()=>{$('q').value='';query='';$('qClear').hidden=true;renderWheel(VIEW[focusIdx]);$('q').focus();};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.f===S.filter)return;const keep=VIEW[focusIdx];S.filter=b.dataset.f;renderChips();renderWheel(keep);};
 function metaOf(c){
-  if(c.yt)return (c.yt.ok?YT_ICON:'')+esc(c.meta);
+  if(c.yt)return (c.yt.ok?YT_ICON:'')+esc(c.meta)+(c.yt.explicit?'<span class="tag-x" title="Explicit lyrics">Explicit</span>':'');
   if(!c.song)return LOCK+esc(c.artist);
   const s=c.song;return esc(s.own?(s.artist||'Your song'):GENRE[s.id])+' · '+fmtLen(lenOf(s));
 }
@@ -195,16 +199,17 @@ function matchScore(c,q){
   }
   return sc;
 }
-let query='';
+let query='',welT=0;
 export function renderWheel(keep){
   const raw=$('q').value.trim(),link=S.yt&&S.yt.linkItem(raw);
-  const all=[...CATALOG,...ytSaved()];
-  // nothing here yet: an empty stage that says how to fill it (unless a YouTube link was just pasted into the search)
-  const empty=!all.length&&!link;$('pick').classList.toggle('no-songs',empty);
-  if(empty){drum.innerHTML='';wheel.innerHTML='';rows=[];focusIdx=-1;VIEW=[];paintPreview(null);
-    if(pref('welcomed','0')!=='1'&&$('pick').classList.contains('on'))setTimeout(()=>{if($('pick').classList.contains('on')&&$('pick').classList.contains('no-songs'))openWelcome();},450);
-    return;}
-  const base=S.filter==='ready'?all.filter(ready):S.filter==='all'?all:S.filter==='YouTube'?ytSaved():all.filter(c=>genreOf(c)===S.filter);
+  const own=mine(),st=starterSongs(),first=!own.length,all=first?st:own;
+  // first visit: say hello once
+  if(first&&pref('welcomed','0')!=='1'&&$('pick').classList.contains('on')&&!welT)welT=setTimeout(()=>{welT=0;if($('pick').classList.contains('on')&&!mine().length)openWelcome();},450);
+  // nothing here at all (no shelf either, say offline on a first visit): an empty stage that says how to fill it
+  const empty=!all.length&&!link;$('pick').classList.toggle('no-songs',empty);$('pick').classList.toggle('shelf',first&&!empty);
+  if(empty){drum.innerHTML='';wheel.innerHTML='';rows=[];focusIdx=-1;VIEW=[];paintPreview(null);return;}
+  if(first&&S.filter!=='ready')S.filter='ready';
+  const base=S.filter==='ready'?all.filter(ready):S.filter==='all'?all:S.filter==='YouTube'?ytSaved():S.filter==='Starter'?st:all.filter(c=>genreOf(c)===S.filter);
   if(link)VIEW=[link]; // a pasted YouTube link becomes the song
   else if(query){VIEW=base.map(c=>[c,matchScore(c,query)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}
   else{VIEW=base;if(!VIEW.length){S.filter='ready';renderChips();VIEW=all.filter(ready);}}
@@ -224,7 +229,7 @@ const FOCUS_PX=40,REST_PX=27;
 function fitTitles(){rows.forEach(el=>{const b=el.firstChild;b.style.fontSize=FOCUS_PX+'px';b.style.fontVariationSettings='"wght" 800, "opsz" 96';
   const w=b.scrollWidth,cw=b.clientWidth;el._fit=w>cw+1?Math.max(22,Math.floor(FOCUS_PX*cw/w*10)/10):FOCUS_PX;});}
 function setFacts(c){
-  if(c.yt){$('fLen').textContent=c.yt.dur?fmtLen(c.yt.dur):'–';$('fLvlT').textContent=c.lvl||'YouTube';document.querySelectorAll('#fLvl i').forEach(x=>x.classList.remove('on'));$('fBest').textContent='–';return;}
+  if(c.yt){$('fLen').textContent=c.yt.dur?fmtLen(c.yt.dur):'–';$('fLvlT').textContent=c.lvl||'YouTube';document.querySelectorAll('#fLvl i').forEach(x=>x.classList.remove('on'));const b=bests()['yt:'+c.yt.id];$('fBest').textContent=b!=null?String(b):'–';return;}
   const s=c.song,L=s?levelOf(s):0;
   $('fLen').textContent=s?fmtLen(lenOf(s)):'–';
   $('fLvlT').textContent=s?LEVELS[L-1]:'Locked';
@@ -336,7 +341,7 @@ function toggleMute(){
 }
 $('preview').onclick=toggleMute;$('pvMute').onclick=toggleMute;
 $('pickGo').onclick=choose;
-export function openPicker(keep){ensureCtx();show('pick');renderChips();if(focusIdx<0||keep)renderWheel(keep||CATALOG.find(c=>c.song&&c.song.own)||CATALOG.find(c=>c.song&&c.song.id==='jingle'));else paintWheel();
+export function openPicker(keep){ensureCtx();show('pick');renderChips();if(focusIdx<0||keep)renderWheel(keep||CATALOG.find(c=>c.song&&c.song.own)||CATALOG.find(c=>c.song&&c.song.id==='jingle'));else{paintWheel();if(VIEW[focusIdx])setFacts(VIEW[focusIdx]);} // back from a song: your new best shows
   paintMute();startPreviews();}
 // The next page washes over this one as a circle that grows out of whatever you tapped,
 // while the page underneath eases back and dims.
@@ -377,8 +382,8 @@ export function closeWelcome(then){
   const w=$('welcome');if(w.hidden)return;setPref('welcomed','1');w.classList.remove('on');
   setTimeout(()=>{w.hidden=true;if(then)then();else if(welFrom&&welFrom.focus)welFrom.focus();},reduceMotion?0:220);
 }
-$('welGo').onclick=()=>closeWelcome(()=>S.yt&&S.yt.openAdd());
-$('welLater').onclick=()=>closeWelcome();
+$('welGo').onclick=()=>closeWelcome(()=>{if(!starterSongs().length&&S.yt)S.yt.openAdd();else $('pickGo').focus({preventScroll:true});});
+$('welLater').onclick=()=>closeWelcome(()=>S.yt&&S.yt.openAdd());
 $('emptyHow').onclick=openWelcome;
 $('welcome').addEventListener('click',e=>{if(e.target.id==='welcome')closeWelcome();});
 $('welcome').addEventListener('keydown',e=>{

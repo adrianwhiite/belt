@@ -26,7 +26,7 @@ async def main():
         await h.click('#pSing');await h.wait_for_timeout(600)
         await h.fill('#q','https://youtu.be/karaoke0001');await h.wait_for_function("document.getElementById('pickGo').textContent==='Sing Test Song'",timeout=6000);await h.click('#pickGo')
         await h.wait_for_function("belt.yt.session&&belt.yt.session.playing",timeout=6000);await h.wait_for_timeout(2500)
-        t=await g.inner_text('.p-stage');c.ok('is singing Test Song' in t and 'cheers are the score' in t,'the room sees a YouTube song and that cheers score it')
+        t=await g.inner_text('.p-stage');c.ok('is singing Test Song' in t and 'Cheers add bonus points' in t,'the room sees a YouTube song, and that cheers add bonus points')
         for _ in range(3):await g.click('[data-cheer="0"]');await g.wait_for_timeout(250)
         await g.wait_for_timeout(400);c.ok('3 cheers' in await g.inner_text('#pScore'),'the cheer count goes up for everyone')
         await shot(g,'party_yt_watch')

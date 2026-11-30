@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=f5bfe672eb">
+<link rel="stylesheet" href="/css/app.css?v=85f9794164">
 </head>
 <body>
 
@@ -190,6 +190,11 @@
       <span class="av" aria-hidden="true"><svg class="belter" id="ytCheer" data-me="1" data-mic="none" data-clap="1" viewBox="0 -4 120 140"></svg></span>
       <div class="cheer-text"><h2 class="verdict" id="ytVerdict"></h2><p class="sub" id="ytSub"></p></div>
     </div>
+    <div class="yt-score" id="ytScoreBox">
+      <b id="ytScore" aria-describedby="ytScoreL">0</b>
+      <div class="yt-score-t"><span id="ytScoreL">Sing-along score</span><small id="ytScoreWhy"></small></div>
+    </div>
+    <p class="yt-score-note" id="ytScoreNote" hidden></p>
     <div class="yt-stats" id="ytStats">
       <div><b id="ytHigh">–</b><span>Highest note</span></div>
       <div><b id="ytHeld">–</b><span>Longest note</span></div>
@@ -200,7 +205,8 @@
       <div class="bal"><label for="ytBal">Mix</label><input type="range" id="ytBal" min="0" max="100" value="55"><div><span>More music</span><span>More you</span></div></div>
     </div>
     <div class="actions">
-      <button class="btn paper" id="ytSave" hidden>Save this take</button>
+      <button class="btn paper" id="ytShare" hidden>Share my score</button>
+      <button class="btn glass" id="ytSave" hidden>Save this take</button>
       <div class="row2"><button class="btn glass" id="ytAgain">Sing again</button><button class="btn glass" id="ytNew">New song</button></div>
     </div>
   </div>
@@ -406,12 +412,12 @@
     <h3 id="welT">Welcome to Belt</h3>
     <p class="wel-sub" id="welSub">Karaoke anywhere. Here’s how it works.</p>
     <ol class="wel-steps">
-      <li style="--c:#ff5d8f"><span class="wel-n" aria-hidden="true">1</span><div><b>Add a song</b><small>Paste a YouTube link, or pick a song from your phone. MP3, M4A, WAV and AAC files all work.</small></div></li>
+      <li style="--c:#ff5d8f"><span class="wel-n" aria-hidden="true">1</span><div><b>Pick a song</b><small>Start with one of ours, or add your own: a YouTube link, or a song from your phone (MP3, M4A, WAV or AAC).</small></div></li>
       <li style="--c:#ffb547"><span class="wel-n" aria-hidden="true">2</span><div><b>Sing along</b><small>The words scroll by and Belt listens. No experience needed.</small></div></li>
       <li style="--c:#3ddc97"><span class="wel-n" aria-hidden="true">3</span><div><b>See how you did</b><small>Get your score and hear yourself back. Your songs stay saved here for next time.</small></div></li>
     </ol>
     <button class="btn ink wel-go" id="welGo">Let’s Belt!</button>
-    <button class="text-btn" id="welLater">I’ll look around first</button>
+    <button class="text-btn" id="welLater">Add my own song</button>
   </div>
 </div>
 
@@ -482,14 +488,14 @@
   "/js/echo.js": "/js/echo.js?v=9b5740f850",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/modes.js": "/js/modes.js?v=362866ff8b",
-  "/js/nav.js": "/js/nav.js?v=957a92d899",
+  "/js/nav.js": "/js/nav.js?v=3b501bc3a0",
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=e69929ea21",
-  "/js/party.js": "/js/party.js?v=006f4699d3",
-  "/js/picker.js": "/js/picker.js?v=aa4fe1809f",
+  "/js/party.js": "/js/party.js?v=24bff281a5",
+  "/js/picker.js": "/js/picker.js?v=521b265079",
   "/js/profile.js": "/js/profile.js?v=37e7d1e775",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=df044431ae",
+  "/js/results.js": "/js/results.js?v=35d5770c22",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
   "/js/stage.js": "/js/stage.js?v=de3c44556c",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
@@ -497,7 +503,7 @@
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
   "/js/tv.js": "/js/tv.js?v=f21badf03e",
   "/js/util.js": "/js/util.js?v=abe7cbd66f",
-  "/js/youtube.js": "/js/youtube.js?v=1d06d4f715"
+  "/js/youtube.js": "/js/youtube.js?v=eade2861ef"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4e72fcb6c4"></script>

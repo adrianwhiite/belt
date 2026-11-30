@@ -70,7 +70,8 @@ function hostHandle(m){
   if(m.t==='pick'&&st.phase==='pick'){st.phase='sing';st.cheers={};st.now={song:String(m.song).slice(0,60),artist:String(m.artist||'').slice(0,60),yt:!!m.yt};push();}
   if(m.t==='done'&&(st.phase==='pick'||st.phase==='sing')){
     const cheers=Object.values(st.cheers||{}).reduce((a,n)=>a+n,0);
-    const pts=m.yt?Math.min(100,Math.round(25*Math.min(1,(+m.cover||0)/.6))+Math.min(75,cheers*15)):Math.max(0,Math.min(100,Math.round(m.pts)||0));pl.pts+=pts;
+    // YouTube turns: the sing-along score, plus up to 15 bonus points from the room's cheers
+    const pts=m.yt?Math.min(100,Math.max(0,Math.round(+m.score||0))+Math.min(15,cheers*3)):Math.max(0,Math.min(100,Math.round(m.pts)||0));pl.pts+=pts;
     st.phase='result';st.last={id:m.from,song:String(m.song).slice(0,60),pts,score:Math.max(0,Math.min(100,Math.round(m.score)||0)),cheers:m.yt?cheers:null};st.cheers={};st.now=null;push();
     clearTimeout(advT);advT=setTimeout(advance,6500);
   }
@@ -172,7 +173,7 @@ function view(){
     return `<div class="p-stage">${bust(lp.av)}<h3>${esc(lp.name)} · ${st.last.pts} points</h3><p>${esc(crowdFor(st.last.score))} for ${esc(st.last.song)}${st.last.cheers!=null?` · ${st.last.cheers} ${st.last.cheers===1?'cheer':'cheers'}`:''}</p></div>${board(st)}<p class="p-note">Next singer coming up…</p>`;}
   if(sid===me.id)return `<div class="p-stage me">${bust(sp.av)}<h3>You’re up, ${esc(sp.name)}</h3><p>${st.phase==='sing'?'Your song is waiting.':'Pick any song. Everyone’s watching.'}</p><button class="btn" id="pSing">${st.phase==='sing'?'Back to your song':'Pick your song'}</button></div>${board(st)}${lost}`;
   return `<div class="p-stage">${bust(sp.av)}<h3>${esc(sp.name)} ${st.phase==='sing'?'is singing '+esc(st.now.song):'is picking a song'}</h3>
-      ${st.phase==='sing'?(st.now.yt?`<p class="p-line">Singing along to YouTube. Your cheers are the score.</p><div class="p-score" id="pScore" aria-label="Cheers so far">${cheerCount(st)} ${cheerCount(st)===1?'cheer':'cheers'}</div>`:`<p class="p-line" id="pLine" aria-live="off"></p><div class="p-score" id="pScore" aria-label="Score so far">0%</div>`):'<p>Get ready to cheer.</p>'}</div>
+      ${st.phase==='sing'?(st.now.yt?`<p class="p-line">Singing along to YouTube. Cheers add bonus points.</p><div class="p-score" id="pScore" aria-label="Cheers so far">${cheerCount(st)} ${cheerCount(st)===1?'cheer':'cheers'}</div>`:`<p class="p-line" id="pLine" aria-live="off"></p><div class="p-score" id="pScore" aria-label="Score so far">0%</div>`):'<p>Get ready to cheer.</p>'}</div>
     ${st.phase==='sing'?'<div class="trivia dark" id="pTrivia" aria-live="polite" hidden></div>':''}
     <div class="p-cheers">${CHEERS.map((c,i)=>`<button data-cheer="${i}">${c}</button>`).join('')}</div>${board(st)}
     ${isHost?`<button class="p-link" id="pSkip">Skip ${esc(sp.name)}’s turn</button>`:''}${lost}`;

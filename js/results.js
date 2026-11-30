@@ -39,37 +39,43 @@ export function showResults(){
 const SITE='https://letsbelt.com';
 const firstName=()=>{const m=S.user&&S.user.user_metadata,n=m&&(m.full_name||m.name)||'';return String(n).trim().split(/\s+/)[0].replace(/[^\p{L}\-]/gu,'').slice(0,16);};
 function shareLink(){const {song,sc}=S.last,n=firstName();return song.own?SITE:`${SITE}/?c=${song.id}.${Math.round(sc.acc*100)}${n?'.'+encodeURIComponent(n):''}`;}
-async function scoreCard(){
-  const {song,sc}=S.last,score=Math.round(sc.acc*100),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+function scoreCard(){const {song,sc}=S.last;return drawCard({score:Math.round(sc.acc*100),pct:true,label:inKeyMode(song)?'in tune on':'on pitch on',title:song.title,color:song.color,cta:song.own?'Sing yours at letsbelt.com':'Beat me at letsbelt.com'});}
+// The share card: a big score, what it measures, the song. Used for every song (YouTube ones get the sing-along score).
+export async function drawCard({score,pct,label,title,artist,color,cta}){
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
   if(document.fonts&&document.fonts.load)try{await document.fonts.load('800 100px "Bricolage Grotesque"');}catch(e){}
   const g=cv.getContext('2d'),ink='#1d1631',F=(w,px)=>`${w} ${px}px "Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif`;
-  g.fillStyle=song.color;g.fillRect(0,0,W,H);
+  g.fillStyle=color;g.fillRect(0,0,W,H);
   // the bars from the home screen, big and faint, as the backdrop
   const cols=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'],hs=[.86,.5,.36,.74,.58],bw=168,gap=30,x0=(W-5*bw-4*gap)/2;
   g.globalAlpha=.16;g.fillStyle=ink;hs.forEach((h,i)=>{const bh=h*420,x=x0+i*(bw+gap),y=H-bh;g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh+60,[46,46,0,0]):g.rect(x,y,bw,bh);g.fill();});g.globalAlpha=1;
   g.fillStyle=ink;g.textBaseline='alphabetic';
   g.font=F(800,84);g.letterSpacing='-4px';g.fillText('belt',84,150);
   g.font=F(800,430);g.letterSpacing='-26px';const num=String(score),nw=g.measureText(num).width;g.fillText(num,70,640);
-  g.font=F(800,170);g.letterSpacing='-6px';g.fillText('%',70+nw+6,640);
-  g.letterSpacing='-1px';g.font=F(700,52);g.globalAlpha=.75;g.fillText(inKeyMode(song)?'in tune on':'on pitch on',84,740);g.globalAlpha=1;
+  g.font=F(800,170);g.letterSpacing='-6px';g.fillText(pct?'%':'/100',70+nw+6,640);
+  g.letterSpacing='-1px';g.font=F(700,52);g.globalAlpha=.75;g.fillText(label,84,740);g.globalAlpha=1;
   // the song title, shrunk to fit on up to two lines
-  let px=104,lines;const wrap=()=>{g.font=F(800,px);g.letterSpacing=(-px*.04).toFixed(1)+'px';const ws=song.title.split(' ');lines=[''];for(const w of ws){const t=lines[lines.length-1]?lines[lines.length-1]+' '+w:w;if(g.measureText(t).width>W-168&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t;}};
+  let px=104,lines;const wrap=()=>{g.font=F(800,px);g.letterSpacing=(-px*.04).toFixed(1)+'px';const ws=String(title).split(' ');lines=[''];for(const w of ws){const t=lines[lines.length-1]?lines[lines.length-1]+' '+w:w;if(g.measureText(t).width>W-168&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t;}};
   for(wrap();(lines.length>2||lines.some(l=>g.measureText(l).width>W-168))&&px>48;px-=6,wrap());
   lines.slice(0,2).forEach((l,i)=>g.fillText(l,84,860+i*px*1.02));
-  g.font=F(800,50);g.letterSpacing='-1px';const cta=song.own?'Sing yours at letsbelt.com':'Beat me at letsbelt.com',cw=g.measureText(cta).width+92;
+  if(artist){g.font=F(700,46);g.letterSpacing='-1px';g.globalAlpha=.7;g.fillText(String(artist).slice(0,40),84,860+(Math.min(2,lines.length)-1)*px*1.02+78);g.globalAlpha=1;}
+  g.font=F(800,50);g.letterSpacing='-1px';const cw=g.measureText(cta).width+92;
   g.beginPath();g.roundRect?g.roundRect(84,H-216,cw,116,58):g.rect(84,H-216,cw,116);g.fill();g.fillStyle='#fbf9ff';g.fillText(cta,130,H-140);
   return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('no card')),'image/png'));
 }
-$('shareScore').onclick=async()=>{
-  if(!S.last)return;const {song,sc}=S.last,score=Math.round(sc.acc*100),url=shareLink();
-  const text=song.own?`I scored ${score}% on ${song.title} on Belt.`:`I scored ${score}% on ${song.title}. Beat me.`;
+// Share a card and a line of text: as a picture where the phone allows it, otherwise the link, otherwise copied.
+export async function shareCard(card,text,url){
   const copy=async()=>{try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Paste it to a friend.');}catch(e){toast('Sharing isn’t available in this browser.');}};
   try{
-    const file=S.last.card?new File([S.last.card],'belt-score.png',{type:'image/png'}):null;
+    const file=card?new File([card],'belt-score.png',{type:'image/png'}):null;
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text+' '+url});return;}
     if(navigator.share){await navigator.share({text,url});return;}
     await copy();
   }catch(e){if(!(e&&e.name==='AbortError'))await copy();}
+}
+$('shareScore').onclick=()=>{
+  if(!S.last)return;const {song,sc}=S.last,score=Math.round(sc.acc*100);
+  shareCard(S.last.card,song.own?`I scored ${score}% on ${song.title} on Belt.`:`I scored ${score}% on ${song.title}. Beat me.`,shareLink());
 };
 // The numbers: score counts up, then your top note and longest note (or how much you sang).
 function paintStats(quiet){
