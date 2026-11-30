@@ -5,6 +5,7 @@
 // clock, so replay lines your voice up with the video again. There's no melody to score against, so a
 // YouTube song gets the crowd's reaction and your highlights (highest note, longest note, time singing)
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
+import {track} from './track.js';
 import {S} from './state.js';
 import {$,paintMeter,pref,setPref} from './util.js';
 import {DASH,songTitle} from './titles.js';
@@ -136,7 +137,7 @@ async function choose(e){
   if(e.act==='find')return window.open('https://www.youtube.com/results?search_query='+encodeURIComponent([e.yt.find&&e.yt.find.artist,e.yt.find&&e.yt.find.name,'karaoke'].filter(Boolean).join(' ')),'_blank','noopener');
   if(e.act==='retry'){$('q').dispatchEvent(new Event('input'));return;}
   if(!e.yt.ok)return;
-  const y=e.yt;singYT({id:y.id,name:y.name,artist:y.artist,kara:y.kara,dur:y.dur||knownDur(y.id),starter:!!y.starter,sid:y.sid||null,explicit:!!y.explicit,offset:y.offset||0},$('pickGo'));
+  const y=e.yt;if(y.starter)track('starter_picked',{song:y.name});singYT({id:y.id,name:y.name,artist:y.artist,kara:y.kara,dur:y.dur||knownDur(y.id),starter:!!y.starter,sid:y.sid||null,explicit:!!y.explicit,offset:y.offset||0},$('pickGo'));
 }
 
 /* ---------- Add a song: From YouTube or From your files ---------- */
@@ -357,6 +358,7 @@ function onState(s){
   const was=Y.playing;Y.playing=s===1;paintPP();
   if(Y.playing&&Y.getWords)Y.getWords();
   if(Y.mode==='sing'){
+    if(Y.playing&&!Y.startTracked){Y.startTracked=true;track('song_started',{kind:Y.starter?'starter':'youtube',song:Y.starter?Y.name:''});}
     if(Y.playing&&!was){Y.seg={c0:ctx.currentTime,c1:null,offs:[]};Y.segs.push(Y.seg);S.run.rec=true;hint('Sing along!');}
     if(!Y.playing&&was){closeSeg();S.run.rec=false;}
     if(s===2)hint('Paused. Tap play on the video to keep going.');
@@ -578,6 +580,7 @@ function finish(){
       releaseMic();$('busy').classList.remove('on');
       if(!h.quiet){const b=bests(),k='yt:'+Y.id;if(!(b[k]>=sa.score)){b[k]=sa.score;setPref('best',JSON.stringify(b));}}
       if(Y.starter)logPlay(Y.sid,'finish',h.quiet?0:sa.score);
+      track('song_finished',{kind:Y.starter?'starter':'youtube',song:Y.starter?Y.name:'',score:h.quiet?0:sa.score,party:party?'yes':''});
       if(Y.dur)learnDur(Y.id,Y.dur);
       if(!h.quiet){
         const row={song_id:'yt:'+Y.id,song_title:Y.name.slice(0,120),own:false,mode:party?'party':'youtube',score:null,singalong:sa.score,cover:+h.cover.toFixed(3),
@@ -587,7 +590,7 @@ function finish(){
         recordPerformance(row).then(pinsAfterSong).catch(e=>console.warn('belt: performance',e));
       }
       if(party){partyEmit({t:'done',yt:true,song:Y.name,pts:0,score:h.quiet?0:sa.score,cover:h.quiet?0:h.cover});leave(true);backToParty();return;}
-      setMode('done');paintDone();
+      setMode('done');paintDone();track('results_viewed',{kind:Y.starter?'starter':'youtube',score:h.quiet?0:sa.score});
     }catch(e){console.error('belt: youtube finish',e);$('busy').classList.remove('on');leave();toast('Something went wrong with that take. Give it another go.');}
   },60);
 }
@@ -745,7 +748,7 @@ setTimeout(()=>{if(window.belt)window.belt.yt={videoId,readTitle,highlights,get 
 // Share: the card with your sing-along score, and a link that opens this video in Belt for a friend to try
 $('ytShare').onclick=()=>{
   if(!Y||!Y.take||!Y.take.sa)return;const n=Y.take.sa.score;
-  shareCard(Y.take.card,`I got a sing-along score of ${n} on ${Y.name}${Y.artist?' by '+Y.artist:''}. Beat me.`,`https://letsbelt.com/?v=${Y.id}`);
+  shareCard(Y.take.card,`I got a sing-along score of ${n} on ${Y.name}${Y.artist?' by '+Y.artist:''}. Beat me.`,`https://letsbelt.com/?v=${Y.id}`,Y.starter?'starter':'youtube');
 };
 // Opened from a shared link (letsbelt.com/?v=VIDEO): straight to that song in the picker
 export function openShared(){

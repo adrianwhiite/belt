@@ -54,6 +54,12 @@ async def main():
         import base64;open(os.path.join(OUT,'shelf_card.png'),'wb').write(base64.b64decode((await pg.evaluate("window.__card")).split(',')[1]))
         while await pg.evaluate("document.getElementById('unlock').classList.contains('on')"):await pg.click('#uOk');await pg.wait_for_timeout(250)
         await pg.wait_for_timeout(500);await shot(pg,'shelf_results')
+        await pg.click('#ytShare');await pg.wait_for_timeout(400)
+        ev=await pg.evaluate("window.__events.map(e=>e.name)")
+        want=['starter_picked','song_started','song_finished','results_viewed','share_tapped']
+        c.ok([e for e in ev if e in want]==want,f'the funnel events fire in order {ev}')
+        pr=await pg.evaluate("window.__events.find(e=>e.name==='song_finished').props")
+        c.ok(pr.get('kind')=='starter' and pr.get('song')=='Espresso' and pr.get('score')==sa['score'],f'with small, non-personal details {pr}')
         await pg.click('#ytNew');await pg.wait_for_timeout(800)
         c.ok(await pg.inner_text('#fBest')==str(sa['score']),'the picker shows your best sing-along score')
         # once you add a song of your own, the shelf moves under its chip
@@ -65,6 +71,11 @@ async def main():
         await pg.click('#chips [data-f=Starter]');await pg.wait_for_timeout(400)
         names=await pg.evaluate("[...document.querySelectorAll('#drum .wi b')].map(b=>b.textContent)")
         c.ok(names==['Espresso','Mr. Brightside'],f'still there under Starter songs {names}')
+        p2=await b.new_page();await p2.goto(BASE+'/');await p2.wait_for_timeout(1500)
+        c.ok(await p2.evaluate("window.__events.filter(e=>e.name==='visit').length")==1,'a new visit is counted once')
+        await p2.reload();await p2.wait_for_timeout(1200)
+        c.ok(await p2.evaluate("window.__events.filter(e=>e.name==='visit').length")==0,'and not again on a reload in the same tab')
+        await p2.close()
         # a shared link opens that song
         await pg.goto(BASE+'/?v=karaoke0002');await pg.wait_for_timeout(2500)
         c.ok(await pg.evaluate("document.querySelector('.screen.on').id")=='pick' and 'v=' not in pg.url,'a shared link opens Belt on that song')

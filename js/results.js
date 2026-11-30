@@ -1,4 +1,5 @@
 import {S} from './state.js';
+import {track} from './track.js';
 import {currentMode} from './modes.js';
 import {CROWD,lineStatsFor} from './profile.js';
 import {$,esc,pref,reduceMotion,setPref} from './util.js';
@@ -21,7 +22,7 @@ const setCoachPref=v=>{try{localStorage.setItem('belt.coach',v?'on':'off');}catc
 export function showResults(){
   // a mode can take over what happens after a song (Party shows the room's scoreboard instead of this page)
   try{const m=currentMode();if(m.onResult&&S.last&&m.onResult(S.last)===true)return;}catch(e){console.warn('belt: mode',e);}
-  const {song,sc}=S.last;
+  const {song,sc}=S.last;track('results_viewed',{kind:song.own?'file':'built-in',score:Math.round(sc.acc*100)});
   $('resSong').textContent=song.title;
   const quiet=sc.cover<.15;
   $('verdict').textContent=quiet?'We couldn\u2019t hear you':FUN[Math.floor(Math.random()*FUN.length)];
@@ -64,7 +65,8 @@ export async function drawCard({score,pct,label,title,artist,color,cta}){
   return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('no card')),'image/png'));
 }
 // Share a card and a line of text: as a picture where the phone allows it, otherwise the link, otherwise copied.
-export async function shareCard(card,text,url){
+export async function shareCard(card,text,url,kind){
+  track('share_tapped',{what:'score',kind});
   const copy=async()=>{try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Paste it to a friend.');}catch(e){toast('Sharing isn’t available in this browser.');}};
   try{
     const file=card?new File([card],'belt-score.png',{type:'image/png'}):null;
@@ -75,7 +77,7 @@ export async function shareCard(card,text,url){
 }
 $('shareScore').onclick=()=>{
   if(!S.last)return;const {song,sc}=S.last,score=Math.round(sc.acc*100);
-  shareCard(S.last.card,song.own?`I scored ${score}% on ${song.title} on Belt.`:`I scored ${score}% on ${song.title}. Beat me.`,shareLink());
+  shareCard(S.last.card,song.own?`I scored ${score}% on ${song.title} on Belt.`:`I scored ${score}% on ${song.title}. Beat me.`,shareLink(),song.own?'file':'built-in');
 };
 // The numbers: score counts up, then your top note and longest note (or how much you sang).
 function paintStats(quiet){

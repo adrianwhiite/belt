@@ -1,4 +1,5 @@
 import {S} from './state.js';
+import {track} from './track.js';
 import {checkPins,performanceRow,recordPerformance} from './profile.js';
 import {celebrate} from './badges.js';
 import {$,paintMeter,esc,pref,reduceMotion,setPref} from './util.js';
@@ -123,7 +124,7 @@ $('volBtn').onclick=()=>{const r=$('volRow'),open=r.hidden;r.hidden=!open;$('vol
 $('vol').value=pref('vol','100');
 $('vol').oninput=()=>{setPref('vol',$('vol').value);if(stageOut)stageOut.gain.setTargetAtTime(stageVol(),ctx.currentTime,.05);};
 function startSong(){
-  const song=S.current;
+  const song=S.current;track('song_started',{kind:song.own?'file':'built-in'});
   if(!stageOut){stageOut=ctx.createGain();stageOut.connect(ctx.destination);}stageOut.gain.value=stageVol();
   const mk=(buf,gain)=>{const s=ctx.createBufferSource();s.buffer=buf;const g=ctx.createGain();g.gain.value=gain;s.connect(g);g.connect(stageOut);return {s,g};};
   // on a Bluetooth speaker the guide melody would be one more voice for the mic to hear, so it stays off
@@ -395,7 +396,7 @@ function finish(){
       if(lag){const v2=new Float32Array(total);if(lag>0)v2.set(voice.subarray(lag));else v2.set(voice.subarray(0,total+lag),-lag);voice=v2;}
     }
     const until=r.stopT??null,sc=scoreTake(song,voice,sr,until);
-    S.last={song,voice,sc,until};if(!S.demo){rememberTake(song,sc);setPref('sung',String(+pref('sung','0')+1));
+    S.last={song,voice,sc,until};track('song_finished',{kind:song.own?'file':'built-in',score:Math.round(sc.acc*100)});if(!S.demo){rememberTake(song,sc);setPref('sung',String(+pref('sung','0')+1));
       try{recordPerformance(performanceRow(song,sc,until,lag,sr)).then(pinsAfterSong).catch(e=>console.warn('belt: performance',e));}catch(e){console.warn('belt: performance',e);}}
     $('busy').classList.remove('on');showResults();
    }catch(e){ // never leave anyone stuck on the stage

@@ -1,4 +1,5 @@
 import {S} from './state.js';
+import {track} from './track.js';
 import {bestPerSong,flushPerformances,loadPerformances,nights,rangeOf,scoreTrend,voiceLabel,voiceTraits,checkPins} from './profile.js';
 import {TIER,celebrate,pinSVG} from './badges.js';
 import {$,esc,pref,reduceMotion,setPref} from './util.js';
@@ -265,6 +266,10 @@ $('mineBack').onclick=()=>openPicker();
 $('signOut').onclick=async()=>{if(!S.user){authFor('takes');return;}await S.sb.auth.signOut();S.user=null;paintAuth();openMine();toast('Signed out');};
 $('scrim').addEventListener('click',closeAuth);
 if(S.sb){
-  S.sb.auth.onAuthStateChange((ev,session)=>{const was=S.user;S.user=session?session.user:null;paintAuth();if(S.user&&!was){const open=$('authSheet').classList.contains('on');closeAuth();if(open)toast('You’re signed in');flushPending();flushPerformances();}});
+  S.sb.auth.onAuthStateChange((ev,session)=>{const was=S.user;S.user=session?session.user:null;paintAuth();if(S.user&&!was){newAccount(S.user);const open=$('authSheet').classList.contains('on');closeAuth();if(open)toast('You’re signed in');flushPending();flushPerformances();}});
 }
 
+
+// counts a sign-up once, only for an account made just now (not for signing back in)
+function newAccount(u){try{const age=Date.now()-new Date(u.created_at).getTime(),k='belt.signup.'+u.id;
+  if(!u.is_anonymous&&age>=0&&age<10*60*1000&&!localStorage.getItem(k)){localStorage.setItem(k,'1');track('sign_up',{how:(u.app_metadata&&u.app_metadata.provider)||''});}}catch(e){}}
