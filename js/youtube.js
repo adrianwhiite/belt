@@ -612,7 +612,7 @@ function paintDone(){
   const sa=Y.take.sa||{score:0,parts:{words:0,holds:0,clear:0},light:true};
   $('ytShare').hidden=h.quiet;$('ytScoreWhy').hidden=h.quiet;
   // the results moment: a fresh take gets the full reveal; opening a saved take just shows where it landed
-  if(!Y.take.revealed){Y.take.revealed=true;reveal($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet,onShareLevel:shareLevel});}
+  if(!Y.take.revealed){Y.take.revealed=true;reveal($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet,onShareLevel:L=>shareLevel(L,{song:Y.name,score:sa.score,unit:'/100'})});}
   else if(Y.take.fromSaved)revealStatic($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet||!Y.take.sa});
   if(!h.quiet){
     $('ytScoreWhy').textContent=`Words on time ${sa.parts.words}/60 · Held notes ${sa.parts.holds}/20 · Clear singing ${sa.parts.clear}/20`;
