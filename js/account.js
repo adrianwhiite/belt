@@ -123,14 +123,13 @@ function webSVG(tr){
     ${[1,.66,.33].map(k=>`<polygon points="${ring(k)}" class="ring"/>`).join('')}${tr.map((_,i)=>{const [x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="ring"/>`;}).join('')}
     <g class="you" style="transform-origin:${cx}px ${cy}px"><polygon points="${shape}"/>${tr.map((t,i)=>{const [x,y]=pt(i,R*t.v);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4"/>`;}).join('')}</g>${labels}</svg>`;
 }
-function firstSongOf(){const own=CATALOG.find(c=>c.song&&c.song.own);return own?own.song:SONG_BY_ID.jingle;}
 function paintVoice(rows){
   const rg=rangeOf(rows),card=$('voiceCard');
-  if(!rg){const s=firstSongOf();
+  if(!rg){
     card.innerHTML=`<p class="v-kicker">Your voice</p><h4>Sing one song and Belt maps your voice</h4>
       <p class="v-sub">Your range, the kind of voice you have and how it grows. Just the notes, never a recording.</p>
-      <button class="btn paper" id="firstSong">Sing ${esc(s.title)}</button>`;
-    $('firstSong').onclick=()=>{openPicker(CATALOG.find(c=>c.song===s));setTimeout(()=>openSheet(s),reduceMotion?0:300);};return;}
+      <button class="btn paper" id="firstSong">Pick your first song</button>`;
+    $('firstSong').onclick=()=>openPicker();return;}
   const v=voiceLabel(rg),tr=scoreTrend(rows,10);let trend='';
   if(tr.length>=4){const h=Math.floor(tr.length/2),a=tr.slice(0,h),b=tr.slice(h),avg=x=>x.reduce((s,y)=>s+y.score,0)/x.length,d=Math.round(avg(b)-avg(a));
     trend=d>=3?` Up ${d} points lately.`:d<=-3?' A few off nights lately. It happens.':' Holding steady.';}
@@ -204,7 +203,7 @@ export async function openMine(){
     if(n.streak>=2)setSub(`${n.streak} nights in a row`);
   });
   const list=$('takes');
-  if(!S.user){list.innerHTML='<li class="empty">Sign in and every take you save becomes a ticket stub from that night’s show, ready to play back.</li>';return;}
+  if(!S.user){list.innerHTML='<li class="empty">Sign in and every take you save becomes a ticket stub from that night’s show.</li>';return;}
   list.innerHTML='<li class="empty">Loading your past shows</li>';
   const {data,error}=await S.sb.from('takes').select('*').order('created_at',{ascending:false});
   if(error){list.innerHTML='<li class="empty">Couldn’t load your takes. Check your connection and try again.</li>';return;}

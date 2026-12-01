@@ -27,7 +27,7 @@ function context(rows,builtIns){
     party:r.filter(x=>x.mode==='party').length,wins:+pref('partyWins','0'),
     owl:r.some(x=>hour(x)<4),early:r.some(x=>hour(x)>=4&&hour(x)<8),key:r.some(x=>x.key_shift),
     finished:r.filter(x=>x.finished).length,
-    season:r.some(x=>x.song_id==='jingle'&&new Date(x.created_at).getMonth()===11),wish:!!bySong.bday,
+    season:r.some(x=>new Date(x.created_at).getMonth()===11),wish:!!bySong.bday,
   };
 }
 const n=(v,need)=>[Math.min(v,need),need],yes=v=>[v?1:0,1];
@@ -67,7 +67,7 @@ export const PINS=[
   {id:'shower_singer',name:'Shower singer',desc:'Sing before 8am.',shape:'heart',glyph:'sun',c:['#ffd23f','#fff6cf'],tier:'c',got:x=>yes(x.early)},
   {id:'key_change',name:'Key change',desc:'Sing a song in a different key.',shape:'pick',glyph:'key',c:['#25c99a','#d3f5ea'],tier:'c',got:x=>yes(x.key)},
   {id:'no_skips',name:'No skips',desc:'Finish 10 songs to the very end.',shape:'hex',glyph:'play',c:['#4c8fd6','#dbe9fa'],tier:'r',got:x=>n(x.finished,10)},
-  {id:'tis_the_season',name:'’Tis the season',desc:'Sing Jingle Bells in December.',shape:'rosette',glyph:'snow',c:['#2fa86a','#d9f5e5'],tier:'c',got:x=>yes(x.season)},
+  {id:'tis_the_season',name:'’Tis the season',desc:'Sing a song in December.',shape:'rosette',glyph:'snow',c:['#2fa86a','#d9f5e5'],tier:'c',got:x=>yes(x.season)},
   {id:'make_a_wish',name:'Make a wish',desc:'Sing Happy Birthday.',shape:'circle',glyph:'cake',c:['#ff8fc7','#ffe6f3'],tier:'c',got:x=>yes(x.wish)},
 ];
 export const TIER={c:'Common',r:'Rare',l:'Legendary'};
