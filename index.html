@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=f4d3806b4d">
+<link rel="stylesheet" href="/css/app.css?v=9ef156860b">
 </head>
 <body>
 
@@ -141,6 +141,7 @@
   </header>
   <div class="volrow" id="volRow" hidden><label for="vol">Music volume</label><input type="range" id="vol" min="0" max="100" value="100"></div>
   <div class="prog"><i id="prog"></i></div>
+  <div class="lv" id="singLive" hidden></div>
   <div class="lyrics" id="lyrics" aria-live="polite">
     <div class="ready" id="ready">
       <h2 class="ready-title">The stage is yours</h2>
@@ -172,7 +173,7 @@
     <div class="yt-panel">
       <div class="yt-now">
         <span class="av"><svg class="belter" id="ytMe" data-me="1" viewBox="0 -4 120 140"></svg></span>
-        <p class="yt-hint" id="ytHint" aria-live="polite"></p>
+        <div class="yt-say"><p class="yt-hint" id="ytHint" aria-live="polite"></p><div class="lv" id="ytLive" hidden></div></div>
         <span class="micm" id="ytMeter" role="img" aria-label="Your microphone level"><i></i><i></i><i></i><i></i><i></i></span>
       </div>
       <div class="yt-words" id="ytWords" hidden>
@@ -485,6 +486,7 @@
   "/js/badges.js": "/js/badges.js?v=bcfeba03fc",
   "/js/echo.js": "/js/echo.js?v=9b5740f850",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
+  "/js/live.js": "/js/live.js?v=6309e653aa",
   "/js/modes.js": "/js/modes.js?v=362866ff8b",
   "/js/nav.js": "/js/nav.js?v=68ebf4abd1",
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
@@ -496,7 +498,7 @@
   "/js/results.js": "/js/results.js?v=f4179370e1",
   "/js/reveal.js": "/js/reveal.js?v=5d4fc771a7",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
-  "/js/stage.js": "/js/stage.js?v=c70565fab4",
+  "/js/stage.js": "/js/stage.js?v=294b80bd5b",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/titles.js": "/js/titles.js?v=6ac75f3e58",
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
@@ -504,7 +506,7 @@
   "/js/tv.js": "/js/tv.js?v=f21badf03e",
   "/js/util.js": "/js/util.js?v=abe7cbd66f",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=ffcf587f2a"
+  "/js/youtube.js": "/js/youtube.js?v=7881d0bc59"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4e72fcb6c4"></script>

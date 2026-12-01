@@ -39,6 +39,10 @@ async def main():
         await h.wait_for_selector('#pAgain',timeout=30000);await g.wait_for_selector('#pLeave',timeout=10000);await shot(h,'party_final')
         st=await h.evaluate("belt.party.state");c.ok(st['phase']=='final' and len(st['order'])==2,'the party ends with a final scoreboard')
         c.ok('wins' in await g.inner_text('.p-stage h3') or 'tie' in await g.inner_text('.p-stage h3'),'guest sees the winner')
+        # a first song earns a pin, which pops up over the scoreboard: close it like a person would
+        try:await g.wait_for_selector('#unlock.on',timeout=3000)
+        except Exception:pass
+        while await g.evaluate("document.getElementById('unlock').classList.contains('on')"):await g.click('#uOk');await g.wait_for_timeout(250)
         await g.click('#pLeave');await h.wait_for_timeout(600)
         for pg in pgs:c.ok(not pg.errs,f'no page errors {pg.errs[:2]}')
         await b.close()

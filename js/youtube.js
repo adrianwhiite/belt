@@ -5,6 +5,7 @@
 // clock, so replay lines your voice up with the video again. There's no melody to score against, so a
 // YouTube song gets the crowd's reaction and your highlights (highest note, longest note, time singing)
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
+import {liveHide,liveMount} from './live.js';
 import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
 import {S} from './state.js';
@@ -329,6 +330,7 @@ export async function stage(song,take){
   show('yt');stayAwake(!take);if(!take&&onBluetooth())btTip();
   else if(!take&&!song.kara&&!pref('ytEarTip',''))setTimeout(()=>{setPref('ytEarTip','1');toast('This video has the singer in it. For a recording that’s just you, sing with earphones in.',{ms:7000});},1800);
   if(take){take.revealed=true;take.fromSaved=true;paintDone();}
+  Y.live=take?(liveHide($('ytLive'),$('yt')),null):liveMount($('ytLive'),{unit:'',fireAt:4,screen:$('yt')});
   // the words: from the song's name and artist, shown whenever Belt finds them. You can hide them, or the video; Belt remembers.
   Y.words=null;Y.wordsOn=song.starter?pref('ytWordsK','0')==='1':pref('ytWords','1')==='1';paintWords();videoOn(pref('ytVideo','1')==='1');
   // the words need the video's length to trust their timing: known already, or read from the player once it's ready
@@ -416,7 +418,7 @@ function loop(){
   poseBelter($('ytMe')._b,loud,lift,now);
   Y.lv=Y.lv*.86+loud*.14;$('yt').style.setProperty('--lvl',Y.lv.toFixed(3)); // the light breathes with your voice
   recPill(Y.playing?'rec':Y.segs.length?'paused':'ready');
-  if(Y.playing)moments(r.disp,pm!=null?lvl:0,dt,now);
+  if(Y.playing){moments(r.disp,pm!=null?lvl:0,dt,now);if(Y.mode==='sing')liveYT(pm!=null,lvl,dt);}
   ribbon($('ytLane'),Y.lt);meter();followWords();
   // in a party, the room sees you singing
   if(partyTurn()&&now-liveT>300){liveT=now;
@@ -429,17 +431,37 @@ function loop(){
 // louder), the highest you've reached so far as a line to beat, and plain words for the moments that matter:
 // holding a note, beating your longest or highest, and whether the mic can hear you well. The two counters are
 // the same highlights you get at the end.
+// The live score on YouTube songs: the same three parts as the sing-along score, worked out as you go.
+// Each line of timed words is checked as it ends: sung during it (or just around it), the streak grows; missed, it resets.
+function liveYT(voiced,lvl,dt){
+  const L=Y.live;if(!L)return;const vt=vNow(),q=Y.lq||(Y.lq={v:[],ls:0,lh:0,li:0,loud:0,clear:0,play:0,t0:null});
+  q.play+=dt;if(q.t0==null)q.t0=vt;
+  q.v.push([vt,voiced]);while(q.v.length&&q.v[0][0]<vt-40)q.v.shift();
+  if(lvl>.004){q.loud++;if(voiced)q.clear++;}
+  const w=Y.words,v=Y.v||{},clarity=q.loud>20?q.clear/q.loud:.5;
+  const clearP=20*Math.max(0,Math.min(1,(clarity-.25)/.45));
+  if(w&&w.timed){
+    const lines=Y.lw||(Y.lw=w.lines.map((l,i,a)=>({a:l.t,b:Math.min(a[i+1]?a[i+1].t:l.t+5,l.t+8)})).filter(x=>x.b-x.a>=.6));
+    if(q.li<lines.length&&vt<lines[q.li].a-5)q.li=Math.max(0,lines.findIndex(x=>x.b+.6>vt)); // jumped back in the video
+    while(q.li<lines.length&&vt>lines[q.li].b+.6){
+      const x=lines[q.li++];if(x.a<q.t0-.5)continue; // before you started: not counted
+      let n=0,s=0;for(const [t,o] of q.v)if(t>=x.a-.4&&t<=x.b+.6){n++;if(o)s++;}
+      q.ls++;if(n&&s/n>=.2){q.lh++;L.hit();}else L.miss();
+    }
+    if(q.ls)L.set(60*q.lh/q.ls+20*Math.min(1,(v.holds||0)/Math.max(3,q.ls/6))+clearP);
+  }else if(q.play>5)L.set(60*Math.min(1,(v.sung||0)/Math.max(20,q.play*.45))+20*Math.min(1,(v.holds||0)/4)+clearP);
+}
 function moments(m,lvl,dt,now){
   const v=Y.v||(Y.v={pts:[],hold:0,holdM:null,best:0,high:null,sung:0,steady:0,msg:null,msgT:0,quietT:0,loudT:0,shown:''});
   v.pts.push({t:Y.lt,m:m??null,l:lvl});while(v.pts.length&&v.pts[0].t<Y.lt-6.2)v.pts.shift();
   if(m!=null){
     v.sung+=dt;
     if(v.holdM!=null&&Math.abs(m-v.holdM)<.65){v.hold+=dt;v.holdM+=(m-v.holdM)*.05;}
-    else{if(v.hold>=1.5&&v.hold>v.best+.2&&v.best>0)pop('Longest note yet! '+v.hold.toFixed(1)+'s');if(v.hold>v.best)v.best=v.hold;v.hold=0;v.holdM=m;}
+    else{if(v.hold>=1.5&&v.hold>v.best+.2&&v.best>0)pop('Longest note yet! '+v.hold.toFixed(1)+'s');if(v.hold>v.best)v.best=v.hold;if(v.hold>=1)v.holds=(v.holds||0)+1;v.hold=0;v.holdM=m;}
     v.steady=Math.abs(m-(v.lastM??m))<.4?v.steady+dt:0;v.lastM=m;
     // a new high only counts once it's held a moment, and after you've warmed up
     if(v.steady>.25&&(v.high==null||m>v.high)){if(v.high!=null&&v.sung>8&&m>v.high+.9)pop('New high note!');v.high=v.high==null?m:Math.max(v.high,m);}
-  }else{if(v.hold>v.best)v.best=v.hold;if(v.hold)v.gap=(v.gap||0)+dt;if((v.gap||0)>.2){v.hold=0;v.holdM=null;v.gap=0;}}
+  }else{if(v.hold>v.best)v.best=v.hold;if(v.hold)v.gap=(v.gap||0)+dt;if((v.gap||0)>.2){if(v.hold>=1)v.holds=(v.holds||0)+1;v.hold=0;v.holdM=null;v.gap=0;}}
   // is the mic hearing you well? quiet while the song plays, or into the red
   let pk=0;if(analyser){const a=S.run.abuf;for(let i=0;i<a.length;i+=4){const x=Math.abs(a[i]);if(x>pk)pk=x;}}
   v.quietT=m==null&&lvl<.004?v.quietT+dt:0;v.loudT=pk>.97?v.loudT+dt:Math.max(0,v.loudT-dt*.5); // too loud = close to distorting
@@ -568,6 +590,7 @@ export function singAlong(voice,sr,first,last,words,h){
 }
 function finish(){
   if(!Y||Y.mode!=='sing')return;
+  liveHide($('ytLive'),$('yt'));
   const r=S.run;r.rec=false;closeSeg();setMode('busy');stayAwake(false);
   try{Y.p.pauseVideo();}catch(e){}
   $('busy').classList.add('on');
@@ -704,7 +727,7 @@ $('ytBig').onclick=()=>big(true);
 $('ytSmall').onclick=()=>big(false);
 
 /* ---------- Leaving ---------- */
-function leave(keepParty){
+function leave(keepParty){liveHide($('ytLive'),$('yt'));
   cancelAnimationFrame(raf);stopVoice();stayAwake(false);releaseMic();
   big(false);askLeave(false);
   if(Y){kill(Y.p);Y=null;}$('ytFrame').innerHTML='';

@@ -1,4 +1,5 @@
 import {S} from './state.js';
+import {liveHide,liveMount} from './live.js';
 import {scoreOf,xpForNewest} from './xp.js';
 import {expectXP,noXP} from './reveal.js';
 import {track} from './track.js';
@@ -140,7 +141,9 @@ function startSong(){
   if(!S.demo)$('micLabel').textContent=hear?'You can hear yourself':bt&&$('guide').checked?'On a speaker, the guide melody stays off so Belt hears just you':'';
   const tr=micStream&&micStream.getAudioTracks()[0],ts=tr&&tr.getSettings?tr.getSettings():{};
   S.run={song,startAt,back,gd,guideGain,hear,chunks:[],recT:null,inLat:typeof ts.latency==='number'&&ts.latency<.5?ts.latency:0,rec:!S.demo,idx:-1,spans:[],trail:[],abuf:new Float32Array(2048),lastM:null,sm:null,diffs:[],key:0,center:null,lastF:performance.now(),bg:null,
-    fake:inKeyMode(song)&&S.demo?fakePlan(song):null,dashes:[...$('breath').children],rlo:null,rhi:null,ns:new Map(),ni:0,pop:null,lvl:0,sung:[],range:'',loud:[]};
+    fake:inKeyMode(song)&&S.demo?fakePlan(song):null,dashes:[...$('breath').children],rlo:null,rhi:null,ns:new Map(),ni:0,pop:null,lvl:0,sung:[],range:'',loud:[],gr:0,hits:0};
+  // the live score: notes landed so far, and a streak of notes in a row (on fire at 8)
+  S.run.live=S.demo?(liveHide($('singLive'),$('sing')),null):liveMount($('singLive'),{unit:'%',fireAt:8,screen:$('sing')});
   requestAnimationFrame(loop);
 }
 // once: on a speaker, how you hold the phone matters more than anything else
@@ -316,6 +319,7 @@ function loop(){
   while(S.run.ni<song.notes.length&&t>=song.notes[S.run.ni].t+song.notes[S.run.ni].d){
     const n=song.notes[S.run.ni++],st=S.run.ns.get(n);
     if(st&&st.v>=3){const r=st.h/st.v,gi=r>=.8?0:r>=.55?1:r>=.3?2:-1;if(gi>=0)S.run.pop={g:gi,t0:performance.now()};}
+    if(S.run.live){const hit=!!(st&&st.v>=2&&st.h/st.v>=.5);S.run.gr++;if(hit){S.run.hits++;S.run.live.hit();}else S.run.live.miss();S.run.live.set(100*S.run.hits/S.run.gr);}
   }
   const lift=cur?Math.max(0,Math.min(1,(cur.midi-song.minM)/Math.max(1,song.maxM-song.minM))):0;
   S.run.lvl=lvl;
@@ -330,7 +334,7 @@ function stopRun(){
   if(monitor)monitor.gain.setTargetAtTime(0,now,.05);
   for(const x of [S.run.back,S.run.gd].filter(Boolean)){x.g.gain.setTargetAtTime(0,now,.15);try{x.s.stop(now+.6);}catch(e){}}
 }
-function leaveStage(){stayAwake(false);releaseMic();backdrop(false);clearTimeout($('sing')._t);$('sing').classList.remove('live','is-ready','clearing');$('sing').style.background='';show('pick');}
+function leaveStage(){liveHide($('singLive'),$('sing'));stayAwake(false);releaseMic();backdrop(false);clearTimeout($('sing')._t);$('sing').classList.remove('live','is-ready','clearing');$('sing').style.background='';show('pick');}
 function openQuit(){$('scrim').classList.add('on');$('quitSheet').classList.add('on');$('qKeep').focus();}
 export function closeQuit(){$('quitSheet').classList.remove('on');$('scrim').classList.remove('on');if(ctx&&ctx.state==='suspended')ctx.resume();}
 $('quit').onclick=()=>{ // while singing this is a pause button
@@ -375,6 +379,7 @@ export function voiceLag(voice,tr,sr){
   return L*hop;
 }
 function finish(){
+  liveHide($('singLive'),$('sing'));
   const r=S.run;r.rec=false;stopRun();S.run=null;clearTimeout($('sing')._t);$('sing').classList.remove('live','clearing');
   stayAwake(false);releaseMic();backdrop(false);
   $('busy').classList.add('on');
@@ -429,7 +434,8 @@ export async function pinsAfterSong(row){
   try{await Promise.race([S.revealDone||Promise.resolve(),new Promise(x=>setTimeout(x,9000))]);}catch(e){}
   const t0=Date.now();
   const wait=()=>{const up=['result','party','yt'].find(id=>$(id).classList.contains('on'))&&!document.querySelector('.sheet.on');
-    if(up){setTimeout(()=>{if(r.fresh.length)celebrate(r.fresh);else toast(`You’ve already earned ${r.first} pins. They’re on your profile.`);},500);}
+    // after a results moment, pins follow quickly; on the Party screen the scoreboard gets its beat first
+    if(up){setTimeout(()=>{if(r.fresh.length)celebrate(r.fresh);else toast(`You’ve already earned ${r.first} pins. They’re on your profile.`);},up==='party'?1400:500);}
     else if(Date.now()-t0<20000)setTimeout(wait,400);};
   wait();
 }
