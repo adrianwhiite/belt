@@ -229,6 +229,7 @@ const FOCUS_PX=40,REST_PX=27;
 function fitTitles(){rows.forEach(el=>{const b=el.firstChild;b.style.fontSize=FOCUS_PX+'px';b.style.fontVariationSettings='"wght" 800, "opsz" 96';
   const w=b.scrollWidth,cw=b.clientWidth;el._fit=w>cw+1?Math.max(22,Math.floor(FOCUS_PX*cw/w*10)/10):FOCUS_PX;});}
 function setFacts(c){
+  {const n=$('pickNow');if(n){n.firstChild.textContent=c.title||'';n.lastChild.textContent=c.artist||'';}}
   if(c.yt){$('fLen').textContent=c.yt.dur?fmtLen(c.yt.dur):'–';$('fLvlT').textContent=c.lvl||'YouTube';document.querySelectorAll('#fLvl i').forEach(x=>x.classList.remove('on'));const b=bests()['yt:'+c.yt.id];$('fBest').textContent=b!=null?String(b):'–';return;}
   const s=c.song,L=s?levelOf(s):0;
   $('fLen').textContent=s?fmtLen(lenOf(s)):'–';

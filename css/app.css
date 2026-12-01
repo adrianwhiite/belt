@@ -1300,7 +1300,11 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
    At laptop size and up the app is laid out for 1440x900 and scaled up to fill bigger screens (see util.js), so
    lengths here are in that space; --lw/--lh stand in for vw/vh, which grow with the zoom. */
 :root{--z:1;--lw:100vw;--lh:100vh}
-.home-big,.home-line{display:none}
+.home-big,.home-line,.pick-now{display:none}
+/* column wrappers for desktop; on a phone they disappear and their contents sit in the screen as before */
+.res-a,.res-b,.mine-b{display:contents}
+.res-a > *,.res-b > *,.mine-b > *{width:100%;max-width:520px;margin-left:auto;margin-right:auto;flex-shrink:0}
+.mine-b > *{position:relative;z-index:1}
 #tv{zoom:calc(1 / var(--z));font-size:clamp(16px,1.6vw,calc(34px * var(--z)))} /* the TV view sizes itself to the real screen */
 .sheet{max-height:calc(92vh / var(--z) - var(--kb,0px))}
 @media (min-width:1100px) and (min-height:620px) and (orientation:landscape){
@@ -1311,6 +1315,8 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
     radial-gradient(60% 30% at 50% 108%,color-mix(in srgb,var(--violet) 34%,transparent),transparent 70%),
     linear-gradient(203deg,rgba(251,249,255,.06) 0%,transparent 34%)}
   #result{background-image:
+    radial-gradient(30% 46% at 34% -6%,color-mix(in srgb,var(--gold) 34%,transparent),transparent 72%),
+    radial-gradient(30% 46% at 66% -6%,color-mix(in srgb,var(--pink) 30%,transparent),transparent 72%),
     radial-gradient(34% 80% at 0% 40%,color-mix(in srgb,var(--song) 34%,transparent),transparent 70%),
     radial-gradient(34% 80% at 100% 60%,color-mix(in srgb,var(--song) 30%,transparent),transparent 70%),
     radial-gradient(60% 30% at 50% 108%,color-mix(in srgb,var(--gold) 26%,transparent),transparent 70%)}
@@ -1344,6 +1350,17 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   .hb-ph{animation:hbPh 3.2s ease-in-out infinite alternate}.hb-ph.b{animation-delay:-1.6s}
   @keyframes hbPh{to{transform:translateY(-8px)}}
   .hb-tv{min-height:58px;font-size:18px;background:linear-gradient(180deg,#fff,#efe9ff);box-shadow:0 12px 34px -10px rgba(76,201,240,.7)}
+
+  /* Results: the score on the left, your take and the breakdown on the right */
+  #result.on{display:grid;grid-template-columns:500px 460px;grid-template-rows:auto minmax(0,1fr);column-gap:56px;row-gap:18px;justify-content:center;align-items:start;padding:28px 40px 30px}
+  #result > *{max-width:none;margin:0}
+  #result .res-head{grid-column:1/-1}
+  .res-a,.res-b{display:flex;flex-direction:column;gap:16px;min-height:0}
+  .res-a > *,.res-b > *{max-width:none;margin:0}
+  .res-a{grid-column:1;position:sticky;top:0}
+  .res-b{grid-column:2}
+  #result .cheer .av{width:104px;height:104px}
+  #result .verdict{font-size:48px}
 
   /* Singing a built-in song: wide, centred, words you can read from the sofa */
   #sing > *{max-width:1120px}

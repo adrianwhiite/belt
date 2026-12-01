@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=6e12ce87bf">
+<link rel="stylesheet" href="/css/app.css?v=5a895deaea">
 </head>
 <body>
 
@@ -124,6 +124,7 @@
       <span class="pp" aria-hidden="true"><svg viewBox="0 0 24 24"><path id="previewIcon" d="M9 6.5v11l9-5.5z"/></svg></span>
     </button>
   </div>
+  <div class="pick-now" id="pickNow" aria-hidden="true"><b></b><span></span></div>
   <div class="facts" aria-live="polite">
     <div><b id="fLen">0:33</b><span>Length</span></div>
     <div><span class="lvl" id="fLvl"><i></i><i></i><i></i><i></i><i></i></span><span id="fLvlT">Easy</span></div>
@@ -280,12 +281,15 @@
     <button class="icon" id="resBack" aria-label="Pick another song">&#8592;</button>
     <p class="res-song" id="resSong"></p>
   </header>
+  <div class="res-a">
   <div class="cheer">
     <span class="av" aria-hidden="true"><svg class="belter" id="cheerMe" data-me="1" data-mic="none" data-clap="1" viewBox="0 -4 120 140"></svg></span>
     <div class="cheer-text"><h2 class="verdict" id="verdict"></h2><p class="sub" id="sub"></p></div>
   </div>
   <div class="reveal" id="resReveal"></div>
   <div class="save" id="resSave" hidden></div>
+  </div>
+  <div class="res-b">
   <div class="rstats" id="rstats">
     <div class="rs rs-crowd"><b id="rsCrowd">–</b><span>The crowd</span></div>
     <div class="rs rs-line" id="rsLineBox"><span>Your best line</span><b id="rsLine">–</b><em id="rsLineSub"></em></div>
@@ -331,6 +335,7 @@
     <button class="btn" id="again">Sing again</button>
     <div class="row2"><button class="btn ghost" id="shareScore">Challenge a friend</button><button class="btn ghost" id="another">New song</button></div>
   </div>
+  </div>
 </section>
 
 <section id="party" class="screen" aria-label="Party">
@@ -349,6 +354,7 @@
     <div class="stats"><div><b id="stNights">0</b><span>Nights sung</span></div><div><b id="stSongs">0</b><span>Songs sung</span></div><div><b id="stBest">–</b><span>Best score</span></div></div>
     <div class="showcase" id="showcase" hidden><span>On display</span><div id="showcasePins"></div></div>
   </div>
+  <div class="mine-b">
   <div class="ptabs" role="tablist" aria-label="Your profile">
     <button role="tab" id="tabVoice" aria-controls="voiceCard" aria-selected="true">Voice</button>
     <button role="tab" id="tabPins" aria-controls="panelPins" aria-selected="false">Pins</button>
@@ -363,6 +369,7 @@
     <div class="panel-head"><h3>Past shows</h3></div><ul class="takes" id="takes"></ul>
     <button class="btn paper" id="shareSet">Share my setlist</button></div>
   <div class="prof-foot"><button class="text-btn" id="signOut">Sign out</button></div>
+  </div>
 </section>
 
 <div class="sheet tv-sheet" id="tvSheet" role="dialog" aria-modal="true" aria-labelledby="tvSheetT" data-v="choose">
@@ -519,7 +526,7 @@
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
   "/js/party.js": "/js/party.js?v=07be35b44b",
-  "/js/picker.js": "/js/picker.js?v=56c1d17976",
+  "/js/picker.js": "/js/picker.js?v=b1369d7ae3",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
   "/js/profile.js": "/js/profile.js?v=01821e7235",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
