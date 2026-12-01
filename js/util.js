@@ -18,3 +18,11 @@ export function paintMeter(el,lv){
 
 // a song's address on letsbelt.com/s/… (link previews): "Don’t Stop Believin’" → dont-stop-believin
 export const songSlug=t=>String(t).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+
+// Desktop and TV: the app is laid out for a 1440x900 laptop, and bigger screens (a 1080p monitor, a 4K TV) scale it up so it fills
+// the room instead of shrinking to the middle. --lw/--lh are the screen size in the app's own pixels (vh/vw grow with the zoom).
+export const zoomOf=()=>+document.documentElement.style.zoom||1;
+export const isDesk=()=>innerWidth>=1100&&innerHeight>=620&&innerWidth>innerHeight;
+function fit(){const r=document.documentElement,w=innerWidth,h=innerHeight,z=isDesk()?Math.round(Math.max(1,Math.min(3,w/1440,h/900))*100)/100:1;
+  r.style.zoom=z===1?'':String(z);r.style.setProperty('--z',z);r.style.setProperty('--lw',w/z+'px');r.style.setProperty('--lh',h/z+'px');}
+fit();addEventListener('resize',fit);

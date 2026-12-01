@@ -17,9 +17,9 @@ async def main():
         tv=await mk(cx,True);await tv.set_viewport_size({'width':1280,'height':720});await tv.reload();await tv.wait_for_timeout(600);await tv.evaluate(ROOM)
         ph=await mk(cx,False)
 
-        c.ok(await tv.is_visible('#homeTV'),'a big screen’s home page offers to be the TV')
+        c.ok(await tv.is_visible('#homeBigTV'),'a big screen’s home page offers to be the TV')
         c.ok(not await ph.is_visible('#homeTV'),'a phone’s home page doesn’t')
-        await tv.click('#homeTV');await tv.wait_for_timeout(800)
+        await tv.click('#homeBigTV');await tv.wait_for_timeout(800)
         code=(await tv.inner_text('#tvCode')).replace(' ','')
         c.ok(len(code)==4 and await tv.evaluate("document.getElementById('tv').dataset.view")=='wait',f'the TV shows a 4-letter code ({code})')
         await shot(tv,'tv_wait')

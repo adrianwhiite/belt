@@ -11,7 +11,7 @@ import {liveFired,liveHide,liveMount} from './live.js';
 import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
 import {S} from './state.js';
-import {$,paintMeter,pref,setPref,songSlug} from './util.js';
+import {$,paintMeter,pref,setPref,songSlug,zoomOf} from './util.js';
 import {DASH,songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseMic,show,stayAwake} from './audio.js';
 import {bests,buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview} from './picker.js';
@@ -468,7 +468,7 @@ function moments(m,lvl,dt,now){
 }
 function pop(t){if(!Y||!Y.v)return;Y.v.msg=t;Y.v.msgT=performance.now();}
 function ribbon(cv,now){
-  const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1)*zoomOf(),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
   const v=Y.v,pts=v?v.pts:[],span=6,nowX=w*.86,X=t=>nowX-(now-t)/span*nowX,pad=22;

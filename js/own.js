@@ -1,5 +1,5 @@
 import {S} from './state.js';
-import {$} from './util.js';
+import {$,zoomOf} from './util.js';
 import {hz} from './songs.js';
 import {analyser,ctx,detectPitch,ensureCtx} from './audio.js';
 import {livePitch} from './stage.js';
@@ -124,7 +124,7 @@ export function ownLive(song,t){
 // The lane for own tracks: faint rails on the notes that are in key right now, a strip showing
 // when the words come, and your voice. Rails move when the song changes key.
 function drawOwnLane(song,t,lvl){
-  const cv=$('lane'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  const cv=$('lane'),dpr=(window.devicePixelRatio||1)*zoomOf(),w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
   const ink='#1d1631',nowX=w*.3,pps=(w-nowX)/2.8,X=tt=>nowX+(tt-t)*pps;

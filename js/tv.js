@@ -205,7 +205,7 @@ $('tvCast').onclick=async()=>{
 };
 $('tvOff').onclick=()=>{leaveTV();closeTVSheet();};
 $('tvPick').onclick=()=>{closeTVSheet();if(!$('pick').classList.contains('on'))openPicker();};
-$('homeTV').onclick=()=>startTV();
+$('homeTV').onclick=()=>startTV();$('homeBigTV').onclick=()=>startTV();
 
 /* ---------- Arriving ---------- */
 // ?screen=CODE: this is the TV (opened by casting, or by hand). ?join=CODE: this is the phone, from the TV's QR code.

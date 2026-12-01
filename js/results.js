@@ -6,7 +6,7 @@ import {reveal} from './reveal.js';
 import {track} from './track.js';
 import {currentMode} from './modes.js';
 import {CROWD,lineStatsFor} from './profile.js';
-import {$,esc,pref,reduceMotion,setPref} from './util.js';
+import {$,esc,pref,reduceMotion,setPref,zoomOf} from './util.js';
 import {ctx,ensureCtx,getMic,show} from './audio.js';
 import {buildBelter,myGenre,poseBelter} from './picker.js';
 import {inKeyMode,readySong,tracksFor} from './stage.js';
@@ -182,7 +182,7 @@ export async function shareLevel(L,brag){
 function confetti(q){
   if(reduceMotion)return;
   const cv=document.createElement('canvas');cv.className='confetti';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
-  const dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+  const dpr=Math.min(2,window.devicePixelRatio||1)*zoomOf(),W=innerWidth/zoomOf(),H=innerHeight/zoomOf();cv.width=W*dpr;cv.height=H*dpr;
   const g=cv.getContext('2d');g.scale(dpr,dpr);
   const cols=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0','#fbf9ff'],n=Math.round(70+110*Math.max(0,Math.min(1,q)));
   const ps=[...Array(n)].map((_,i)=>{const side=i%2?1:-1;return {x:W/2+side*W*(.15+Math.random()*.3),y:-20-Math.random()*H*.35,
@@ -270,7 +270,7 @@ let gSel=null;
 const lineStats=()=>lineStatsFor(S.last.song,S.last.sc,S.last.until);
 const lineCol=x=>!x.sung?'rgba(251,249,255,.16)':x.pct>=.7?'#3ddc97':x.pct>=.4?'#ffb020':'#ff7a59';
 function drawGraph(playT){
-  const cv=$('graph'),dpr=window.devicePixelRatio||1;
+  const cv=$('graph'),dpr=(window.devicePixelRatio||1)*zoomOf();
   const w=cv.clientWidth,h=cv.clientHeight;if(w<20||h<20)return; // not on screen yet
   cv.width=w*dpr;cv.height=h*dpr;
   const g=cv.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,w,h);

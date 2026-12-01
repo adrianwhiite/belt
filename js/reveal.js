@@ -1,7 +1,7 @@
 // The results moment, the same for every song: the score counts up while Belt's bars burst, then XP fills the bar
 // toward your next level (with a level-up moment and a card to share it), then any new pins take their turn.
 import {S} from './state.js';
-import {esc} from './util.js';
+import {esc,zoomOf} from './util.js';
 import {LEVELS} from './xp.js';
 
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,7 +22,7 @@ function burst(box,q){
   box.classList.add('pop');
   if(reduce())return;
   const r=box.getBoundingClientRect(),cv=document.createElement('canvas');cv.className='confetti';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
-  const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const dpr=Math.min(2,devicePixelRatio||1)*zoomOf(),W=innerWidth/zoomOf(),H=innerHeight/zoomOf();cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
   const n=Math.round(40+90*Math.max(0,Math.min(1,q))),x0=r.left+r.width*.3,y0=r.top+r.height*.55;
   const ps=[...Array(n)].map((_,i)=>{const a=-Math.PI/2+(Math.random()-.5)*1.9,v=7+Math.random()*9;
     return {x:x0+(Math.random()-.5)*r.width*.5,y:y0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*5,h:13+Math.random()*16,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,c:COLS[i%5]};});

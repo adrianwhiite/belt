@@ -5,7 +5,7 @@ import {expectXP,noXP} from './reveal.js';
 import {track} from './track.js';
 import {checkPins,performanceRow,recordPerformance} from './profile.js';
 import {celebrate} from './badges.js';
-import {$,paintMeter,esc,pref,reduceMotion,setPref} from './util.js';
+import {$,paintMeter,esc,pref,reduceMotion,setPref,zoomOf} from './util.js';
 import {analyser,cache,ctx,detectPitch,ensureCtx,fakeVoice,fold,getMic,micStream,monitor,onBluetooth,pv,releaseMic,renderTracks,scoreIt,show,stayAwake} from './audio.js';
 import {AUTH,GENRE,INK,fmtLen,lenOf,poseBelter,rememberTake,resumePreview,stopPreview} from './picker.js';
 import {showResults,stopMix} from './results.js';
@@ -169,7 +169,7 @@ export function livePitch(buf,sr){
 const GR=[['Perfect','#ffd23f'],['Great','#ff8fb3'],['Nice','#7fdcff']];
 const RANGES=[[48,'Bass'],[53,'Baritone'],[58,'Tenor'],[62,'Alto'],[66,'Mezzo'],[99,'Soprano']];
 export function drawLane(song,t,lvl,cv=$('lane')){
-  const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+  const dpr=Math.min(2,window.devicePixelRatio||1)*zoomOf(),w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   const g=cv.getContext('2d'),L=song.light,C=L?'255,255,255':'29,22,49',INK_=L?'#fff':INK; // light: drawn in white on a dark stage
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);

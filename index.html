@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=6ae72fd414">
+<link rel="stylesheet" href="/css/app.css?v=8884066ddf">
 </head>
 <body>
 
@@ -45,6 +45,23 @@
   <button class="tonight" id="tonight" hidden><i id="tonightDot"></i><span><small id="tonightLabel">Tonight’s pick</small><b id="tonightTitle"></b></span><em>Sing it</em></button>
   <div class="modes one" id="modes"><button class="btn" id="go" data-mode="karaoke">Start singing</button></div>
   <button class="home-tv" id="homeTV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5"/><path d="M8 20.5h8"/></svg>Use this screen as the TV</button>
+  <aside class="home-big" aria-label="Sing on the big screen">
+    <div class="hb-art" aria-hidden="true">
+      <svg viewBox="0 0 420 250"><defs><linearGradient id="hbScr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a66"/><stop offset="1" stop-color="#1d1631"/></linearGradient>
+        <radialGradient id="hbSpot" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#ff5d8f" stop-opacity=".55"/><stop offset="1" stop-color="#ff5d8f" stop-opacity="0"/></radialGradient></defs>
+        <rect x="40" y="10" width="340" height="196" rx="16" fill="#0d0a16" stroke="rgba(251,249,255,.5)" stroke-width="3"/>
+        <rect x="52" y="22" width="316" height="172" rx="8" fill="url(#hbScr)"/><rect x="52" y="22" width="316" height="172" rx="8" fill="url(#hbSpot)"/>
+        <g class="hb-eq"><rect x="150" y="70" width="18" height="70" rx="6" fill="#ff5d8f"/><rect x="176" y="96" width="18" height="44" rx="6" fill="#3ddc97"/><rect x="202" y="58" width="18" height="82" rx="6" fill="#ffb020"/><rect x="228" y="84" width="18" height="56" rx="6" fill="#9b8aff"/><rect x="254" y="100" width="18" height="40" rx="6" fill="#4cc9f0"/></g>
+        <rect x="128" y="154" width="164" height="12" rx="6" fill="#fbf9ff"/><rect x="150" y="172" width="120" height="8" rx="4" fill="rgba(251,249,255,.4)"/>
+        <path d="M170 222h80" stroke="rgba(251,249,255,.5)" stroke-width="6" stroke-linecap="round"/>
+        <g class="hb-ph"><rect x="6" y="150" width="46" height="84" rx="10" fill="#1d1631" stroke="#3ddc97" stroke-width="3"/><circle cx="29" cy="186" r="11" fill="#3ddc97"/></g>
+        <g class="hb-ph b"><rect x="368" y="140" width="46" height="84" rx="10" fill="#1d1631" stroke="#4cc9f0" stroke-width="3"/><circle cx="391" cy="176" r="11" fill="#4cc9f0"/></g>
+      </svg>
+    </div>
+    <h2>Sing on the big screen</h2>
+    <p>Plug this computer into a TV. Friends scan a code with their phones, and everyone sees who’s singing, the words and the scores.</p>
+    <button class="btn hb-tv" id="homeBigTV">Use this screen as the TV</button>
+  </aside>
   <nav class="legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 </section>
 
@@ -500,25 +517,25 @@
   "/js/modes.js": "/js/modes.js?v=362866ff8b",
   "/js/nav.js": "/js/nav.js?v=68ebf4abd1",
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
-  "/js/own.js": "/js/own.js?v=e69929ea21",
+  "/js/own.js": "/js/own.js?v=37ecbe57a8",
   "/js/party.js": "/js/party.js?v=07be35b44b",
   "/js/picker.js": "/js/picker.js?v=521b265079",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
   "/js/profile.js": "/js/profile.js?v=01821e7235",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=3eaaa8476d",
-  "/js/reveal.js": "/js/reveal.js?v=cbf1b5c846",
+  "/js/results.js": "/js/results.js?v=f4fa2dc59a",
+  "/js/reveal.js": "/js/reveal.js?v=b3c4a83d57",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
-  "/js/stage.js": "/js/stage.js?v=adb18483d5",
+  "/js/stage.js": "/js/stage.js?v=89570f2c60",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/titles.js": "/js/titles.js?v=6ac75f3e58",
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
   "/js/track.js": "/js/track.js?v=a09fe4c6db",
-  "/js/tv.js": "/js/tv.js?v=f21badf03e",
-  "/js/util.js": "/js/util.js?v=bb186419f0",
+  "/js/tv.js": "/js/tv.js?v=8b2b9d4682",
+  "/js/util.js": "/js/util.js?v=572ad17b71",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=fea28d1501"
+  "/js/youtube.js": "/js/youtube.js?v=78872e94da"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4e72fcb6c4"></script>
