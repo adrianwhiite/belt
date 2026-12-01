@@ -1289,7 +1289,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
    At laptop size and up the app is laid out for 1440x900 and scaled up to fill bigger screens (see util.js), so
    lengths here are in that space; --lw/--lh stand in for vw/vh, which grow with the zoom. */
 :root{--z:1;--lw:100vw;--lh:100vh}
-.home-big{display:none}
+.home-big,.home-line{display:none}
 #tv{zoom:calc(1 / var(--z));font-size:clamp(16px,1.6vw,calc(34px * var(--z)))} /* the TV view sizes itself to the real screen */
 .sheet{max-height:calc(92vh / var(--z) - var(--kb,0px))}
 @media (min-width:1100px) and (min-height:620px) and (orientation:landscape){
@@ -1312,8 +1312,13 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   #home.on{display:grid;grid-template-columns:500px 560px;grid-template-rows:repeat(7,auto);column-gap:80px;justify-content:center;align-content:center;padding:32px 56px 24px}
   #home > *{max-width:none;margin-left:0;margin-right:0;grid-column:1}
   #home .bar0{grid-column:1/-1;grid-row:1;margin-bottom:24px}
-  #home .meter{flex:none;height:210px;margin:30px 0 26px}
+  #home .bar0 .kicker{visibility:hidden}
   #home .mark{font-size:180px;margin-top:0}
+  #home .home-line{display:block;font-size:44px;font-weight:800;letter-spacing:-.035em;line-height:1.05;margin-top:16px;
+    background:linear-gradient(90deg,#fff 0%,#ffd6e4 60%,#ffd27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* the bars become part of the logo: a slim, dancing strip under the name instead of a second big graphic */
+  #home .meter{flex:none;width:400px;height:76px;gap:8px;margin:30px 0 34px;opacity:.85}
+  #home .meter i{border-radius:12px 12px 4px 4px}
   #home .home-tv{display:none}
   #home .legal{grid-column:1/-1;grid-row:8;margin-top:36px}
   .home-big{display:flex;flex-direction:column;gap:14px;grid-column:2!important;grid-row:2/8;align-self:center;width:560px;padding:28px 30px 30px;border-radius:32px;position:relative;
