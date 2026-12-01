@@ -14,6 +14,8 @@ import {pinsAfterSong} from './stage.js';
 import {toast} from './account.js';
 import {crowdFor} from './profile.js';
 import {MODES,renderModes} from './modes.js';
+import {qrSVG} from './qr.js';
+import {openTVSheet} from './tv.js';
 
 const LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ',MAX=8,CHEERS=['Yes!','Encore!','Sing it!','Wow'];
 const myId=()=>{let v=null;try{v=sessionStorage.getItem('belt.pid');if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem('belt.pid',v);}}catch(e){v=v||Math.random().toString(36).slice(2,10);}return v;};
@@ -139,51 +141,89 @@ function onResult(last){
 }
 
 /* ---------- What you see ---------- */
+// A lit stage: dim in the lobby, brighter while someone sings, fullest on the winner. The code is a ticket with a
+// scan-to-join QR, the lineup is numbered, "Up next" shows who's coming, and the scoreboard ranks everyone with a bar.
+const BRANDC=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'];
+const tint=s=>BRANDC[[...String(s||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%BRANDC.length];
 const head=(av,cls='mini')=>`<span class="${cls}"><svg class="belter" data-genre="${esc(av)}" data-bust="head" viewBox="4 -2 112 112"></svg></span>`;
 const bust=av=>`<span class="av"><svg class="belter" id="pSinger" data-genre="${esc(av)}" viewBox="0 -4 120 140"></svg></span>`;
-function board(st,opts={}){
-  const ids=[...st.order].sort((a,b)=>st.players[b].pts-st.players[a].pts),top=st.players[ids[0]].pts;
-  return `<div class="p-list">${(opts.plain?st.order:ids).map(id=>{const p=st.players[id];return `<div class="p-row${p.away?' away':''}${!opts.plain&&top>0&&p.pts===top?' lead':''}">${head(p.av)}<b>${esc(p.name)}${id===me.id?' (you)':''}</b>
-    ${p.away?'<small>Away</small>':p.host&&opts.plain?'<small>Host</small>':''}${opts.plain?(P.role==='host'&&id!==me.id?`<button data-kick="${id}" aria-label="Remove ${esc(p.name)}">×</button>`:''):`<em>${p.pts}</em>`}</div>`;}).join('')}</div>`;
+const CROWN='<svg class="p-crown" viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14 1 3l6 5 5-7 5 7 6-5-1 11z" fill="#ffd27a" stroke="#1d1631" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+const TV_ICON='<svg viewBox="0 0 48 40" aria-hidden="true"><rect x="3" y="4" width="42" height="27" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M17 37h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><g fill="currentColor"><rect x="12" y="17" width="4" height="9" rx="2"/><rect x="19" y="12" width="4" height="14" rx="2"/><rect x="26" y="15" width="4" height="11" rx="2"/><rect x="33" y="19" width="4" height="7" rx="2"/></g></svg>';
+// the lineup in the lobby: numbered, the host marked, the host can remove someone
+function lineup(st){
+  return `<ol class="p-lineup">${st.order.map((id,i)=>{const p=st.players[id];return `<li class="p-row${p.away?' away':''}"><span class="p-n">${i+1}</span>${head(p.av)}<b>${esc(p.name)}${id===me.id?' <span class="p-you">you</span>':''}</b>
+    ${p.away?'<small>Away</small>':p.host?'<small class="p-host">Host</small>':''}${P.role==='host'&&id!==me.id?`<button data-kick="${id}" aria-label="Remove ${esc(p.name)}">×</button>`:''}</li>`;}).join('')}</ol>`;
 }
+// the scoreboard: ranked, the leader crowned, each score with a bar
+function board(st){
+  const ids=[...st.order].sort((a,b)=>st.players[b].pts-st.players[a].pts),top=Math.max(1,st.players[ids[0]].pts);
+  return `<ol class="p-board">${ids.map((id,i)=>{const p=st.players[id],lead=st.players[ids[0]].pts>0&&p.pts===st.players[ids[0]].pts;
+    return `<li class="p-row${p.away?' away':''}${lead?' lead':''}"><span class="p-n">${i+1}</span><span class="p-av">${head(p.av)}${lead?CROWN:''}</span>
+      <span class="p-who"><b>${esc(p.name)}${id===me.id?' <span class="p-you">you</span>':''}</b><i class="p-bar"><i style="width:${(p.pts/top*100).toFixed(0)}%;--c:${tint(p.name)}"></i></i></span><em>${p.pts}</em></li>`;}).join('')}</ol>`;
+}
+// who sings after the current singer (skipping anyone away), up to three, as long as the party lasts
+function upNext(st,k=3){
+  const out=[];let i=st.turn,r=st.round;
+  for(let n=0;n<st.order.length*3&&out.length<k;n++){i++;if(i>=st.order.length){i=0;r++;}if(r>st.rounds)break;const id=st.order[i];if(!st.players[id].away&&!(id===singerId()&&st.phase!=='result'))out.push(id);}
+  return out;
+}
+function nextStrip(st){
+  const ids=upNext(st);if(!ids.length)return '<div class="p-next"><small>Up next</small><span class="p-last">Last song of the party</span></div>';
+  return `<div class="p-next"><small>Up next</small><div class="p-q">${ids.map((id,i)=>{const p=st.players[id];return `<span class="p-qi${i===0?' first':''}">${head(p.av)}<b>${esc(id===me.id?'You':p.name)}</b></span>`;}).join('')}</div></div>`;
+}
+const sec=(t,extra,body)=>`<section class="p-sec"><h4>${t}${extra?`<span>${extra}</span>`:''}</h4>${body}</section>`;
 function view(){
-  if(!P){const f=form,hosting=f.tab==='host';return `<h2>Party</h2><p class="lede">Sing together from anywhere. Everyone joins on their own phone and you take turns.</p>
+  if(!P){const f=form,hosting=f.tab==='host';return `<div class="p-hero intro"><div class="p-spot" aria-hidden="true"></div><h2>Party</h2><p class="lede">Sing together from anywhere. Everyone joins on their own phone and you take turns.</p></div>
     <div class="p-tabs"><button data-tab="host" aria-pressed="${hosting}">Host</button><button data-tab="join" aria-pressed="${!hosting}">Join</button></div>
     <label class="p-field">Your name<input id="pName" maxlength="14" autocomplete="given-name" value="${esc(f.name)}" placeholder="What should we call you?"></label>
     ${hosting?'':`<label class="p-field">Party code<input id="pCode" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(f.code)}" placeholder="6 letters"></label>`}
     <label class="p-field">${hosting?'Room password (optional)':'Password, if the host set one'}<input id="pPw" maxlength="24" autocomplete="off" value="${esc(f.pw)}" placeholder="${hosting?'Leave empty for none':''}"></label>
     ${f.err?`<p class="p-err" role="alert">${esc(f.err)}</p>`:''}
-    <button class="btn" id="pGo"${f.busy?' disabled':''}>${f.busy?'Connecting…':hosting?'Host a party':'Join the party'}</button>
+    <button class="btn p-go" id="pGo"${f.busy?' disabled':''}>${f.busy?'Connecting…':hosting?'Host a party':'Join the party'}</button>
     ${S.sb&&S.sb.channel?'':'<p class="p-note">Party needs a connection. Check that you’re online and reload.</p>'}`;}
-  const st=P.st;if(!st)return `<h2>Joining ${esc(P.code)}</h2><p class="lede">Looking for the party…</p>`;
+  const st=P.st;if(!st)return `<div class="p-hero intro"><div class="p-spot" aria-hidden="true"></div><h2>Joining ${esc(P.code)}</h2><p class="lede">Looking for the party…</p></div>`;
   const sid=singerId(),sp=st.players[sid],isHost=P.role==='host',hostName=(Object.values(st.players).find(p=>p.host)||{}).name||'the host';
   const lost=!isHost&&Date.now()-lastState>12000?`<p class="p-err" role="alert">Lost touch with ${esc(hostName)}. Waiting for them to come back…</p>`:'';
-  if(st.phase==='lobby')return `<div class="p-code"><span><small>Party code${P.hasPw?' · password on':''}</small><b>${esc(P.code)}</b></span><button id="pShare">Invite</button></div>
-    ${board(st,{plain:true})}
-    ${isHost?`<div class="p-opts"><span>Rounds</span><span class="p-seg">${[1,2,3].map(n=>`<button data-rounds="${n}" aria-pressed="${st.rounds===n}">${n}</button>`).join('')}</span></div>
-      <div class="p-opts"><span>Lock the room</span><span class="p-seg"><button data-lock="0" aria-pressed="${!st.locked}">Open</button><button data-lock="1" aria-pressed="${!!st.locked}">Locked</button></span></div>
-      <button class="btn" id="pStart"${st.order.length<2?' disabled':''}>${st.order.length<2?'Waiting for friends…':'Start the party'}</button>
-      <p class="p-note">Everyone picks their own song. Up to ${MAX} singers.</p>`
-     :`<p class="p-note">Waiting for ${esc(hostName)} to start the party.</p>`}<div class="trivia dark" id="pTrivia" aria-live="polite" hidden></div>${lost}`;
+  const round=`Round ${Math.min(st.round,st.rounds)} of ${st.rounds}`;
+  if(st.phase==='lobby'){const join=`${location.origin}/?party=${P.code}`;
+    return `<div class="p-ticket"><div class="p-spot" aria-hidden="true"></div>
+        <div class="p-tk-l"><small>Party code</small><b>${esc(P.code)}</b>${P.hasPw?'<span class="p-chip">Password on</span>':''}<button class="btn paper p-inv" id="pShare">Invite friends</button></div>
+        <div class="p-qr" role="img" aria-label="QR code to join party ${esc(P.code)}">${qrSVG(join)}<small>Scan to join</small></div></div>
+      ${sec('Lineup',`${st.order.length} of ${MAX}`,lineup(st))}
+      ${isHost?`<div class="p-opts"><span>Rounds</span><span class="p-seg">${[1,2,3].map(n=>`<button data-rounds="${n}" aria-pressed="${st.rounds===n}">${n}</button>`).join('')}</span></div>
+        <div class="p-opts"><span>Lock the room</span><span class="p-seg"><button data-lock="0" aria-pressed="${!st.locked}">Open</button><button data-lock="1" aria-pressed="${!!st.locked}">Locked</button></span></div>`:''}
+      <button class="p-tv" id="pTV">${TV_ICON}<span><b>Put the party on the big screen</b><small>Everyone sees who’s singing, the words and the scores.</small></span><i aria-hidden="true">›</i></button>
+      ${isHost?`<button class="btn p-go" id="pStart"${st.order.length<2?' disabled':''}>${st.order.length<2?'Waiting for friends…':'Start the party'}</button>
+        <p class="p-note">Everyone picks their own song. Up to ${MAX} singers.</p>`
+       :`<p class="p-note">Waiting for ${esc(hostName)} to start the party.</p>`}<div class="trivia dark" id="pTrivia" aria-live="polite" hidden></div>${lost}`;}
   if(st.phase==='final'){const ids=[...st.order].sort((a,b)=>st.players[b].pts-st.players[a].pts),w=st.players[ids[0]],tie=ids[1]&&st.players[ids[1]].pts===w.pts;
     if(ids[0]===me.id&&!tie&&w.pts>0&&!P.won){P.won=true;setPref('partyWins',String(+pref('partyWins','0')+1));setTimeout(()=>pinsAfterSong(),300);}
-    return `<div class="p-stage me">${bust(w.av)}<h3>${tie?'It’s a tie at the top':esc(w.name)+' wins the party'}</h3><p>${w.pts} points</p></div>${board(st)}
-      ${isHost?'<button class="btn" id="pAgain">Play again</button>':`<p class="p-note">${esc(hostName)} can start another round.</p>`}<button class="p-link" id="pLeave">Leave the party</button>`;}
+    return `<div class="p-stage win"><div class="p-spot" aria-hidden="true"></div><div class="p-burst" aria-hidden="true">${BRANDC.map(c=>`<i style="--c:${c}"></i>`).join('')}</div>
+        ${tie?'':CROWN}${bust(w.av)}<small class="p-kick">${tie?'What a finish':'Winner'}</small><h3>${tie?'It’s a tie at the top':esc(w.name)+' wins the party'}</h3><p class="p-pts"><b>${w.pts}</b> points</p></div>
+      ${sec('Final scores','',board(st))}
+      ${isHost?'<button class="btn p-go" id="pAgain">Play again</button>':`<p class="p-note">${esc(hostName)} can start another round.</p>`}<button class="p-link" id="pLeave">Leave the party</button>`;}
   if(st.phase==='result'&&st.last){const lp=st.players[st.last.id]||{name:'',av:'vex'};
-    return `<div class="p-stage">${bust(lp.av)}<h3>${esc(lp.name)} · ${st.last.pts} points</h3><p>${esc(crowdFor(st.last.score))} for ${esc(st.last.song)}${st.last.cheers!=null?` · ${st.last.cheers} ${st.last.cheers===1?'cheer':'cheers'}`:''}</p></div>${board(st)}<p class="p-note">Next singer coming up…</p>`;}
-  if(sid===me.id)return `<div class="p-stage me">${bust(sp.av)}<h3>You’re up, ${esc(sp.name)}</h3><p>${st.phase==='sing'?'Your song is waiting.':'Pick any song. Everyone’s watching.'}</p><button class="btn" id="pSing">${st.phase==='sing'?'Back to your song':'Pick your song'}</button></div>${board(st)}${lost}`;
-  return `<div class="p-stage">${bust(sp.av)}<h3>${esc(sp.name)} ${st.phase==='sing'?'is singing '+esc(st.now.song):'is picking a song'}</h3>
-      ${st.phase==='sing'?(st.now.yt?`<p class="p-line">Singing along to YouTube. Cheers add bonus points.</p><div class="p-score" id="pScore" aria-label="Cheers so far">${cheerCount(st)} ${cheerCount(st)===1?'cheer':'cheers'}</div>`:`<p class="p-line" id="pLine" aria-live="off"></p><div class="p-score" id="pScore" aria-label="Score so far">0%</div>`):'<p>Get ready to cheer.</p>'}</div>
-    ${st.phase==='sing'?'<div class="trivia dark" id="pTrivia" aria-live="polite" hidden></div>':''}
-    <div class="p-cheers">${CHEERS.map((c,i)=>`<button data-cheer="${i}">${c}</button>`).join('')}</div>${board(st)}
+    return `<div class="p-stage done" style="--song:${tint(lp.name)}"><div class="p-spot" aria-hidden="true"></div>${bust(lp.av)}<small class="p-kick">${esc(st.last.song)}</small><h3>${esc(lp.name)}</h3>
+        <p class="p-pts"><b>+${st.last.pts}</b> points</p><p class="p-sub">${esc(crowdFor(st.last.score))}${st.last.cheers!=null?` · ${st.last.cheers} ${st.last.cheers===1?'cheer':'cheers'}`:''}</p></div>
+      ${nextStrip(st)}${sec('Scoreboard',round,board(st))}`;}
+  if(sid===me.id)return `<div class="p-stage me" style="--song:${tint(sp.name)}"><div class="p-spot" aria-hidden="true"></div>${bust(sp.av)}<small class="p-kick">You’re up</small><h3>${esc(sp.name)}, take the stage</h3><p class="p-sub">${st.phase==='sing'?'Your song is waiting.':'Pick any song. Everyone’s watching.'}</p><button class="btn p-go" id="pSing">${st.phase==='sing'?'Back to your song':'Pick your song'}</button></div>
+    ${nextStrip(st)}${sec('Scoreboard',round,board(st))}${lost}`;
+  const singing=st.phase==='sing';
+  return `<div class="p-stage${singing?' live':''}" style="--song:${tint(sp.name)}"><div class="p-spot" aria-hidden="true"></div>${bust(sp.av)}
+      <small class="p-kick">${singing?'Now singing':'Picking a song'}</small><h3>${esc(sp.name)}</h3>${singing?`<p class="p-song">${esc(st.now.song)}${st.now.artist?` <span>${esc(st.now.artist)}</span>`:''}</p>`:'<p class="p-sub">Get ready to cheer.</p>'}
+      ${singing?(st.now.yt?`<p class="p-line">Singing along to YouTube. Cheers add bonus points.</p><div class="p-score" id="pScore" aria-label="Cheers so far">${cheerCount(st)} ${cheerCount(st)===1?'cheer':'cheers'}</div>`:`<p class="p-line" id="pLine" aria-live="off"></p><div class="p-score" id="pScore" aria-label="Score so far">0%</div>`):''}</div>
+    <div class="p-cheers">${CHEERS.map((c,i)=>`<button data-cheer="${i}" style="--c:${BRANDC[i]}">${c}</button>`).join('')}</div>
+    ${nextStrip(st)}${singing?'<div class="trivia dark" id="pTrivia" aria-live="polite" hidden></div>':''}
+    ${sec('Scoreboard',round,board(st))}
     ${isHost?`<button class="p-link" id="pSkip">Skip ${esc(sp.name)}’s turn</button>`:''}${lost}`;
 }
 function render(){
   const body=$('partyBody');if(!body)return;
   if(!P&&!form.name)form.name=defaultName();
   const st=P&&P.st,html=view();
+  $('party').dataset.phase=!P?'intro':!st?'intro':st.phase==='pick'||st.phase==='sing'?(singerId()===me.id?'me':'sing'):st.phase; // the lights follow the party
   if(st&&st.phase!=='final'&&P.won)P.won=false;
-  $('partyRound').textContent=st&&st.phase!=='lobby'&&st.phase!=='final'?`Round ${Math.min(st.round,st.rounds)} of ${st.rounds}`:'';
+  $('partyRound').textContent='';
   $('partyBackLabel').textContent=P?'Leave':'Home';
   if(html===sig)return;sig=html;
   const act=document.activeElement,fid=act&&body.contains(act)?act.id:'',pos=fid&&act.selectionStart;
@@ -208,6 +248,7 @@ $('partyBody').addEventListener('click',async e=>{
   if(d.tab){form.tab=d.tab;form.err='';return render();}
   if(b.id==='pGo')return form.tab==='host'?host():join();
   if(b.id==='pLeave'){leave();return show('home');}
+  if(b.id==='pTV')return openTVSheet();
   if(b.id==='pSing'){S.mode='party';return S.run&&S.run.yt?show('yt'):$('sing').classList.contains('on')||S.run?show('sing'):openPicker();}
   if(d.cheer){emit({t:'cheer',i:+d.cheer});return toast('Sent: '+CHEERS[+d.cheer]);}
   if(b.id==='pShare'){const url=`${location.origin}/?party=${P.code}`,text=`Join my Belt party with code ${P.code}`+(P.hasPw?' (I’ll send you the password)':'');
