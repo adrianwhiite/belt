@@ -39,7 +39,7 @@ function goBack(){
   const on=document.querySelector('.screen.on').id;
   if(on==='sing')$('quit').click();
   else if(on==='yt'){if($('ytLeave').classList.contains('on'))$('ytStay').click();else if($('yt').classList.contains('big'))$('ytSmall').click();else $('ytQuit').click();}
-  else if(on==='result'){stopMix();show('pick');}
+  else if(on==='result'){stopMix();openPicker();}
   else if(on==='mine')openPicker();
   else if(on==='party')partyBack();
   else if(on==='pick'){if(inParty())openParty();else{show('home');paintTonight();}}

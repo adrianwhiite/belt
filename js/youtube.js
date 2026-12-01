@@ -51,7 +51,9 @@ export function readTitle(title,author){
     if(chan&&lt(name)===lt(chan)&&lt(artist)!==lt(chan))[artist,name]=[name,artist]; // "Song - Artist"
     // "Shaggy feat. Rayvon - Angel": the guest goes with the song, like on the record
     const f=artist.match(/^(.+?)\s+(?:ft\.?|feat\.?|featuring)\s+(.+)$/i);if(f&&!/\(feat\./i.test(name)){artist=f[1].trim();name=`${name} (feat. ${f[2].trim()})`;}}
-  else if(!kara)artist=chan;
+  // no "Artist - Song" in the title: the channel is only the artist when it's clearly theirs (VEVO, "- Topic", Official, or named in the title);
+  // an uploader called "Uploader Of Good Music" isn't an artist, so Belt leaves the artist blank rather than guess
+  else if(!kara&&chan&&(/VEVO$|\s-\sTopic$|official/i.test(by)||lt(raw).includes(lt(chan))))artist=chan;
   name=songTitle(name,artist)||raw||'Your YouTube song';
   return {name,artist,kara};
 }
@@ -86,9 +88,19 @@ const why=code=>WHY[code]||WHY[code===152||code===153?150:0]||'This video won’
 /* ---------- On the song wheel: pasted links, saved YouTube songs, and "find it on YouTube" ---------- */
 // The picker asks S.yt for these. Each is a wheel entry: {title, meta, color, go (button text), goOff, lvl, yt:{...}}.
 // saved songs get today's cleanup too, so older names ("Tenacious D- Tribute") come out right
-const tidy=x=>{const r=readTitle(x.artist?`${x.artist} - ${x.name}`:x.name,'');const a=r.artist||x.artist||'';return {...x,name:r.name||x.name,artist:/\s/.test(a)?a:a.replace(/([a-z])([A-Z])/g,'$1 $2')};};
+const tidy=x=>{const split=a=>/\s/.test(a)?a:a.replace(/([a-z])([A-Z])/g,'$1 $2');
+  if(!DASH.test(x.name||''))return {...x,artist:split(x.artist||'')};
+  const r=readTitle(x.name,x.artist||'');return {...x,name:r.name||x.name,artist:split(r.artist||x.artist||'')};}; // the artist in the name beats the uploader
 const items=new Map(),saved=()=>{try{return (JSON.parse(pref('ytSongs','[]'))||[]).map(tidy);}catch(e){return [];}};
 function remember(song){const l=saved().filter(x=>x.id!==song.id);l.unshift({id:song.id,name:song.name,artist:song.artist||'',kara:!!song.kara,dur:song.dur||0});setPref('ytSongs',JSON.stringify(l.slice(0,40)));}
+// the lyrics library knows the song's real name and artist: use them from now on (live or acoustic versions keep their tag)
+function rename(me,n){
+  const tag=(me.name.match(/\s*\((?:live|acoustic|unplugged)[^)]*\)\s*$/i)||[''])[0];
+  const name=songTitle(n.name,n.artist)+(tag&&!/live|acoustic|unplugged/i.test(n.name)?tag:''),artist=String(n.artist).trim();
+  if(!name||(name===me.name&&artist===me.artist))return;
+  me.name=name;me.artist=artist;$('ytSingTitle').textContent=name;$('ytSingBy').textContent=artist;
+  if(saved().some(x=>x.id===me.id))remember(me);
+}
 function entry(key,make){if(!items.has(key))items.set(key,make());return items.get(key);}
 function playable(e,song){
   Object.assign(e.yt,song,{ok:true,state:'ok'});e.title=song.name;e.artist=song.artist||'';
@@ -259,32 +271,38 @@ export async function findWords(song){
   try{
     if(song.artist)list=usable(await getJSON(`https://lrclib.net/api/search?track_name=${enc(name)}&artist_name=${enc(song.artist)}`,8000));
     if(!list.length)list=usable(await getJSON(`https://lrclib.net/api/search?q=${enc([song.artist,name].filter(Boolean).join(' '))}`,8000)).filter(same);
-    if(!list.length)list=usable(await getJSON(`https://lrclib.net/api/search?track_name=${enc(name)}`,8000)).filter(same); // the title alone, then the right artist
+    if(!list.length){const all=usable(await getJSON(`https://lrclib.net/api/search?track_name=${enc(name)}`,8000)); // the title alone, then the right artist
+      list=all.filter(same);
+      // the artist Belt guessed may be the uploader: the same title at the same length (within 3s) is the same recording
+      if(!list.length&&+song.dur)list=all.filter(x=>x.duration&&Math.abs(x.duration-song.dur)<=3);}
   }catch(e){return null;}
   if(!list.length)return null;
   const dur=+song.dur||0,gap=x=>dur&&x.duration?Math.abs(x.duration-dur):99;
   list.sort((a,b)=>gap(a)-gap(b)||(!!b.syncedLyrics-!!a.syncedLyrics));
   const best=list[0],slack=song.starter?12:2.5,timed=!variant&&best.syncedLyrics&&gap(best)<=slack;
+  // sure it's this song: the artist matches and the length is close, or the length matches almost exactly. Then the library's names are the real ones.
+  const sure=!!(best.trackName&&best.artistName&&((a&&same(best)&&gap(best)<=8)||gap(best)<=3)),names=sure?{name:best.trackName,artist:best.artistName}:null;
   if(timed){const off=+song.offset||0,lines=parseLRC(best.syncedLyrics).filter(l=>l.text&&!/^[♪♫\s]+$/.test(l.text)).map(l=>({...l,t:l.t+off}));
-    if(lines.length>3)return {timed:true,lines,gap:dur&&best.duration?Math.abs(best.duration-dur):0};}
+    if(lines.length>3)return {timed:true,lines,gap:dur&&best.duration?Math.abs(best.duration-dur):0,names};}
   const plain=(best.plainLyrics||String(best.syncedLyrics||'').replace(/\[[^\]]*\]/g,'')).split(/\r?\n/).map(x=>x.trim());
-  return {timed:false,lines:plain.map(text=>({text})),differs:variant||gap(best)>8};
+  return {timed:false,lines:plain.map(text=>({text})),differs:variant||gap(best)>8,names};
 }
 function paintWords(){
   const w=Y&&Y.words,box=$('ytWords');
-  if(!w){box.hidden=true;$('ytWordsShow').hidden=true;$('yt').classList.remove('words');return;}
+  if(!w){box.hidden=true;$('yt').classList.remove('words');return;}
   $('ytWordsBody').innerHTML=w.lines.map((l,i)=>l.text?`<p data-i="${i}">${esc(l.text)}</p>`:'<p class="gap"></p>').join('');
   $('ytWordsBody').classList.toggle('timed',!!w.timed);$('ytWordsBody').scrollTop=0;Y.wIdx=-1;
-  $('ytWordsNote').textContent=w.timed?'Words':w.differs?'Words may differ in this version':'Words · scroll along';
+  $('ytWordsNote').textContent=w.timed?'Lyrics':w.differs?'Lyrics may differ in this version':'Lyrics · scroll along';
   showWords(Y.wordsOn);
 }
 function showWords(on){
   if(!Y)return;Y.wordsOn=on;const has=!!Y.words;
-  $('ytWords').hidden=!(has&&on);$('ytWordsShow').hidden=!(has&&!on);$('yt').classList.toggle('words',has&&on);
+  // the Lyrics row stays put and only the lyrics fold away, so the button never moves
+  $('ytWords').hidden=!has;$('ytWords').classList.toggle('off',!on);$('yt').classList.toggle('words',has&&on);
+  $('ytWordsBtn').textContent=on?'Hide lyrics':'Show lyrics';$('ytWordsBtn').setAttribute('aria-expanded',String(on));
 }
 const wordsPref=()=>Y&&Y.starter?'ytWordsK':'ytWords';
-$('ytWordsBtn').onclick=()=>{setPref(wordsPref(),'0');showWords(false);};
-$('ytWordsShow').onclick=()=>{setPref(wordsPref(),'1');showWords(true);};
+$('ytWordsBtn').onclick=()=>{const on=!(Y&&Y.wordsOn);setPref(wordsPref(),on?'1':'0');showWords(on);};
 // timed words follow the video: the line being sung lights up and stays in view
 function followWords(){
   const w=Y.words;if(!w||!w.timed||!Y.wordsOn)return;
@@ -329,7 +347,7 @@ export async function stage(song,take){
   const me=Y,words=()=>{if(take||Y!==me)return;
     if(!me.dur&&me.p&&me.p.getDuration){me.dur=+me.p.getDuration()||0;learnDur(me.id,me.dur);}
     if(!me.dur&&!me.waitedDur){me.waitedDur=true;me.getWords=words;return;} // some players only know the length once playing
-    me.getWords=null;findWords(me).then(w=>{if(Y===me&&w){Y.words=w;paintWords();}});};
+    me.getWords=null;findWords(me).then(w=>{if(Y===me&&w){Y.words=w;paintWords();if(w.names&&!me.starter)rename(me,w.names);}});};
   if(song.dur)words();
   try{
     Y.p=await player($('ytFrame'),song.id,{state:onState,error:onError});

@@ -70,6 +70,10 @@ async def main():
         c.ok(t[0]=={'name':'Never Gonna Give You Up','artist':'Rick Astley','kara':True},f'karaoke title read {t[0]}')
         c.ok(t[1]['name']=='Never Gonna Give You Up' and t[1]['artist']=='Rick Astley' and not t[1]['kara'],f'official video read {t[1]}')
         c.ok(t[2]['name']=='Hello' and t[2]['artist']=='Adele',f'title clutter removed {t[2]}')
+        u=await pg.evaluate("[belt.yt.readTitle('Tenacious D- Tribute','Uploader Of Good Music'),belt.yt.readTitle('Tribute','Uploader Of Good Music'),belt.yt.readTitle('Tribute (Official Video)','TenaciousDVEVO')]")
+        c.ok(u[0]['name']=='Tribute' and u[0]['artist']=='Tenacious D',f'a dash with no space before it still splits artist and song {u[0]}')
+        c.ok(u[1]['name']=='Tribute' and u[1]['artist']=='',f'an uploader isn’t taken for the artist {u[1]}')
+        c.ok(u[2]['artist']=='Tenacious D',f'a channel that says Official, or is named in the title, is the artist {u[2]}')
         # song names, cleaned the same way for uploads and links
         cases=[['Gene Chandler - Rainbow 65 (Full Version)','Gene Chandler','Rainbow 65'],['Bohemian Rhapsody (Remastered 2011) [Official Video]','Queen','Bohemian Rhapsody'],
           ['Hotel California (Live on MTV, 1994)','Eagles','Hotel California (Live on MTV, 1994)'],['Shallow ft. Bradley Cooper','Lady Gaga','Shallow (feat. Bradley Cooper)'],
@@ -83,7 +87,7 @@ async def main():
         g=await pg.evaluate("belt.yt.readTitle('Gene Chandler - Rainbow 65 (Full Version)','GeneChandlerVEVO')")
         tc=[['Tenacious D- Tribute','TenaciousDVEVO','Tribute','Tenacious D'],['Shaggy - Angel (Official Music Video) ft. Rayvon','ShaggyVEVO','Angel (feat. Rayvon)','Shaggy'],
             ['Shaggy feat. Rayvon - Angel','Shaggy','Angel (feat. Rayvon)','Shaggy'],['Shaggy - Angel(','Shaggy','Angel','Shaggy'],['Shaggy - Angel (Official Music Video','Shaggy','Angel','Shaggy'],
-            ['Angel (Official Video) [ft. Rayvon]','ShaggyVEVO','Angel (feat. Rayvon)','Shaggy'],['Ne-Yo - So Sick (Official Music Video)','NeYoVEVO','So Sick','Ne-Yo'],['Song Name -','Artist','Song Name','Artist']]
+            ['Angel (Official Video) [ft. Rayvon]','ShaggyVEVO','Angel (feat. Rayvon)','Shaggy'],['Ne-Yo - So Sick (Official Music Video)','NeYoVEVO','So Sick','Ne-Yo'],['Song Name -','Artist','Song Name','']]
         got=await pg.evaluate("cs=>cs.map(([t,a])=>{const r=belt.yt.readTitle(t,a);return [r.name,r.artist]})",tc)
         miss=[f'{t!r} → {g}' for (t,a,n,ar),g in zip(tc,got) if g!=[n,ar]]
         c.ok(not miss,'loose dashes, unclosed brackets and featured artists come out clean: '+('; '.join(miss) or 'Tribute / Tenacious D, Angel (feat. Rayvon) / Shaggy'))
@@ -129,9 +133,9 @@ async def main():
         await pg.wait_for_selector('#ytWords:not([hidden])',timeout=6000)
         c.ok(await pg.evaluate("document.getElementById('ytWordsBody').classList.contains('timed')"),'Belt finds timed words for the song and shows them, even on a karaoke video')
         await pg.click('#ytWordsBtn');await pg.wait_for_timeout(200)
-        c.ok(await pg.is_hidden('#ytWords') and await pg.is_visible('#ytWordsShow'),'the words can be hidden')
-        await pg.click('#ytWordsShow');await pg.wait_for_timeout(200)
-        c.ok(await pg.is_visible('#ytWords'),'and brought back')
+        c.ok(await pg.is_hidden('#ytWordsBody') and await pg.inner_text('#ytWordsBtn')=='Show lyrics','the lyrics can be hidden, and the button stays where it was')
+        await pg.click('#ytWordsBtn');await pg.wait_for_timeout(200)
+        c.ok(await pg.is_visible('#ytWordsBody') and await pg.inner_text('#ytWordsBtn')=='Hide lyrics','and brought back')
         await pg.click('#ytHideVid');await pg.wait_for_timeout(300)
         h=await pg.evaluate("document.getElementById('ytFrame').getBoundingClientRect().height")
         c.ok(h<2 and await pg.is_visible('#ytPlayPause') and await pg.evaluate("belt.yt.session.playing"),f'the video can be hidden and keeps playing, with a Play/Pause button in its place ({h})')
@@ -149,7 +153,7 @@ async def main():
         await pg.click('#ytSmall');await pg.wait_for_timeout(300)
         c.ok(not await pg.evaluate("document.getElementById('yt').classList.contains('big')"),'and back to normal size')
         hint=await pg.inner_text('#ytHint');c.ok(hint=='Sing along!' or hint.startswith('Hold it') or 'yet' in hint or 'high' in hint,f'plain words for what’s happening, no note names ({hint})')
-        c.ok((await pg.inner_text('#ytSungT'))!='0:00' and (await pg.inner_text('#ytLongest'))!='–',f"live counters: longest note {await pg.inner_text('#ytLongest')}, time singing {await pg.inner_text('#ytSungT')}")
+        c.ok((await pg.text_content('#ytSungT'))!='0:00' and (await pg.text_content('#ytLongest'))!='–',f"live counters: longest note {await pg.text_content('#ytLongest')}, time singing {await pg.text_content('#ytSungT')}")
         c.ok(await pg.evaluate("belt.run&&belt.run.chunks.length>20"),'your voice records while the video plays')
         c.ok(await pg.evaluate("belt.run.trail.some(p=>p.m!=null)"),'your voice draws its line')
         await pg.evaluate("belt.yt.session.p.pauseVideo()");await pg.wait_for_timeout(300)

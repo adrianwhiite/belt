@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=27df83bd4a">
+<link rel="stylesheet" href="/css/app.css?v=6e12ce87bf">
 </head>
 <body>
 
@@ -198,14 +198,13 @@
     <div class="yt-panel">
       <div class="yt-now">
         <span class="av"><svg class="belter" id="ytMe" data-me="1" viewBox="0 -4 120 140"></svg></span>
-        <div class="yt-say"><p class="yt-hint" id="ytHint" aria-live="polite"></p><div class="lv" id="ytLive" hidden></div></div>
-        <span class="micm" id="ytMeter" role="img" aria-label="Your microphone level"><i></i><i></i><i></i><i></i><i></i></span>
+        <div class="yt-say"><p class="yt-hint" id="ytHint" aria-live="polite"></p>
+          <div class="yt-meters"><div class="lv" id="ytLive" hidden></div><span class="yt-mic"><span class="micm" id="ytMeter" role="img" aria-label="Your microphone level"><i></i><i></i><i></i><i></i><i></i></span><small>Mic</small></span></div></div>
       </div>
       <div class="yt-words" id="ytWords" hidden>
-        <div class="yt-words-top"><span class="yt-words-src" id="ytWordsNote"></span><button class="yt-words-btn" id="ytWordsBtn" aria-pressed="true">Hide words</button></div>
-        <div class="yt-words-body" id="ytWordsBody" tabindex="0" aria-label="The words"></div>
+        <div class="yt-words-top"><span class="yt-words-src" id="ytWordsNote"></span><button class="yt-words-btn" id="ytWordsBtn" aria-expanded="true" aria-controls="ytWordsBody">Hide lyrics</button></div>
+        <div class="yt-words-body" id="ytWordsBody" tabindex="0" aria-label="Lyrics"></div>
       </div>
-      <button class="yt-words-btn show" id="ytWordsShow" hidden>Show the words</button>
       <div class="yt-counts" aria-live="off"><span><b id="ytLongest">–</b>Longest note</span><span><b id="ytSungT">0:00</b>Time singing</span></div>
       <div class="yt-lane"><canvas id="ytLane" aria-label="Your voice: higher when you sing higher, thicker when you sing louder"></canvas></div>
     </div>
@@ -508,23 +507,23 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1"></script>
 <script type="importmap">{
  "imports": {
-  "/js/account.js": "/js/account.js?v=b43d501833",
+  "/js/account.js": "/js/account.js?v=2580f1c81a",
   "/js/ai.js": "/js/ai.js?v=77212293d0",
   "/js/audio.js": "/js/audio.js?v=749ec42b51",
   "/js/badges.js": "/js/badges.js?v=c42c2e7ea3",
   "/js/echo.js": "/js/echo.js?v=9b5740f850",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
-  "/js/live.js": "/js/live.js?v=84df4e1a8c",
+  "/js/live.js": "/js/live.js?v=6830f1988a",
   "/js/modes.js": "/js/modes.js?v=61fb878385",
-  "/js/nav.js": "/js/nav.js?v=68ebf4abd1",
+  "/js/nav.js": "/js/nav.js?v=137d41ec1f",
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
   "/js/party.js": "/js/party.js?v=07be35b44b",
-  "/js/picker.js": "/js/picker.js?v=521b265079",
+  "/js/picker.js": "/js/picker.js?v=56c1d17976",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
   "/js/profile.js": "/js/profile.js?v=01821e7235",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=f4fa2dc59a",
+  "/js/results.js": "/js/results.js?v=a451ef390f",
   "/js/reveal.js": "/js/reveal.js?v=b3c4a83d57",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
@@ -536,7 +535,7 @@
   "/js/tv.js": "/js/tv.js?v=8b2b9d4682",
   "/js/util.js": "/js/util.js?v=572ad17b71",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=78872e94da"
+  "/js/youtube.js": "/js/youtube.js?v=767e17414c"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4e72fcb6c4"></script>

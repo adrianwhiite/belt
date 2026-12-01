@@ -35,7 +35,7 @@ async def main():
         await pg.click('#pickGo');await pg.wait_for_selector('#yt.on',timeout=8000)
         await pg.wait_for_function("belt.yt.session&&belt.yt.session.playing",timeout=8000);await pg.wait_for_timeout(1500)
         c.ok(await pg.evaluate("belt.yt.session.starter===true&&belt.yt.session.sid==='00000000-0000-0000-0000-000000000001'"),'the stage knows it’s a starter song')
-        c.ok(await pg.is_visible('#ytWordsShow') and not await pg.is_visible('#ytWords'),'the karaoke video shows the words, so Belt’s are tucked away (one tap to show)')
+        c.ok(await pg.inner_text('#ytWordsBtn')=='Show lyrics' and not await pg.is_visible('#ytWordsBody'),'the karaoke video shows the words, so Belt’s are tucked away (one tap to show)')
         await pg.wait_for_timeout(6500)
         c.ok(await pg.is_visible('#ytLive') and (await pg.inner_text('#ytLive .lv-n'))!='–',f"a live score shows while you sing ({await pg.inner_text('#ytLive .lv-n')})")
         await pg.wait_for_function("document.getElementById('ytLive').classList.contains('fire')",timeout=12000)

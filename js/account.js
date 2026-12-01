@@ -114,6 +114,11 @@ async function flushPending(){
 }
 // Profile: your Belter, what your voice is like, a few numbers and your tickets. Works signed out too.
 // A five-point web of what Belt hears in your singing. Bigger shape, more of that.
+// a thumbnail of your own chart, for the button that opens it: you can see what's inside before you tap
+function miniWeb(tr){
+  const c=24,R=18,n=tr.length,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return (c+Math.cos(a)*r).toFixed(1)+','+(c+Math.sin(a)*r).toFixed(1);};
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="${tr.map((_,i)=>pt(i,R)).join(' ')}" class="ring"/><polygon points="${tr.map((t,i)=>pt(i,R*t.v)).join(' ')}" class="you"/></svg>`;
+}
 function webSVG(tr){
   const W=260,H=210,cx=W/2,cy=106,R=70,n=tr.length,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];};
   const ring=k=>tr.map((_,i)=>pt(i,R*k).map(v=>v.toFixed(1)).join(',')).join(' ');
@@ -125,7 +130,7 @@ function webSVG(tr){
 }
 function paintVoice(rows){
   const rg=rangeOf(rows),card=$('voiceCard');
-  if(!rg){
+  if(!rg){card.classList.remove('has-chart');
     card.innerHTML=`<p class="v-kicker">Your voice</p><h4>Sing one song and Belt maps your voice</h4>
       <p class="v-sub">Your range, the kind of voice you have and how it grows. Just the notes, never a recording.</p>
       <button class="btn paper" id="firstSong">Pick your first song</button>`;
@@ -137,11 +142,13 @@ function paintVoice(rows){
   const lead=best?`Your strength is ${best.k.toLowerCase()}`+(work&&work!==best&&best.v-work.v>.12?`, and ${work.k.toLowerCase()} is the one to grow.`:'.'):'';
   // the headline and one line about your voice; the chart opens on request (and stays open if you left it open)
   const open=pref('voiceOpen','0')==='1';
-  card.innerHTML=`<p class="v-kicker">Your voice</p><h4>${esc(v.where)}, ${esc(v.wide)}</h4><p class="v-sub">${esc(lead)}${trend}</p>
-    ${traits.length?`<button class="v-more" id="voiceToggle" aria-expanded="${open}" aria-controls="voiceMore"><span>${open?'Hide':'See'} your voice chart</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-    <div id="voiceMore"${open?'':' hidden'}>${webSVG(traits)}<p class="v-notes">From your last ${rg.takes} ${rg.takes===1?'take':'takes'}, ${noteName(rg.low)} to ${noteName(rg.high)}.</p></div>`:''}`;
+  // the chart toggle is a small control in the card's corner, so opening and closing it doesn't add a big button to the page
+  card.classList.toggle('has-chart',traits.length>0);
+  card.innerHTML=`${traits.length?`<button class="v-more" id="voiceToggle" aria-expanded="${open}" aria-controls="voiceMore" aria-label="${open?'Hide':'Show'} your voice chart">${miniWeb(traits)}<span>Voice chart<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>`:''}
+    <p class="v-kicker">Your voice</p><h4>${esc(v.where)}, ${esc(v.wide)}</h4><p class="v-sub">${esc(lead)}${trend}</p>
+    ${traits.length?`<div id="voiceMore"${open?'':' hidden'}>${webSVG(traits)}<p class="v-notes">From your last ${rg.takes} ${rg.takes===1?'take':'takes'}, ${noteName(rg.low)} to ${noteName(rg.high)}.</p></div>`:''}`;
   const t=$('voiceToggle');if(t)t.onclick=()=>{const now=t.getAttribute('aria-expanded')!=='true',more=$('voiceMore');
-    t.setAttribute('aria-expanded',String(now));t.querySelector('span').textContent=(now?'Hide':'See')+' your voice chart';more.hidden=!now;setPref('voiceOpen',now?'1':'0');
+    t.setAttribute('aria-expanded',String(now));t.setAttribute('aria-label',(now?'Hide':'Show')+' your voice chart');more.hidden=!now;setPref('voiceOpen',now?'1':'0');
     if(now){const w=more.querySelector('.web');w.replaceWith(w.cloneNode(true));}};
 }
 const ago=d=>{const days=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);

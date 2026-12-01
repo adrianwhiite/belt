@@ -8,7 +8,7 @@ import {currentMode} from './modes.js';
 import {CROWD,lineStatsFor} from './profile.js';
 import {$,esc,pref,reduceMotion,setPref,zoomOf} from './util.js';
 import {ctx,ensureCtx,getMic,show} from './audio.js';
-import {buildBelter,myGenre,poseBelter} from './picker.js';
+import {buildBelter,myGenre,openPicker,poseBelter} from './picker.js';
 import {inKeyMode,readySong,tracksFor} from './stage.js';
 import {setSaveState,toast} from './account.js';
 
@@ -412,6 +412,6 @@ document.querySelectorAll('#fxRoom button').forEach(bt=>bt.onclick=()=>{
 $('play').onclick=()=>S.mix?stopMix():playMix();
 $('bal').oninput=()=>{if(!S.mix)return;const {music,voice}=balGains();S.mix.gb.gain.setTargetAtTime(music,ctx.currentTime,.05);S.mix.gv.gain.setTargetAtTime(voice,ctx.currentTime,.05);};
 $('again').onclick=async()=>{stopMix();ensureCtx();S.current=S.last.song;S.tracks=await tracksFor(S.current);const ok=await getMic(!$('monitor').checked);S.demo=!ok;readySong();};
-$('another').onclick=$('resBack').onclick=()=>{stopMix();show('pick');};
+$('another').onclick=$('resBack').onclick=()=>{stopMix();openPicker();}; // openPicker, not show: you may have come from a ticket on your profile, before the list was ever drawn
 window.addEventListener('resize',()=>{if(S.last&&$('result').classList.contains('on')&&!$('coach').hidden)drawGraph(null);});
 

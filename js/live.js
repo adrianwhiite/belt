@@ -8,7 +8,7 @@
 // (Embers are tiny dots that only move and fade, so they're cheap on phones, and they're off for reduced motion.)
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function liveMount(host,{unit='',fireAt=4,screen}){
-  host.innerHTML=`<span class="lv-face"><span class="lv-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b class="lv-n">–</b><small class="lv-u">${unit}</small>`+
+  host.innerHTML=`<span class="lv-face"><small class="lv-k">Score</small><b class="lv-n">–</b><small class="lv-u">${unit}</small>`+
     `<span class="lv-st" aria-hidden="true"><span class="lv-pips">${'<i></i>'.repeat(fireAt)}</span><span class="lv-xn"></span></span></span>`+
     `<span class="lv-flash" aria-hidden="true">On fire!</span><span class="lv-clip" aria-hidden="true"><i class="lv-shine"></i></span><span class="lv-emb" aria-hidden="true"></span>`;
   host.classList.remove('run','fire','pop','bump');delete host.dataset.fired;host.hidden=false;host.setAttribute('role','status');host.setAttribute('aria-label','Live score');

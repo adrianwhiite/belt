@@ -341,7 +341,7 @@ function toggleMute(){
 }
 $('preview').onclick=toggleMute;$('pvMute').onclick=toggleMute;
 $('pickGo').onclick=choose;
-export function openPicker(keep){ensureCtx();show('pick');renderChips();if(focusIdx<0||keep)renderWheel(keep||CATALOG.find(c=>c.song&&c.song.own)||CATALOG.find(c=>c.song&&c.song.id==='jingle'));else{paintWheel();if(VIEW[focusIdx])setFacts(VIEW[focusIdx]);} // back from a song: your new best shows
+export function openPicker(keep){ensureCtx();show('pick');renderChips();if(focusIdx<0||keep||!VIEW.length)renderWheel(keep||CATALOG.find(c=>c.song&&c.song.own)||CATALOG.find(c=>c.song&&c.song.id==='jingle'));else{paintWheel();if(VIEW[focusIdx])setFacts(VIEW[focusIdx]);} // back from a song: your new best shows
   paintMute();startPreviews();}
 // The next page washes over this one as a circle that grows out of whatever you tapped,
 // while the page underneath eases back and dims.
