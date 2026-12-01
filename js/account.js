@@ -1,4 +1,6 @@
 import {S} from './state.js';
+import {levelOf,xpFrom} from './xp.js';
+import {pendingMoment,takeMoment,welcomeMoment} from './save.js';
 import {track} from './track.js';
 import {bestPerSong,flushPerformances,loadPerformances,nights,rangeOf,scoreTrend,voiceLabel,voiceTraits,checkPins} from './profile.js';
 import {TIER,celebrate,pinSVG} from './badges.js';
@@ -82,18 +84,21 @@ function loadGis(){
   gisP.catch(()=>{gisP=null;});return gisP;
 }
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function googleButton(){
-  if(!GOOGLE_CLIENT_ID||!S.sb)return;
+function googleButton(){return googleInto($('gbtn'),$('google'),null,'filled_black',$('authSheet').clientWidth-40);}
+// Google's button in any box (the sign-in sheet, or the save card on results); the plain redirect button stays if it can't load
+export async function googleInto(box,fallback,onStart,theme='outline',w=300){
+  if(!GOOGLE_CLIENT_ID||!S.sb||!box)return;
+  fallback.onclick=signIn;
   try{
     const g=await loadGis();
     const raw=hex(crypto.getRandomValues(new Uint8Array(16))),hashed=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)));
     g.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,nonce:hashed,ux_mode:'popup',itp_support:true,use_fedcm_for_button:true,
-      callback:async r=>{const {error}=await S.sb.auth.signInWithIdToken({provider:'google',token:r.credential,nonce:raw});
-        if(error){console.warn('google id token',error);toast('Google sign-in didn’t finish. Try again.');googleButton();}}});
-    const box=$('gbtn');box.innerHTML='';
-    g.accounts.id.renderButton(box,{type:'standard',theme:'filled_black',size:'large',shape:'pill',text:'continue_with',logo_alignment:'center',width:Math.min(400,Math.max(240,$('authSheet').clientWidth-40))});
-    box.hidden=false;$('google').hidden=true;
-  }catch(e){console.warn('google button',e);$('gbtn').hidden=true;$('google').hidden=false;}
+      callback:async r=>{if(onStart)onStart();const {error}=await S.sb.auth.signInWithIdToken({provider:'google',token:r.credential,nonce:raw});
+        if(error){console.warn('google id token',error);toast('Google sign-in didn’t finish. Try again.');googleInto(box,fallback,onStart,theme,w);}}});
+    box.innerHTML='';
+    g.accounts.id.renderButton(box,{type:'standard',theme,size:'large',shape:'pill',text:'continue_with',logo_alignment:'center',width:Math.min(400,Math.max(240,w))});
+    box.hidden=false;fallback.hidden=true;
+  }catch(e){console.warn('google button',e);box.hidden=true;fallback.hidden=false;}
 }
 $('authGuest').onclick=async()=>{if(await guestSignIn()){closeAuth();setPref('tester','1');toast('Signed in as a guest. Tap Use your own song again.');}};
 export function closeAuth(){$('authSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');}
@@ -165,16 +170,12 @@ async function paintPins(){
   $('showcase').hidden=!best.length;
   $('showcasePins').innerHTML=best.map(p=>`<button data-id="${p.id}" aria-label="${esc(p.name)}, ${TIER[p.tier]} pin">${pinSVG(p,{size:42})}</button>`).join('');
 }
-// Your level: every song, every night out and every pin moves you up the bill.
-const LEVELS=[[0,'Bedroom singer'],[60,'Shower star'],[150,'Open mic regular'],[300,'Bar band'],[500,'Opening act'],[800,'Headliner'],[1200,'Arena act'],[1800,'Stadium legend'],[2600,'Hall of famer']];
+// Your level: the same XP and ladder as the results screen (js/xp.js), from your songs and pins.
 function paintLevel(state,rows){
-  const r=rows.filter(x=>x.cover>=.3),days=new Set(r.map(x=>new Date(x.created_at).toLocaleDateString('en-CA'))).size;
-  const xp=r.length*10+days*20+state.filter(p=>p.earned).reduce((a,p)=>a+({c:15,r:40,l:100}[p.tier]),0);
-  let i=0;while(i<LEVELS.length-1&&xp>=LEVELS[i+1][0])i++;
-  const [lo,name]=LEVELS[i],hi=LEVELS[i+1]?LEVELS[i+1][0]:null,pct=hi?Math.round((xp-lo)/(hi-lo)*100):100;
-  $('lvlName').textContent=`Level ${i+1} · ${name}`;
-  $('lvlXp').textContent=hi?`${xp-lo} of ${hi-lo} to ${LEVELS[i+1][1]}`:`${xp} points`;
-  $('lvlBar').setAttribute('aria-valuenow',String(pct));requestAnimationFrame(()=>{$('lvlFill').style.width=pct+'%';});
+  const L=levelOf(xpFrom(rows,state.filter(p=>p.earned).length).total),pct=Math.round(L.frac*100);
+  $('lvlN').textContent=L.n;$('lvlName').textContent=L.name;
+  $('lvlXp').textContent=L.next?`${(L.next-L.xp).toLocaleString()} XP to ${L.nextName}`:`${L.xp.toLocaleString()} XP`;
+  $('lvlBar').setAttribute('aria-valuenow',String(pct));$('lvlFill').style.width='0%';requestAnimationFrame(()=>requestAnimationFrame(()=>{$('lvlFill').style.width=pct+'%';}));
 }
 $('showcasePins').onclick=e=>{const b=e.target.closest('button');if(b)celebrate([pinCache.find(p=>p.id===b.dataset.id)],{view:true});};
 // Voice, Pins and Shows share one panel; the tab you left open stays open.
@@ -193,7 +194,7 @@ export async function openMine(){
   const setSub=(extra)=>{$('meSub').textContent=[GENRES[myGenre()].label||GENRES[myGenre()].name,extra||(since?'since '+since:'')].filter(Boolean).join(' · ');};setSub();
   $('signOut').textContent=S.user?'Sign out':'Sign in to keep your takes';$('signOut').hidden=!S.sb;
   $('shareSet').hidden=true;
-  const b=Object.values(bests());$('stBest').textContent=b.length?Math.max(...b)+'%':'–';
+  const b=Object.entries(bests()).filter(([k])=>!k.startsWith('yt:')).map(([,v])=>v);$('stBest').textContent=b.length?Math.max(...b)+'%':'–'; // pitch scores (sing-along scores are /100, not %)
   $('stNights').textContent='0';$('stSongs').textContent='0';
   paintPins();
   loadPerformances().then(rows=>{if(!$('mine').classList.contains('on'))return;
@@ -266,10 +267,14 @@ $('mineBack').onclick=()=>openPicker();
 $('signOut').onclick=async()=>{if(!S.user){authFor('takes');return;}await S.sb.auth.signOut();S.user=null;paintAuth();openMine();toast('Signed out');};
 $('scrim').addEventListener('click',closeAuth);
 if(S.sb){
-  S.sb.auth.onAuthStateChange((ev,session)=>{const was=S.user;S.user=session?session.user:null;paintAuth();if(S.user&&!was){newAccount(S.user);const open=$('authSheet').classList.contains('on');closeAuth();if(open)toast('You’re signed in');flushPending();flushPerformances();}});
+  S.sb.auth.onAuthStateChange((ev,session)=>{const was=S.user;S.user=session?session.user:null;paintAuth();if(S.user&&!was){
+    // signed in from the save card (maybe after a redirect or an email link): carry the moment into the new profile
+    const fromCard=!S.user.is_anonymous&&pendingMoment();newAccount(S.user,fromCard);const open=$('authSheet').classList.contains('on');closeAuth();
+    if(fromCard){const m=takeMoment(),isNew=Date.now()-new Date(S.user.created_at).getTime()<10*60*1000;flushPerformances().finally(()=>welcomeMoment(m,openMine,isNew));flushPending();return;}
+    if(open)toast('You’re signed in');flushPending();flushPerformances();}});
 }
 
 
 // counts a sign-up once, only for an account made just now (not for signing back in)
-function newAccount(u){try{const age=Date.now()-new Date(u.created_at).getTime(),k='belt.signup.'+u.id;
-  if(!u.is_anonymous&&age>=0&&age<10*60*1000&&!localStorage.getItem(k)){localStorage.setItem(k,'1');track('sign_up',{how:(u.app_metadata&&u.app_metadata.provider)||''});}}catch(e){}}
+function newAccount(u,fromCard){try{const age=Date.now()-new Date(u.created_at).getTime(),k='belt.signup.'+u.id;
+  if(!u.is_anonymous&&age>=0&&age<10*60*1000&&!localStorage.getItem(k)){localStorage.setItem(k,'1');track('sign_up',{how:(u.app_metadata&&u.app_metadata.provider)||'',from:fromCard?'save_card':''});}}catch(e){}}

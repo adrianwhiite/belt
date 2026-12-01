@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=9ef156860b">
+<link rel="stylesheet" href="/css/app.css?v=137ac838a8">
 </head>
 <body>
 
@@ -194,6 +194,7 @@
     <div class="reveal" id="ytReveal"></div>
     <p class="yt-why" id="ytScoreWhy"></p>
     <p class="yt-score-note" id="ytScoreNote" hidden></p>
+    <div class="save" id="ytSaveBox" hidden></div>
     <div class="yt-stats" id="ytStats">
       <div><b id="ytHigh">–</b><span>Highest note</span></div>
       <div><b id="ytHeld">–</b><span>Longest note</span></div>
@@ -260,6 +261,7 @@
     <div class="cheer-text"><h2 class="verdict" id="verdict"></h2><p class="sub" id="sub"></p></div>
   </div>
   <div class="reveal" id="resReveal"></div>
+  <div class="save" id="resSave" hidden></div>
   <div class="rstats" id="rstats">
     <div class="rs rs-crowd"><b id="rsCrowd">–</b><span>The crowd</span></div>
     <div class="rs rs-line" id="rsLineBox"><span>Your best line</span><b id="rsLine">–</b><em id="rsLineSub"></em></div>
@@ -317,8 +319,9 @@
   <div class="hero">
     <div class="hero-banner" aria-hidden="true"></div>
     <div class="who"><span class="av"><svg class="belter" id="meBig" data-me="1" data-mic="none" viewBox="0 -4 120 140"></svg></span><div><b id="meName">You</b><small id="meSub"></small></div></div>
-    <div class="lvl" id="lvl"><div class="lvl-row"><b id="lvlName">Level 1</b><span id="lvlXp"></span></div>
-      <div class="lvl-bar" role="progressbar" aria-labelledby="lvlName" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lvlBar"><i id="lvlFill"></i></div></div>
+    <div class="lvl" id="lvl"><div class="lvl-row"><span class="rv-badge lvl-badge" aria-hidden="true"><b id="lvlN">1</b></span><div class="lvl-t"><small>Level</small><b id="lvlName">Shower Singer</b></div></div>
+      <div class="lvl-bar" role="progressbar" aria-labelledby="lvlName" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lvlBar"><i id="lvlFill"></i></div>
+      <p class="lvl-next" id="lvlXp"></p></div>
     <div class="stats"><div><b id="stNights">0</b><span>Nights sung</span></div><div><b id="stSongs">0</b><span>Songs sung</span></div><div><b id="stBest">–</b><span>Best score</span></div></div>
     <div class="showcase" id="showcase" hidden><span>On display</span><div id="showcasePins"></div></div>
   </div>
@@ -480,33 +483,34 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1"></script>
 <script type="importmap">{
  "imports": {
-  "/js/account.js": "/js/account.js?v=1bb0eae549",
+  "/js/account.js": "/js/account.js?v=0f3409ca0e",
   "/js/ai.js": "/js/ai.js?v=77212293d0",
   "/js/audio.js": "/js/audio.js?v=749ec42b51",
   "/js/badges.js": "/js/badges.js?v=bcfeba03fc",
   "/js/echo.js": "/js/echo.js?v=9b5740f850",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
-  "/js/live.js": "/js/live.js?v=6309e653aa",
+  "/js/live.js": "/js/live.js?v=84df4e1a8c",
   "/js/modes.js": "/js/modes.js?v=362866ff8b",
   "/js/nav.js": "/js/nav.js?v=68ebf4abd1",
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=e69929ea21",
   "/js/party.js": "/js/party.js?v=24bff281a5",
   "/js/picker.js": "/js/picker.js?v=521b265079",
-  "/js/profile.js": "/js/profile.js?v=7ff70e20e8",
+  "/js/profile.js": "/js/profile.js?v=01821e7235",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=f4179370e1",
-  "/js/reveal.js": "/js/reveal.js?v=5d4fc771a7",
+  "/js/results.js": "/js/results.js?v=3eaaa8476d",
+  "/js/reveal.js": "/js/reveal.js?v=cbf1b5c846",
+  "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
-  "/js/stage.js": "/js/stage.js?v=294b80bd5b",
+  "/js/stage.js": "/js/stage.js?v=adb18483d5",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/titles.js": "/js/titles.js?v=6ac75f3e58",
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
-  "/js/track.js": "/js/track.js?v=09ed830777",
+  "/js/track.js": "/js/track.js?v=a09fe4c6db",
   "/js/tv.js": "/js/tv.js?v=f21badf03e",
   "/js/util.js": "/js/util.js?v=abe7cbd66f",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=7881d0bc59"
+  "/js/youtube.js": "/js/youtube.js?v=118b7d9427"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4e72fcb6c4"></script>

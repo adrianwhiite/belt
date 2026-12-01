@@ -1,4 +1,7 @@
 import {S} from './state.js';
+import {offerSave} from './save.js';
+import {liveFired} from './live.js';
+import {streakNow} from './profile.js';
 import {reveal} from './reveal.js';
 import {track} from './track.js';
 import {currentMode} from './modes.js';
@@ -34,7 +37,9 @@ export function showResults(){
   $('demoNote').classList.toggle('on',S.demo);
   setSaveState();
   show('result');setCoach(coachPref()&&!quiet,false);cheer(!quiet);paintStats(quiet);
-  reveal($('resReveal'),{score:Math.round(sc.acc*100),unit:'%',label:inKeyMode(song)?'In tune':'On pitch',quiet,onShareLevel:L=>shareLevel(L,{song:song.title,score:Math.round(sc.acc*100),unit:'%'})});
+  $('resSave').hidden=true;
+  reveal($('resReveal'),{score:Math.round(sc.acc*100),unit:'%',label:inKeyMode(song)?'In tune':'On pitch',quiet,onShareLevel:L=>shareLevel(L,{song:song.title,score:Math.round(sc.acc*100),unit:'%'})})
+    .then(xp=>{if(S.last&&S.last.song===song)offerSave($('resSave'),{xp,quiet,score:Math.round(sc.acc*100),unit:'%',song:song.title,fire:liveFired($('singLive')),streak:streakNow()});});
 }
 // Sharing: a picture of your score plus a link. For Belt's own songs the link is a challenge: it opens
 // the same song for your friend with your score to beat. (Your own songs live on your device, so those just share the score.)

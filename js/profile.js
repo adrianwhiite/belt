@@ -6,7 +6,7 @@ import {pref,setPref} from './util.js';
 import {SONGS} from './songs.js';
 import {newPins,pinState} from './badges.js';
 
-const LOCAL='perfs',KEEP=20;
+const LOCAL='perfs',KEEP=1000; // your whole history stays on this device until you sign in (XP is worked out from it)
 export const CROWD=[[90,'Standing ovation'],[78,'Lighters up'],[62,'Big cheers'],[45,'Warm applause'],[25,'Clapping along'],[0,'Brave first try']];
 export const crowdFor=score=>CROWD.find(c=>score>=c[0])[1];
 const local=()=>{try{return JSON.parse(pref(LOCAL,'[]'))||[];}catch(e){return [];}};
@@ -123,3 +123,6 @@ export async function checkPins(){
   const rows=await loadPerformances(3000),state=pinState(rows,builtInIds());
   return {state,rows,...newPins(state,rows.filter(r=>r.cover>=.3).length)};
 }
+
+// nights in a row, from the history saved on this device (for the save card)
+export function streakNow(){try{return nights(local().slice().reverse()).streak||0;}catch(e){return 0;}}

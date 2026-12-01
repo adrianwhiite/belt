@@ -428,7 +428,7 @@ export async function pinsAfterSong(row){
   let r;try{r=await checkPins();}catch(e){if(S.xpRes)S.xpRes(null);return console.warn('belt: pins',e);}
   // the XP this song earned, from the history it was just added to (the newest row, if it's from just now)
   try{const top=r.rows[0],recent=top&&Date.now()-new Date(top.created_at||0).getTime()<5*60*1000&&(!row||(top.song_id===row.song_id&&scoreOf(top)===scoreOf(row)));
-    if(S.xpRes)S.xpRes(recent?xpForNewest(r.rows,r.state.filter(p=>p.earned).length,r.fresh.length):null);}catch(e){console.warn('belt: xp',e);if(S.xpRes)S.xpRes(null);}
+    S.lastRows=r.rows;if(S.xpRes)S.xpRes(recent?xpForNewest(r.rows,r.state.filter(p=>p.earned).length,r.fresh.length):null);}catch(e){console.warn('belt: xp',e);if(S.xpRes)S.xpRes(null);}
   if(!r.fresh.length&&!r.first)return;
   // pins wait for the results moment to finish, so the score and the level get their beat first
   try{await Promise.race([S.revealDone||Promise.resolve(),new Promise(x=>setTimeout(x,9000))]);}catch(e){}

@@ -4,7 +4,7 @@
 import {S} from './state.js';
 import {pref} from './util.js';
 
-const NAMES=new Set(['visit','starter_picked','song_started','song_finished','results_viewed','share_tapped','sign_up']);
+const NAMES=new Set(['visit','starter_picked','song_started','song_finished','results_viewed','share_tapped','signup_card_shown','signup_started','sign_up']);
 const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); // tests and development: kept on the page, never sent
 let visit='';
 try{visit=sessionStorage.getItem('belt.visit')||'';}catch(e){}

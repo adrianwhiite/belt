@@ -1140,3 +1140,71 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .yt-amb::before{content:"";position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .9s ease;
   background:radial-gradient(90% 60% at 50% 30%,rgba(255,176,32,.26),rgba(255,93,143,.16) 45%,transparent 78%)}
 #yt.onfire .yt-amb::before{opacity:1}
+
+/* ---------- Save your progress: a card after a proud result, a quiet line otherwise ---------- */
+.save{position:relative}
+.save[hidden]{display:none}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.save.card{margin:2px 0 4px;padding:18px 18px 12px;border-radius:26px;overflow:hidden;overflow:clip;isolation:isolate; /* clip: the glow can't make it scroll sideways */
+  background:linear-gradient(155deg,rgba(255,93,143,.2),rgba(155,138,255,.14) 55%,rgba(255,176,32,.12));
+  border:1.5px solid rgba(255,210,122,.38);box-shadow:0 18px 40px -24px rgba(255,93,143,.7);animation:saveIn .55s cubic-bezier(.2,.9,.25,1.05)}
+@keyframes saveIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.save-glow{position:absolute;right:-70px;top:-90px;width:240px;height:240px;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,176,32,.38),rgba(255,93,143,.12) 45%,transparent 70%)}
+.save-top{display:flex;gap:14px;align-items:flex-start}
+.save-badge{flex:none;width:52px;height:52px;border-radius:17px;display:grid;place-items:center;transform:rotate(-6deg);color:#fff;font-size:22px;font-weight:800;
+  background:linear-gradient(135deg,#ffb020,#ff5d8f);box-shadow:0 10px 22px -10px #ff5d8f}
+.save-badge b{transform:rotate(6deg);font-size:24px}
+.save h4{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+.save-top p{font-size:14.5px;font-weight:600;opacity:.82;line-height:1.42;margin-top:5px;text-wrap:pretty}
+.save-go{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.save .gbtn{display:flex;justify-content:center;min-height:44px}
+.save .google,.save .apple{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;font-size:17px}
+.save .google svg{width:22px;height:22px;flex:none}
+.save .apple svg{width:20px;height:20px;flex:none}
+.save .apple{background:#000;color:#fff}
+.save-more{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.save-more button,.save-link{font-size:14.5px;font-weight:700;opacity:.85;min-height:44px;padding:8px 2px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.save-more button:hover,.save-link:hover{opacity:1}
+.save-email{display:flex;gap:8px;margin-top:4px}
+.save-email[hidden]{display:none}
+.save-email input{flex:1;min-width:0;min-height:50px;border-radius:16px;padding:0 14px;font:inherit;font-size:16px;font-weight:600;color:inherit;
+  background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.28)}
+.save-email input::placeholder{color:inherit;opacity:.5}
+.save-email .btn{min-height:50px;padding:0 16px;white-space:nowrap}
+.save-note{font-size:14px;font-weight:600;line-height:1.4;margin-top:6px}
+.save-note:empty{display:none}
+.save.quiet{margin:-2px 0 2px;text-align:center}
+.save.gone{opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+@media (prefers-reduced-motion: reduce){.save.card{animation:none}}
+
+/* Profile: the level badge, the same one as on results */
+.lvl-row{align-items:center}
+.lvl-row .lvl-badge{opacity:1;width:40px;height:40px;border-radius:13px;flex:none}
+.lvl-row .lvl-badge b{font-size:18px}
+.lvl-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.lvl-t small{font-size:12px;font-weight:800;opacity:.6}
+.lvl-t b{font-size:16px}
+.lvl.lvl-lit .lvl-badge{animation:rvUp .7s cubic-bezier(.34,1.56,.64,1) .5s both}
+.lvl.lvl-lit .lvl-bar{box-shadow:0 0 0 3px rgba(255,176,32,.35),0 0 18px rgba(255,93,143,.45);transition:box-shadow .6s}
+/* the moment after signing in: a welcome line, and your score flying into your profile */
+.welcome-k{align-self:center;margin:2px auto 10px;width:max-content;max-width:100%;padding:8px 16px;border-radius:999px;font-size:15px;font-weight:800;color:#fff;
+  background:linear-gradient(90deg,#ff5d8f,#ffb020);box-shadow:0 10px 22px -12px #ff5d8f;animation:saveIn .5s cubic-bezier(.2,.9,.25,1.05);transition:opacity .5s}
+.welcome-k.out{opacity:0}
+.fly{position:fixed;left:50%;top:44%;z-index:60;display:flex;flex-direction:column;align-items:center;padding:16px 26px;border-radius:26px;pointer-events:none;
+  background:linear-gradient(135deg,#ffb020,#ff5d8f);color:#fff;box-shadow:0 20px 50px -16px rgba(255,93,143,.8);
+  transform:translate(-50%,-50%) scale(.4);opacity:0;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+.fly b{font-size:54px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.fly span{font-size:14px;font-weight:800;opacity:.9;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fly.in{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.fly.go{transition:transform .7s cubic-bezier(.6,-.2,.7,1),opacity .7s ease-in;opacity:.2}
+.fly.in.go{margin-left:0}
+.lvl.lvl-hit .lvl-badge{animation:rvUp .7s cubic-bezier(.34,1.56,.64,1)}
+.lvl-next{margin-top:6px;font-size:13px;font-weight:700;opacity:.68;font-variant-numeric:tabular-nums}
+.lvl-row{justify-content:flex-start;gap:12px;margin-bottom:10px}
+.lvl-t{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+.lvl-t small{flex-basis:100%}
+.lvl-saved{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;border-radius:999px;font-size:12.5px;font-weight:800;color:#0b5a3a;
+  background:#3ddc97;box-shadow:0 6px 14px -8px #1fae73;animation:rvUp .55s cubic-bezier(.34,1.56,.64,1);transition:opacity .5s}
+.lvl-saved svg{width:13px;height:13px}
+.lvl-saved.out{opacity:0}

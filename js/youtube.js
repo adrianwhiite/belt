@@ -5,7 +5,9 @@
 // clock, so replay lines your voice up with the video again. There's no melody to score against, so a
 // YouTube song gets the crowd's reaction and your highlights (highest note, longest note, time singing)
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
-import {liveHide,liveMount} from './live.js';
+import {offerSave} from './save.js';
+import {streakNow} from './profile.js';
+import {liveFired,liveHide,liveMount} from './live.js';
 import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
 import {S} from './state.js';
@@ -635,7 +637,9 @@ function paintDone(){
   const sa=Y.take.sa||{score:0,parts:{words:0,holds:0,clear:0},light:true};
   $('ytShare').hidden=h.quiet;$('ytScoreWhy').hidden=h.quiet;
   // the results moment: a fresh take gets the full reveal; opening a saved take just shows where it landed
-  if(!Y.take.revealed){Y.take.revealed=true;reveal($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet,onShareLevel:L=>shareLevel(L,{song:Y.name,score:sa.score,unit:'/100'})});}
+  if(!Y.take.revealed){Y.take.revealed=true;$('ytSaveBox').hidden=true;const me=Y.take;
+    reveal($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet,onShareLevel:L=>shareLevel(L,{song:Y.name,score:sa.score,unit:'/100'})})
+      .then(xp=>{if(Y&&Y.take===me)offerSave($('ytSaveBox'),{xp,quiet:h.quiet,score:sa.score,unit:'/100',song:Y.name,fire:liveFired($('ytLive')),streak:streakNow()});});}
   else if(Y.take.fromSaved)revealStatic($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet||!Y.take.sa});
   if(!h.quiet){
     $('ytScoreWhy').textContent=`Words on time ${sa.parts.words}/60 · Held notes ${sa.parts.holds}/20 · Clear singing ${sa.parts.clear}/20`;
