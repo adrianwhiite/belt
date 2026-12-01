@@ -11,7 +11,7 @@ import {liveFired,liveHide,liveMount} from './live.js';
 import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
 import {S} from './state.js';
-import {$,paintMeter,pref,setPref} from './util.js';
+import {$,paintMeter,pref,setPref,songSlug} from './util.js';
 import {DASH,songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseMic,show,stayAwake} from './audio.js';
 import {bests,buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview} from './picker.js';
@@ -778,7 +778,7 @@ setTimeout(()=>{if(window.belt)window.belt.yt={videoId,readTitle,highlights,get 
 // Share: the card with your sing-along score, and a link that opens this video in Belt for a friend to try
 $('ytShare').onclick=()=>{
   if(!Y||!Y.take||!Y.take.sa)return;const n=Y.take.sa.score;
-  shareCard(Y.take.card,`I got a sing-along score of ${n} on ${Y.name}${Y.artist?' by '+Y.artist:''}. Beat me.`,`https://letsbelt.com/?v=${Y.id}`,Y.starter?'starter':'youtube');
+  shareCard(Y.take.card,`I got a sing-along score of ${n} on ${Y.name}${Y.artist?' by '+Y.artist:''}. Beat me.`,Y.starter?`https://letsbelt.com/s/${songSlug(Y.name)}/beat/`:`https://letsbelt.com/?v=${Y.id}`,Y.starter?'starter':'youtube');
 };
 // Opened from a shared link (letsbelt.com/?v=VIDEO): straight to that song in the picker
 export function openShared(){
