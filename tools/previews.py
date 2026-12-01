@@ -2,7 +2,10 @@
 tiny static page for each starter song, so a shared link shows the song (and "Can you beat my score?") in Messages,
 WhatsApp, Instagram DMs, Slack and X. Run it again whenever the starter shelf changes:
 
-    python3 tools/previews.py
+    python3 tools/previews.py                  # from the app's built-in copy of the shelf
+    python3 tools/previews.py --from-supabase  # from the live shelf, and refresh the app's built-in copy too
+
+The nightly GitHub job (.github/workflows/previews.yml) runs the second one and commits only if something changed.
 
   og.jpg                      the site preview (letsbelt.com)
   s/<song>/index.html, og.jpg a song: "Sing Espresso by Sabrina Carpenter on Belt"
@@ -18,10 +21,34 @@ from common import serve,async_playwright,CHROME,BASE
 SITE='https://letsbelt.com'
 MAX=300_000  # WhatsApp skips preview images much bigger than this
 
-def shelf():
-    src=open(os.path.join(ROOT,'js','youtube.js'),encoding='utf-8').read()
-    block=src[src.index('const SHELF_FALLBACK=['):src.index('];',src.index('const SHELF_FALLBACK=['))]
-    return [dict(title=t,artist=a,id=y) for t,a,y in re.findall(r"title:'([^']*)',artist:'([^']*)',youtube_id:'([^']*)'",block)]
+import json,urllib.request
+YT=os.path.join(ROOT,'js','youtube.js')
+SB_URL='https://wksewqwujfrqmqliltbn.supabase.co'
+def sb_key():  # the publishable key the app already uses (public; the shelf is readable by anyone)
+    return re.search(r"SB_KEY='([^']+)'",open(os.path.join(ROOT,'js','account.js'),encoding='utf-8').read()).group(1)
+def built_in():
+    src=open(YT,encoding='utf-8').read()
+    return json.loads(src[src.index('/*shelf*/')+9:src.index('/*end shelf*/')])
+def live():
+    q='/rest/v1/starter_songs?select=id,position,title,artist,youtube_id,explicit,lyrics_offset&order=position'
+    r=urllib.request.Request(SB_URL+q,headers={'apikey':sb_key(),'Authorization':'Bearer '+sb_key()})
+    with urllib.request.urlopen(r,timeout=30) as f:rows=json.load(f)
+    rows=[x for x in rows if x.get('youtube_id')]
+    assert rows,'the live shelf came back empty; keeping the built-in copy'
+    return rows
+def keep_built_in(rows):  # write the live rows into the app's built-in copy (between the markers)
+    src=open(YT,encoding='utf-8').read();a=src.index('/*shelf*/')+9;b=src.index('/*end shelf*/')
+    new=json.dumps(rows,ensure_ascii=False,separators=(',',':'))
+    if src[a:b]!=new:open(YT,'w',encoding='utf-8').write(src[:a]+new+src[b:]);return True
+    return False
+MANIFEST=os.path.join(ROOT,'s','previews.json')
+def fingerprint(rows):
+    h=hashlib.sha1(json.dumps([[r['title'],r['artist'],r['youtube_id']] for r in rows],ensure_ascii=False).encode())
+    for f in ('js/preview.js','js/results.js','js/util.js','js/toons.js','tools/previews.py','tools/fonts/BricolageGrotesque.ttf'):
+        h.update(open(os.path.join(ROOT,f),'rb').read())
+    return h.hexdigest()[:16]
+def shelf(rows):
+    return [dict(title=r['title'],artist=r['artist'],id=r['youtube_id']) for r in rows]
 
 def page(*,url,title,desc,img,alt,go):
     e=lambda s:html.escape(s,quote=True)
@@ -66,11 +93,18 @@ def save(path,data):
     return hashlib.sha1(data).hexdigest()[:8]
 
 async def main(only=None):
-    srv=serve();songs=shelf();made=[]
+    rows=live() if FROM_SB else built_in()
+    if FROM_SB and keep_built_in(rows):print('  the app\'s built-in shelf was updated from Supabase')
+    # only re-render when something that shows in a preview changed: the shelf, or the preview design itself
+    fp=fingerprint(rows)
+    if not only and not FORCE and os.path.exists(MANIFEST) and json.load(open(MANIFEST)).get('fingerprint')==fp:
+        print('  previews are up to date');return
+    srv=serve();songs=shelf(rows);made=[]
     async with async_playwright() as pw:
         b=await pw.chromium.launch(executable_path=CHROME)
         pg=await b.new_page(viewport={'width':1200,'height':630},device_scale_factor=1)
         await pg.route('https://fonts.googleapis.com/**',lambda r:r.abort());await pg.route('https://cdn.jsdelivr.net/**',lambda r:r.abort())
+        await pg.add_init_script("(()=>{let x=20261201;Math.random=()=>((x=Math.imul(x^x>>>15,2246822507)^Math.imul(x^x>>>13,3266489909),(x^=x>>>16)>>>0)/4294967296);})()")
         await pg.goto(BASE+'/');await pg.evaluate("localStorage.clear()");await pg.reload();await pg.wait_for_timeout(600)
         await pg.add_style_tag(content="@font-face{font-family:'Bricolage Grotesque';src:url('/tools/fonts/BricolageGrotesque.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}")
         await pg.evaluate("document.fonts.load('800 100px \"Bricolage Grotesque\"')")
@@ -96,5 +130,8 @@ async def main(only=None):
     t=re.sub(r'(<meta property="og:image" content=")[^"]*(")',lambda m:m.group(1)+f'{SITE}/og.jpg?v={made[0][1]}'+m.group(2),t)
     t=re.sub(r'(<meta name="twitter:image" content=")[^"]*(")',lambda m:m.group(1)+f'{SITE}/og.jpg?v={made[0][1]}'+m.group(2),t)
     open(ix,'w',encoding='utf-8').write(t)
+    if not only:json.dump({'fingerprint':fp,'songs':[r for r,_ in made]},open(MANIFEST,'w'),indent=1)
     for r,h in made:print(f'  {r:44s} {h}')
-if __name__=='__main__':asyncio.run(main(set(sys.argv[1:]) or None))
+FROM_SB='--from-supabase' in sys.argv
+FORCE='--force' in sys.argv
+if __name__=='__main__':asyncio.run(main(set(a for a in sys.argv[1:] if not a.startswith('--')) or None))

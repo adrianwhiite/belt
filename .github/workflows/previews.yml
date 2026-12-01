@@ -1,0 +1,38 @@
+# Every night: read the starter shelf from Supabase, refresh the app's built-in copy of it, and re-render the link
+# previews (letsbelt.com/s/<song>/). Commits only when something changed, which redeploys the site.
+# Run it by hand any time from the Actions tab ("Refresh link previews" → Run workflow).
+name: Refresh link previews
+on:
+  schedule:
+    - cron: '23 10 * * *'   # 2:23 or 3:23 in the morning, Los Angeles time
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: previews
+  cancel-in-progress: false
+jobs:
+  previews:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (uses the runner's Chrome)
+        run: pip install playwright==1.49.1
+      - name: Render previews from the live shelf
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          python3 tools/previews.py --from-supabase
+          python3 tools/stamp.py
+      - name: Commit if anything changed
+        run: |
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then echo "Nothing changed."; exit 0; fi
+          git config user.name "belt-previews[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Refresh link previews from the live starter shelf"
+          git push
