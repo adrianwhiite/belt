@@ -7,7 +7,7 @@
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
 import {offerSave} from './save.js';
 import {streakNow,streakChip} from './profile.js';
-import {isChallenge,loadBoard,paintBoard,tookPart} from './challenge.js';
+import {isChallenge,loadBoard,paintBoard,rankLine,tookPart} from './challenge.js';
 import {liveFired,liveHide,liveMount} from './live.js';
 import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
@@ -15,7 +15,7 @@ import {S} from './state.js';
 import {$,paintMeter,pref,setPref,songSlug,zoomOf,quietTip} from './util.js';
 import {DASH,songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseMic,show,stayAwake} from './audio.js';
-import {bests,buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview} from './picker.js';
+import {bests,buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview,openBoardSheet} from './picker.js';
 import {getJSON,pickOwnFile} from './own-setup.js';
 import {polish} from './echo.js';
 import {parseLRC} from './own.js';
@@ -644,7 +644,13 @@ function paintDone(){
   $('ytSub').textContent=h.quiet?'Belt didn’t catch any singing, so there’s no score this time.':'Hit play to hear your take over the video.';
   $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;streakChip($('ytStreak'),!h.quiet&&!Y.take.fromSaved);
   // the weekly challenge song: the board, then again a moment later once your score has reached it
-  {const el=$('ytBoard');el.hidden=true;if(isChallenge(Y.id)&&!h.quiet&&!Y.take.fromSaved){const me=Y;loadBoard().then(l=>{if(Y===me)paintBoard(el,l,{after:true});});setTimeout(()=>loadBoard(true).then(l=>{if(Y===me)paintBoard(el,l,{after:true});}),2500);}}if(h.quiet)$('ytQuietCard').querySelector('.quiet-tip').textContent=quietTip(); // no blank boxes: a calm card with a tip and Sing again
+  {const el=$('ytBoard');el.hidden=true;
+    if(isChallenge(Y.id)&&!h.quiet&&!Y.take.fromSaved){const me=Y,paint=l=>{if(Y!==me)return;paintBoard(el,l,{after:true});
+        // right under the score, inside the score card, so it's on screen without scrolling
+        const sc=$('ytReveal').querySelector('.rv-score');if(!sc)return;let rk=$('ytReveal').querySelector('.bd-rank');
+        if(!rk){rk=document.createElement('button');rk.className='bd-rank in-rv';rk.onclick=()=>openBoardSheet(()=>$('ytAgain').click());sc.after(rk);}
+        rk.innerHTML=rankLine(l);};
+      loadBoard().then(paint);setTimeout(()=>loadBoard(true).then(paint),2500);}}if(h.quiet)$('ytQuietCard').querySelector('.quiet-tip').textContent=quietTip(); // no blank boxes: a calm card with a tip and Sing again
   $('ytHigh').textContent=h.hi!=null?noteName(h.hi):'–';
   $('ytHeld').textContent=h.held>=.3?h.held.toFixed(1)+'s':'–';
   $('ytTime').textContent=h.sung>=1?fmtLen(h.sung):'–';

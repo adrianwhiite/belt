@@ -424,11 +424,15 @@ $('welcome').addEventListener('keydown',e=>{
 
 /* The weekly challenge card at the top of the list: tap it for the board, and Sing it from there */
 function showChallenge(){loadChallenge().then(c=>{paintChallengeCard();if(c)loadBoard().then(paintChallengeCard);});}
-$('chal').onclick=async()=>{paintBoard($('boardBody'),[]);$('boardBody').innerHTML='<p class="bd-load">Loading the board…</p>';
-  $('scrim').classList.add('on');$('boardSheet').classList.add('on');paintBoard($('boardBody'),await loadBoard(true));paintChallengeCard();$('boardSing').focus();};
+// the board sheet: from the song list it sings the challenge song; from results it sings it again
+let boardAgain=null;
+export async function openBoardSheet(again){boardAgain=again||null;$('boardBody').innerHTML='<p class="bd-load">Loading the board…</p>';
+  $('scrim').classList.add('on');$('boardSheet').classList.add('on');paintBoard($('boardBody'),await loadBoard(true),{after:!!again});paintChallengeCard();
+  if(again)$('boardSing').textContent='Sing it again';$('boardSing').focus();}
+$('chal').onclick=()=>openBoardSheet();
 const closeBoard=()=>{$('boardSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');};
 $('boardClose').onclick=closeBoard;$('scrim').addEventListener('click',closeBoard);
-$('boardSing').onclick=()=>{closeBoard();const id=S.weekly&&S.weekly.id;if(!id)return;
+$('boardSing').onclick=()=>{closeBoard();if(boardAgain)return boardAgain();const id=S.weekly&&S.weekly.id;if(!id)return;
   let i=VIEW.findIndex(c=>c.yt&&c.yt.id===id);if(i<0){S.filter='ready';renderChips();renderWheel();i=VIEW.findIndex(c=>c.yt&&c.yt.id===id);}if(i<0)return;
   setFocus(i);wheel.scrollTop=i*IH;setTimeout(choose,isDesk()?0:250);};
 document.addEventListener('click',e=>{if(e.target.closest('[data-board-signin]')){closeBoard();authFor('hello');}});

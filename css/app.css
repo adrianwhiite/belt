@@ -1674,3 +1674,12 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .ch-t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch-t small i{font-style:normal;color:rgba(251,249,255,.7)}
 .bd-end{align-self:flex-start;font-size:12.5px;font-weight:700;color:rgba(251,249,255,.75);background:rgba(251,249,255,.1);padding:4px 10px;border-radius:99px;white-space:nowrap}
+
+/* the rank line under your score on the challenge song: compact, and it opens the full board */
+.bd-rank{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px 8px 8px;border-radius:16px;text-align:left;color:var(--paper);font-size:15px;font-weight:600;
+  background:linear-gradient(100deg,rgba(255,176,32,.2),rgba(155,138,255,.1));box-shadow:inset 0 0 0 1px rgba(255,210,122,.35)}
+.bd-rank[hidden]{display:none}
+.bd-ic.sm{width:30px;height:30px;border-radius:10px}.bd-ic.sm svg{width:18px;height:18px}
+.rk-t{flex:1;min-width:0;line-height:1.3}.rk-t b{font-weight:800;color:#ffd27a}.rk-t i{font-style:normal;color:rgba(251,249,255,.7);white-space:nowrap}
+.rk-go{font-size:22px;font-weight:700;color:#ffd27a}
+.bd-rank.in-rv{position:relative;margin:12px 0 2px;font-size:14px}

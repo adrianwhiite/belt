@@ -83,3 +83,10 @@ export function paintChallengeCard(){
     <span class="ch-s">${top?`<small>Top score</small><b>${top.score}</b>`:'<small>Be the first</small><b>–</b>'}</span>`;
   el.setAttribute('aria-label',`This week’s challenge: ${c.title}${top?`, top score ${top.score}`:', nobody yet'}. Show the board.`);
 }
+
+// the one-line rank under your score after singing the challenge song; tapping it opens the full board
+export function rankLine(list){
+  const c=S.weekly;if(!c)return '';const mine=list.find(r=>r.is_me),signedIn=S.user&&!S.user.is_anonymous,end=endsIn();
+  const lead=mine?`<b>#${mine.rank}</b> this week on ${esc(c.title)}`:signedIn?`On this week’s board for ${esc(c.title)}`:`Sign in to get on this week’s board`;
+  return `<span class="bd-ic sm">${TROPHY}</span><span class="rk-t">${lead}${end?` · <i>${end}</i>`:''}</span><span class="rk-go" aria-hidden="true">›</span>`;
+}
