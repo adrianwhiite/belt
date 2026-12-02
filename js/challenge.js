@@ -79,7 +79,7 @@ export function paintChallengeCard(){
   const el=$('chal');if(!el)return;const c=S.weekly;el.hidden=!c;if(!c)return;
   {const b=$('boardSing');if(b)b.textContent=`Sing ${c.title}`;}
   const top=board&&board[0]&&board.find(r=>r.rank===1);
-  el.innerHTML=`<span class="ch-ic">${TROPHY}</span><span class="ch-t"><small>This week’s challenge <i>${endsIn()}</i></small><b>${esc(c.title)}</b></span>
+  el.innerHTML=`<span class="ch-ic">${TROPHY}</span><span class="ch-t"><small>Weekly challenge<i>${endsIn()?', '+endsIn().replace(/^E/,'e'):''}</i></small><b>${esc(c.title)}</b></span>
     <span class="ch-s">${top?`<small>Top score</small><b>${top.score}</b>`:'<small>Be the first</small><b>–</b>'}</span>`;
   el.setAttribute('aria-label',`This week’s challenge: ${c.title}${top?`, top score ${top.score}`:', nobody yet'}. Show the board.`);
 }

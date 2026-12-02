@@ -14,7 +14,7 @@ async def main():
     async with async_playwright() as pw:
         b=await browser(pw)
         pg=await open_with(b,BOARD)
-        t=await pg.inner_text('#chal');c.ok('This week’s challenge' in t and 'Livin’ on a Prayer' in t and '91' in t,f'the card shows the song and the top score ({t!r})')
+        t=await pg.inner_text('#chal');c.ok('Weekly challenge, ends in' in t and 'Livin’ on a Prayer' in t and '91' in t,f'the card shows the song and the top score ({t!r})')
         await pg.click('#chal');await pg.wait_for_timeout(500)
         rows=await pg.evaluate("[...document.querySelectorAll('#boardBody .bd-r')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
         c.ok(len(rows)==3 and 'Maya R.' in rows[0] and '91' in rows[0],f'the board lists the top singers {rows}')
