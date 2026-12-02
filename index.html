@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=0701d07c03">
+<link rel="stylesheet" href="/css/app.css?v=6524705969">
 </head>
 <body>
 
@@ -287,6 +287,13 @@
     <span class="av" aria-hidden="true"><svg class="belter" id="cheerMe" data-me="1" data-mic="none" data-clap="1" viewBox="0 -4 120 140"></svg></span>
     <div class="cheer-text"><h2 class="verdict" id="verdict"></h2><p class="sub" id="sub"></p></div>
   </div>
+  <div class="mic-card" id="micCard" hidden>
+    <span class="mic-art" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="22" y="6" width="20" height="34" rx="10" fill="#fbf9ff"/><path d="M14 30a18 18 0 0 0 36 0" fill="none" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M32 48v9M22 58h20" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M27 15h10M27 22h10M27 29h10" stroke="#1d1631" stroke-opacity=".25" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+    <h3>Turn on your microphone</h3>
+    <p id="micWhy">Belt listens to score your singing. Nothing is recorded or sent anywhere unless you save a take.</p>
+    <button class="btn" id="micOn">Turn on microphone</button>
+    <p class="mic-steps" id="micSteps" hidden>Your browser has the microphone blocked for this site. Click the lock or settings icon next to the web address, allow the microphone, then tap Turn on microphone again.</p>
+  </div>
   <div class="reveal" id="resReveal"></div>
   <div class="save" id="resSave" hidden></div>
   </div>
@@ -531,7 +538,7 @@
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
   "/js/profile.js": "/js/profile.js?v=01821e7235",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=a451ef390f",
+  "/js/results.js": "/js/results.js?v=65265e2c93",
   "/js/reveal.js": "/js/reveal.js?v=b3c4a83d57",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
@@ -546,6 +553,6 @@
   "/js/youtube.js": "/js/youtube.js?v=767e17414c"
  }
 }</script>
-<script type="module" src="/js/main.js?v=4e72fcb6c4"></script>
+<script type="module" src="/js/main.js?v=4895c4b904"></script>
 </body>
 </html>

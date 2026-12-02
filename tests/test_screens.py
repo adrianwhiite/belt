@@ -10,8 +10,12 @@ async def run(pw,c,w,h,tag):
     await pg.click('#start');await pg.wait_for_timeout(500);await shot(pg,f'{tag}_ready')
     await pg.click('#readyGo');await pg.wait_for_timeout(3500);await shot(pg,f'{tag}_sing')
     await pg.click('#quit');await pg.wait_for_timeout(300);await pg.evaluate("belt.run.stopT=12");await pg.click('#qFinish')
-    await pg.wait_for_selector('#result.on',timeout=60000)
-    await pg.evaluate("belt.last.until=null;belt.last.sc.cover=.9;belt.last.sc.acc=.86;belt.showResults()");await pg.wait_for_timeout(1500);await shot(pg,f'{tag}_result')
+    await pg.wait_for_selector('#result.on',timeout=60000);await pg.wait_for_timeout(600)
+    # no microphone in this browser: no pretend score, a card to turn the mic on instead
+    c.ok(await pg.is_visible('#micCard') and not await pg.is_visible('#resReveal') and 'mic is off' in await pg.inner_text('#verdict'),f'{tag}: with the mic blocked, results ask for the mic instead of showing a made-up score')
+    await shot(pg,f'{tag}_nomic')
+    await pg.evaluate("belt.demo=false;belt.last.until=null;belt.last.sc.cover=.9;belt.last.sc.acc=.86;belt.showResults()");await pg.wait_for_timeout(1500);await shot(pg,f'{tag}_result')
+    c.ok(not await pg.is_visible('#micCard') and await pg.is_visible('#resReveal'),f'{tag}: with a mic, the score is back')
     await pg.click('#coachBtn');await pg.wait_for_timeout(500);await shot(pg,f'{tag}_breakdown')
     await pg.evaluate("belt.openMine()");await pg.wait_for_timeout(500);await shot(pg,f'{tag}_mine')
     for p in ('privacy','terms'):

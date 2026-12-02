@@ -43,7 +43,7 @@ import {openMine} from './account.js';
 
 /* ---------- Debug handle for the console and the tests: belt.current, belt.showResults() ---------- */
 window.belt={
-  get current(){return S.current},get last(){return S.last},get run(){return S.run},get ctx(){return ctx},get demo(){return S.demo},
+  get current(){return S.current},get last(){return S.last},get run(){return S.run},get ctx(){return ctx},get demo(){return S.demo},set demo(v){S.demo=v},
   get user(){return S.user},set user(v){S.user=v},get sb(){return S.sb},set sb(v){S.sb=v},
   $,SONGS,CATALOG,ensureCtx,songTime,tracksFor,fakeVoice,voiceLag,showResults,openMine,
 };

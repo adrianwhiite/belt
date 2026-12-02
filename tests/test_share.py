@@ -17,7 +17,8 @@ async def main():
         await pg.go_back();await pg.wait_for_timeout(400);c.ok((await st())['sheet']=='quitSheet','back mid-song pauses')
         await pg.click('#qKeep')
         await pg.evaluate("(()=>{window.__shared=null;navigator.canShare=()=>true;navigator.share=async d=>{window.__shared={text:d.text,url:d.url,files:(d.files||[]).length}};})()")
-        await pg.wait_for_selector('#result.on',timeout=90000);await pg.wait_for_timeout(2000)
+        await pg.wait_for_selector('#result.on',timeout=90000);await pg.wait_for_timeout(600)
+        await pg.evaluate("belt.demo=false;belt.showResults()");await pg.wait_for_timeout(1500) # this browser has no mic: score the pretend take as if it were real
         c.ok('Adrian' in await pg.evaluate("belt.$('sub').textContent"),'results compare with the challenger')
         await pg.click('#shareScore');await pg.wait_for_timeout(400);sh=await pg.evaluate("window.__shared")
         c.ok(bool(sh) and sh['files']==1 and '?c=jingle.' in sh['text'],'share sends the card and a challenge link')

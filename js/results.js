@@ -26,8 +26,11 @@ const setCoachPref=v=>{try{localStorage.setItem('belt.coach',v?'on':'off');}catc
 export function showResults(){
   // a mode can take over what happens after a song (Party shows the room's scoreboard instead of this page)
   try{const m=currentMode();if(m.onResult&&S.last&&m.onResult(S.last)===true)return;}catch(e){console.warn('belt: mode',e);}
-  const {song,sc}=S.last;track('results_viewed',{kind:song.own?'file':'built-in',score:Math.round(sc.acc*100)});
+  const {song,sc}=S.last;
   $('resSong').textContent=song.title;
+  if(S.demo)return noMic(song); // no microphone, no score: a made-up number would mean nothing
+  $('result').classList.remove('nomic');$('micCard').hidden=true;
+  track('results_viewed',{kind:song.own?'file':'built-in',score:Math.round(sc.acc*100)});
   const quiet=sc.cover<.15;
   $('verdict').textContent=quiet?'We couldn\u2019t hear you':FUN[Math.floor(Math.random()*FUN.length)];
   $('sub').textContent=quiet?'Check that the mic is allowed, then sing out a little louder.':'Hit play to hear yourself, then pick a sound.';
@@ -41,6 +44,23 @@ export function showResults(){
   reveal($('resReveal'),{score:Math.round(sc.acc*100),unit:'%',label:inKeyMode(song)?'In tune':'On pitch',quiet,onShareLevel:L=>shareLevel(L,{song:song.title,score:Math.round(sc.acc*100),unit:'%'})})
     .then(xp=>{if(S.last&&S.last.song===song)offerSave($('resSave'),{xp,quiet,score:Math.round(sc.acc*100),unit:'%',song:song.title,fire:liveFired($('singLive')),streak:streakNow()});});
 }
+// The mic was blocked, so Belt heard nothing: instead of a pretend score, one clear card that turns the mic on
+// and starts the song again. If the browser has it blocked for good, it says where to change that.
+function noMic(song){
+  track('results_viewed',{kind:song.own?'file':'built-in',nomic:true});
+  $('result').classList.add('nomic');$('micCard').hidden=false;$('micSteps').hidden=true;
+  $('verdict').textContent='Your mic is off';$('sub').textContent='Belt couldn’t hear you, so there’s no score this time.';
+  $('demoNote').classList.remove('on');$('resSave').hidden=true;$('shareScore').hidden=true;$('save').hidden=true;
+  show('result');setCoach(false,false);cheer(false);
+  try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(p=>{if(p.state==='denied')$('micSteps').hidden=false;}).catch(()=>{});}catch(e){}
+}
+$('micOn').onclick=async()=>{
+  ensureCtx();const b=$('micOn');b.disabled=true;
+  try{const ok=await getMic(!$('monitor').checked);
+    if(!ok){$('micSteps').hidden=false;return;}
+    S.demo=false;stopMix();S.current=S.last.song;S.tracks=await tracksFor(S.current);readySong();
+  }finally{b.disabled=false;}
+};
 // Sharing: a picture of your score plus a link. For Belt's own songs the link is a challenge: it opens
 // the same song for your friend with your score to beat. (Your own songs live on your device, so those just share the score.)
 const SITE='https://letsbelt.com';

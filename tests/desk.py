@@ -32,8 +32,8 @@ async def run(pw, tag, w, h, s):
     await pg.click('#pickGo'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
     await pg.click('#start'); await pg.wait_for_timeout(500); await pg.click('#readyGo'); await pg.wait_for_timeout(6500); await shot(pg, n('sing'))
     await pg.click('#quit'); await pg.wait_for_timeout(300); await pg.evaluate("belt.run.stopT=12"); await pg.click('#qFinish')
-    await pg.wait_for_selector('#result.on', timeout=60000)
-    await pg.evaluate("belt.last.until=null;belt.last.sc.cover=.9;belt.last.sc.acc=.86;belt.showResults()"); await pg.wait_for_timeout(4500); await shot(pg, n('result'))
+    await pg.wait_for_selector('#result.on', timeout=60000); await pg.wait_for_timeout(800); await shot(pg, n('nomic'))
+    await pg.evaluate("belt.demo=false;belt.last.until=null;belt.last.sc.cover=.9;belt.last.sc.acc=.86;belt.showResults()"); await pg.wait_for_timeout(4500); await shot(pg, n('result'))
     await pg.evaluate("belt.openMine()"); await pg.wait_for_timeout(1200); await shot(pg, n('mine'))
     # YouTube stage
     await pg.evaluate("belt.yt&&belt.yt.openLink?0:0"); await pg.goto(BASE + '/'); await pg.wait_for_timeout(800)
