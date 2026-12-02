@@ -30,10 +30,12 @@ export function showResults(){
   $('resSong').textContent=song.title;
   if(S.demo)return noMic(song); // no microphone, no score: a made-up number would mean nothing
   $('result').classList.remove('nomic');$('micCard').hidden=true;
+  // the mic was on but heard nothing: no blank score boxes, just a calm card with a tip and Sing again
+  {const q=S.last.sc.cover<.15;$('result').classList.toggle('quiet',q);$('quietCard').hidden=!q;}
   track('results_viewed',{kind:song.own?'file':'built-in',score:Math.round(sc.acc*100)});
   const quiet=sc.cover<.15;
-  $('verdict').textContent=quiet?'We couldn\u2019t hear you':FUN[Math.floor(Math.random()*FUN.length)];
-  $('sub').textContent=quiet?'Check that the mic is allowed, then sing out a little louder.':'Hit play to hear yourself, then pick a sound.';
+  $('verdict').textContent=quiet?'That was a quiet one':FUN[Math.floor(Math.random()*FUN.length)];
+  $('sub').textContent=quiet?'Belt didn’t catch any singing, so there’s no score this time.':'Hit play to hear yourself, then pick a sound.';
   if(!quiet&&S.challenge&&S.challenge.song===song){const me=Math.round(sc.acc*100),d=me-S.challenge.score;
     $('sub').textContent=d>0?`You beat ${S.challenge.by}’s ${S.challenge.score}%. Send it back.`:d===0?`Tied with ${S.challenge.by} at ${me}%. Go again?`:`${-d} short of ${S.challenge.by}’s ${S.challenge.score}%. Go again?`;}
   $('shareScore').hidden=quiet;S.last.card=null;if(!quiet)scoreCard().then(b=>{if(S.last&&S.last.song===song)S.last.card=b;}).catch(()=>{});
@@ -48,12 +50,13 @@ export function showResults(){
 // and starts the song again. If the browser has it blocked for good, it says where to change that.
 function noMic(song){
   track('results_viewed',{kind:song.own?'file':'built-in',nomic:true});
-  $('result').classList.add('nomic');$('micCard').hidden=false;$('micSteps').hidden=true;
+  $('result').classList.add('nomic');$('result').classList.remove('quiet');$('quietCard').hidden=true;$('micCard').hidden=false;$('micSteps').hidden=true;
   $('verdict').textContent='Your mic is off';$('sub').textContent='Belt couldn’t hear you, so there’s no score this time.';
   $('demoNote').classList.remove('on');$('resSave').hidden=true;$('shareScore').hidden=true;$('save').hidden=true;
   show('result');setCoach(false,false);cheer(false);
   try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(p=>{if(p.state==='denied')$('micSteps').hidden=false;}).catch(()=>{});}catch(e){}
 }
+$('quietAgain').onclick=()=>$('again').click();
 $('micOn').onclick=async()=>{
   ensureCtx();const b=$('micOn');b.disabled=true;
   try{const ok=await getMic(!$('monitor').checked);

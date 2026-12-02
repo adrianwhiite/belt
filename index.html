@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=2e0c0da20b">
+<link rel="stylesheet" href="/css/app.css?v=a736648b11">
 </head>
 <body>
 
@@ -217,6 +217,12 @@
       <span class="av" aria-hidden="true"><svg class="belter" id="ytCheer" data-me="1" data-mic="none" data-clap="1" viewBox="0 -4 120 140"></svg></span>
       <div class="cheer-text"><h2 class="verdict" id="ytVerdict"></h2><p class="sub" id="ytSub"></p></div>
     </div>
+    <div class="mic-card quiet-card" id="ytQuietCard" hidden>
+      <span class="mic-art quiet-art" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="24" y="10" width="16" height="28" rx="8" fill="#fbf9ff"/><path d="M16 30a16 16 0 0 0 32 0" fill="none" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M32 46v8" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M8 22c-3 5-3 11 0 16M56 22c3 5 3 11 0 16" fill="none" stroke="#fbf9ff" stroke-opacity=".6" stroke-width="3.5" stroke-linecap="round"/></svg></span>
+      <h3>Give it another go</h3>
+      <p>Hold your phone a little closer and sing out loud. Earphones help Belt hear just you.</p>
+      <button class="btn" id="ytQuietAgain">Sing again</button>
+    </div>
     <div class="reveal" id="ytReveal"></div>
     <p class="yt-why" id="ytScoreWhy"></p>
     <p class="yt-score-note" id="ytScoreNote" hidden></p>
@@ -293,6 +299,12 @@
     <p id="micWhy">Belt listens to score your singing. Nothing is recorded or sent anywhere unless you save a take.</p>
     <button class="btn" id="micOn">Turn on microphone</button>
     <p class="mic-steps" id="micSteps" hidden>Your browser has the microphone blocked for this site. Click the lock or settings icon next to the web address, allow the microphone, then tap Turn on microphone again.</p>
+  </div>
+  <div class="mic-card quiet-card" id="quietCard" hidden>
+    <span class="mic-art quiet-art" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="24" y="10" width="16" height="28" rx="8" fill="#fbf9ff"/><path d="M16 30a16 16 0 0 0 32 0" fill="none" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M32 46v8" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M8 22c-3 5-3 11 0 16M56 22c3 5 3 11 0 16" fill="none" stroke="#fbf9ff" stroke-opacity=".6" stroke-width="3.5" stroke-linecap="round"/></svg></span>
+    <h3>Give it another go</h3>
+    <p>Hold your phone a little closer and sing out loud. Earphones help Belt hear just you.</p>
+    <button class="btn" id="quietAgain">Sing again</button>
   </div>
   <div class="reveal" id="resReveal"></div>
   <div class="save" id="resSave" hidden></div>
@@ -538,7 +550,7 @@
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
   "/js/profile.js": "/js/profile.js?v=01821e7235",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=65265e2c93",
+  "/js/results.js": "/js/results.js?v=ec7a1cd46d",
   "/js/reveal.js": "/js/reveal.js?v=b3c4a83d57",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
@@ -550,7 +562,7 @@
   "/js/tv.js": "/js/tv.js?v=8b2b9d4682",
   "/js/util.js": "/js/util.js?v=572ad17b71",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=44f7a4edf9"
+  "/js/youtube.js": "/js/youtube.js?v=aecf34c6d6"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4895c4b904"></script>

@@ -334,7 +334,7 @@ export async function stage(song,take){
   cancelAnimationFrame(raf);if(Y)kill(Y.p);stopVoice();
   Y={...song,mode:'load',p:null,playing:false,ended:false,segs:[],seg:null,lastVt:-1,lt:0,lastF:performance.now(),center:57,take:take||null,
     sent:false,note:'',lv:0,recS:'',v:null,vlo:null,vhi:null,song:{notes:[],minM:51,maxM:63,own:false,nowAt:.84,span:5,trail:5,light:true,accent:colorOf(song.id)}};
-  document.documentElement.style.setProperty('--song',colorOf(song.id));
+  document.documentElement.style.setProperty('--song',colorOf(song.id));$('ytFrame').style.setProperty('--poster',`url(https://i.ytimg.com/vi/${song.id}/hqdefault.jpg)`);$('yt').classList.remove('vidplay','quiet');
   $('ytSingTitle').textContent=song.name;$('ytSingBy').textContent=song.artist||'';
   const amb=$('ytAmb');amb.onerror=()=>amb.removeAttribute('src');amb.src=`https://i.ytimg.com/vi/${song.id}/hqdefault.jpg`; // the video's own picture lights the stage
   recPill('ready');
@@ -372,7 +372,7 @@ function onError(code){
 // playing gets its own match between the phone's clock and the video's.
 function onState(s){
   if(!Y)return;
-  const was=Y.playing;Y.playing=s===1;paintPP();
+  const was=Y.playing;Y.playing=s===1;paintPP();$('yt').classList.toggle('vidplay',Y.playing); // on results the video's picture covers the player unless it's playing
   if(Y.playing&&Y.getWords)Y.getWords();
   if(Y.mode==='sing'){
     if(Y.playing&&!Y.startTracked){Y.startTracked=true;track('song_started',{kind:Y.starter?'starter':'youtube',song:Y.starter?Y.name:''});}
@@ -639,8 +639,9 @@ const device=()=>{const u=navigator.userAgent;return /iPhone|iPad|iPod/.test(u)?
 var PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/>';
 function paintDone(){
   const h=Y.take.h,crowd=CROWD.find(c=>h.crowd>=c[0])[1];
-  $('ytVerdict').textContent=h.quiet?'We couldn’t hear you':crowd;
-  $('ytSub').textContent=h.quiet?'Check that the mic is allowed, then sing out a little louder.':'Hit play to hear your take over the video.';
+  $('ytVerdict').textContent=h.quiet?'That was a quiet one':crowd;
+  $('ytSub').textContent=h.quiet?'Belt didn’t catch any singing, so there’s no score this time.':'Hit play to hear your take over the video.';
+  $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet; // no blank boxes: a calm card with a tip and Sing again
   $('ytHigh').textContent=h.hi!=null?noteName(h.hi):'–';
   $('ytHeld').textContent=h.held>=.3?h.held.toFixed(1)+'s':'–';
   $('ytTime').textContent=h.sung>=1?fmtLen(h.sung):'–';
@@ -720,6 +721,7 @@ $('ytAgain').onclick=async()=>{
   ensureCtx();const ok=await getMic(false);if(!ok){toast('Belt needs your microphone. Allow it in your browser settings.');return;}stage(song);
 };
 $('ytNew').onclick=()=>{leave();openPicker();};
+$('ytQuietAgain').onclick=()=>$('ytAgain').click();
 
 /* ---------- Hide the video: just Belt's words and your voice ---------- */
 // The video keeps playing (it's the music), it just folds away; a Play/Pause button stands in for its controls.
