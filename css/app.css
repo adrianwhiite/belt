@@ -1671,3 +1671,6 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   .chal .ch-t b{font-size:19px}
 }
 #yt .yt-res > *{flex-shrink:0} /* a long results column scrolls; nothing in it gets squashed */
+.ch-t small i{font-style:normal;color:rgba(251,249,255,.6);margin-left:6px}
+.bd-h > span:nth-child(2){flex:1}
+.bd-end{align-self:flex-start;font-size:12.5px;font-weight:700;color:rgba(251,249,255,.75);background:rgba(251,249,255,.1);padding:4px 10px;border-radius:99px;white-space:nowrap}

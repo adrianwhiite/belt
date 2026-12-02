@@ -20,6 +20,8 @@ async def main():
         c.ok(len(rows)==3 and 'Maya R.' in rows[0] and '91' in rows[0],f'the board lists the top singers {rows}')
         c.ok(await pg.is_visible('[data-board-signin]'),'signed out: a way to get on the board')
         c.ok(await pg.inner_text('#boardSing')=='Sing Livin’ on a Prayer','the sheet sings the challenge song')
+        ends=await pg.evaluate("import('/js/challenge.js').then(m=>[m.endsIn(Date.UTC(2026,10,30,12)),m.endsIn(Date.UTC(2026,11,6,10)),m.endsIn(Date.UTC(2026,11,6,23,30)),m.endsIn(Date.UTC(2026,11,7,1))])")
+        c.ok(ends==['Ends in 6 days','Ends in 14 hours','Ends in under an hour','Ending now'],f'the countdown: days, then hours on the last day {ends}')
         await shot(pg,'challenge_board');await pg.close()
         pg=await open_with(b,[])
         t=await pg.inner_text('#chal');c.ok('Be the first' in t,f'an empty week invites you to be first ({t!r})')

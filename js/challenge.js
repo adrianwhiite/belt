@@ -24,6 +24,15 @@ export async function loadBoard(force){
   try{const {data,error}=await S.sb.rpc('weekly_board',{lim:5});board=error?[]:(data||[]);boardAt=Date.now();}catch(e){board=[];}
   return board;
 }
+// when this week's challenge ends: the week runs Monday to Sunday in UTC, so it resets Sunday at 7pm Eastern (8pm in summer)
+export function endsIn(now=Date.now()){
+  const w=S.weekly&&S.weekly.week;if(!w)return '';
+  const [y,m,d]=String(w).split('-').map(Number),left=Date.UTC(y,m-1,d+7)-now;
+  if(!(left>0))return 'Ending now';
+  const h=left/36e5;if(h<1)return 'Ends in under an hour';
+  if(h<24){const n=Math.ceil(h);return `Ends in ${n} hour${n===1?'':'s'}`;}
+  const n=Math.floor(h/24);return `Ends in ${n} day${n===1?'':'s'}`;
+}
 export const isChallenge=id=>!!(S.weekly&&id&&S.weekly.id===id);
 
 // singing the challenge song in its week earns the pin, signed in or not
@@ -56,7 +65,7 @@ function rows(list,{you}={}){
 export function boardHTML(list,{after}={}){
   const c=S.weekly;if(!c)return '';
   const signedIn=S.user&&!S.user.is_anonymous,others=(list[0]&&list[0].singers)||0,mine=list.find(r=>r.is_me);
-  const head=`<div class="bd-h"><span class="bd-ic">${TROPHY}</span><span><small>This week’s challenge</small><b>${esc(c.title)}</b></span></div>`;
+  const head=`<div class="bd-h"><span class="bd-ic">${TROPHY}</span><span><small>This week’s challenge</small><b>${esc(c.title)}</b></span><span class="bd-end">${endsIn()}</span></div>`;
   if(!list.length)return head+`<div class="bd-empty"><p><b>Nobody’s on the board yet.</b> ${after?'Sign in and your score goes straight to the top.':'Sing it this week and your score goes straight to the top.'}</p></div>`+(signedIn?'':`<button class="btn bd-in" data-board-signin>Sign in to get on the board</button>`);
   const foot=!signedIn?`<button class="btn bd-in" data-board-signin>Sign in to get on the board</button>`
     :mine?`<p class="bd-foot">${mine.rank===1?'You’re at the top this week.':`You’re number ${mine.rank} of ${Math.max(others,mine.rank)}.`}</p>`
@@ -70,7 +79,7 @@ export function paintChallengeCard(){
   const el=$('chal');if(!el)return;const c=S.weekly;el.hidden=!c;if(!c)return;
   {const b=$('boardSing');if(b)b.textContent=`Sing ${c.title}`;}
   const top=board&&board[0]&&board.find(r=>r.rank===1);
-  el.innerHTML=`<span class="ch-ic">${TROPHY}</span><span class="ch-t"><small>This week’s challenge</small><b>${esc(c.title)}</b></span>
+  el.innerHTML=`<span class="ch-ic">${TROPHY}</span><span class="ch-t"><small>This week’s challenge <i>${endsIn()}</i></small><b>${esc(c.title)}</b></span>
     <span class="ch-s">${top?`<small>Top score</small><b>${top.score}</b>`:'<small>Be the first</small><b>–</b>'}</span>`;
   el.setAttribute('aria-label',`This week’s challenge: ${c.title}${top?`, top score ${top.score}`:', nobody yet'}. Show the board.`);
 }
