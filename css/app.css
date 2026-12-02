@@ -1341,8 +1341,9 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   #home .home-line{display:block;font-size:44px;font-weight:800;letter-spacing:-.035em;line-height:1.05;margin-top:16px;
     background:linear-gradient(90deg,#fff 0%,#ffd6e4 60%,#ffd27a);-webkit-background-clip:text;background-clip:text;color:transparent}
   /* the bars become part of the logo: a slim, dancing strip under the name instead of a second big graphic */
-  #home .meter{flex:none;width:400px;height:76px;gap:8px;margin:30px 0 34px;opacity:.85}
-  #home .meter i{border-radius:12px 12px 4px 4px}
+  #home .meter{display:none}
+  /* the demo sits under the name, sized to the screen so Start singing never drops below the fold */
+  #home .hdemo{display:block;position:relative;flex:none;width:440px;min-height:0;height:clamp(110px,calc(var(--lh) - 615px),260px);margin:26px 0 28px;pointer-events:none}
   #home .home-tv{display:none}
   #home .legal{grid-column:1/-1;grid-row:8;margin-top:36px}
   .home-big{display:flex;flex-direction:column;gap:14px;grid-column:2!important;grid-row:2/8;align-self:center;width:560px;padding:28px 30px 30px;border-radius:32px;position:relative;
@@ -1738,7 +1739,8 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .hd-score{position:absolute;left:0;top:0;will-change:opacity,transform}
 .hd-song{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:2px}
 .hd-num{display:flex;align-items:baseline;line-height:.86}
-.hd-num b{font-size:92px;font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums;font-variation-settings:"opsz" 96;
+.hdemo{container-type:size}
+.hd-num b{font-size:clamp(44px,28cqh,92px);font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums;font-variation-settings:"opsz" 96;
   background:linear-gradient(180deg,#fff3d6,#ffb020 55%,#ff5d8f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(255,93,143,.45))}
 .hd-num small{font-size:26px;font-weight:800;letter-spacing:-.03em;margin-left:4px;opacity:.9}
 .hd-label{display:block;font-size:15px;font-weight:700;color:var(--muted);margin-top:6px}
@@ -1751,3 +1753,29 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .hd-sparks i{position:absolute;left:0;top:0;margin:-4px 0 0 -4px;border-radius:50%;opacity:0;box-shadow:0 0 10px currentColor}
 .hd-card{position:absolute;left:50%;bottom:6px;height:calc(100% - 6px);max-height:330px;width:auto;aspect-ratio:9/16;border-radius:16px;opacity:0;
   transform-origin:50% 100%;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.14),0 0 60px -10px rgba(155,138,255,.6);will-change:transform,opacity}
+/* shorter laptops (720 to 820 tall): a smaller name and tighter gaps, so the demo stays a comfortable size */
+@media (min-width:1100px) and (min-height:620px) and (max-height:820px) and (orientation:landscape){
+  #home .mark{font-size:140px}
+  #home .home-line{font-size:38px;margin-top:12px}
+  #home .bar0{margin-bottom:8px}
+  #home .hdemo{height:clamp(150px,calc(var(--lh) - 545px),250px);margin:18px 0 20px}
+}
+
+/* Party: the room link to text friends, with Copy and Share, and one line on how turns work */
+.p-send{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-radius:20px;background:rgba(251,249,255,.07);box-shadow:inset 0 0 0 1.5px rgba(251,249,255,.12)}
+.ps-t{display:grid;gap:2px;min-width:0;flex:1}
+.ps-t small{font-size:13px;font-weight:700;color:var(--muted)}
+.ps-t b{font-size:15.5px;font-weight:800;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:all;-webkit-user-select:all}
+.ps-b{flex:none;min-height:44px;padding:0 16px;border-radius:99px;font-size:15px;font-weight:800;background:rgba(251,249,255,.12);color:var(--paper,#fbf9ff);transition:background .15s ease}
+.ps-b:hover{background:rgba(251,249,255,.2)}
+.ps-b.done{background:var(--mint,#3ddc97);color:#1d1631}
+.ps-share{background:#fbf9ff;color:#1d1631}
+.ps-share:hover{background:#fff}
+/* on phones the link gets its own full line, with Copy and Share side by side under it */
+@media (max-width:640px){
+  .p-send{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;padding:14px}
+  .ps-t{grid-column:1/-1;padding:0 2px}
+  .ps-t b{font-size:16px}
+  .ps-b:only-of-type{grid-column:1/-1}
+}
+.p-how{font-size:14px;font-weight:600;color:var(--muted);line-height:1.4;margin-top:-4px}

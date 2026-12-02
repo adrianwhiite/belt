@@ -17,7 +17,8 @@ import {MODES,renderModes} from './modes.js';
 import {qrSVG} from './qr.js';
 import {openTVSheet} from './tv.js';
 
-const LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ',MAX=8,CHEERS=['Yes!','Encore!','Sing it!','Wow'];
+const LETTERS='ABCDEFGHJKMNPQRSTUVWXYZ'; // no I, L or O (and no digits), so codes are easy to read aloud and type
+const MAX=8,CHEERS=['Yes!','Encore!','Sing it!','Wow'];
 const myId=()=>{let v=null;try{v=sessionStorage.getItem('belt.pid');if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem('belt.pid',v);}}catch(e){v=v||Math.random().toString(36).slice(2,10);}return v;};
 const me={id:myId()};
 let P=null;          // {role:'host'|'guest',code,st} once you're in a party
@@ -187,14 +188,17 @@ function view(){
   const round=`Round ${Math.min(st.round,st.rounds)} of ${st.rounds}`;
   if(st.phase==='lobby'){const join=`${location.origin}/?party=${P.code}`;
     return `<div class="p-ticket"><div class="p-spot" aria-hidden="true"></div>
-        <div class="p-tk-l"><small>Party code</small><b>${esc(P.code)}</b>${P.hasPw?'<span class="p-chip">Password on</span>':''}<button class="btn paper p-inv" id="pShare">Invite friends</button></div>
+        <div class="p-tk-l"><small>Party code</small><b>${esc(P.code)}</b>${P.hasPw?'<span class="p-chip">Password on</span>':''}</div>
         <div class="p-qr" role="img" aria-label="QR code to join party ${esc(P.code)}">${qrSVG(join)}<small>Scan to join</small></div></div>
+      <div class="p-send"><span class="ps-t"><small>Text this to friends</small><b>${esc(join.replace(/^https?:\/\//,''))}</b></span>
+        <button class="ps-b" id="pCopy">Copy</button>${navigator.share?'<button class="ps-b ps-share" id="pShare">Share</button>':''}</div>
       ${sec('Lineup',`${st.order.length} of ${MAX}`,lineup(st))}
+      <p class="p-how">Everyone sings one song per round, in this order. The host’s phone keeps score.</p>
       ${isHost?`<div class="p-opts"><span>Rounds</span><span class="p-seg">${[1,2,3].map(n=>`<button data-rounds="${n}" aria-pressed="${st.rounds===n}">${n}</button>`).join('')}</span></div>
         <div class="p-opts"><span>Lock the room</span><span class="p-seg"><button data-lock="0" aria-pressed="${!st.locked}">Open</button><button data-lock="1" aria-pressed="${!!st.locked}">Locked</button></span></div>`:''}
       <button class="p-tv" id="pTV">${TV_ICON}<span><b>Put the party on the big screen</b><small>Everyone sees who’s singing, the words and the scores.</small></span><i aria-hidden="true">›</i></button>
       ${isHost?`<button class="btn p-go" id="pStart"${st.order.length<2?' disabled':''}>${st.order.length<2?'Waiting for friends…':'Start the party'}</button>
-        <p class="p-note">Everyone picks their own song. Up to ${MAX} singers.</p>`
+`
        :`<p class="p-note">Waiting for ${esc(hostName)} to start the party.</p>`}<div class="trivia dark" id="pTrivia" aria-live="polite" hidden></div>${lost}`;}
   if(st.phase==='final'){const ids=[...st.order].sort((a,b)=>st.players[b].pts-st.players[a].pts),w=st.players[ids[0]],tie=ids[1]&&st.players[ids[1]].pts===w.pts;
     if(ids[0]===me.id&&!tie&&w.pts>0&&!P.won){P.won=true;setPref('partyWins',String(+pref('partyWins','0')+1));setTimeout(()=>pinsAfterSong(),300);}
@@ -251,8 +255,10 @@ $('partyBody').addEventListener('click',async e=>{
   if(b.id==='pTV')return openTVSheet();
   if(b.id==='pSing'){S.mode='party';return S.run&&S.run.yt?show('yt'):$('sing').classList.contains('on')||S.run?show('sing'):openPicker();}
   if(d.cheer){emit({t:'cheer',i:+d.cheer});return toast('Sent: '+CHEERS[+d.cheer]);}
-  if(b.id==='pShare'){const url=`${location.origin}/?party=${P.code}`,text=`Join my Belt party with code ${P.code}`+(P.hasPw?' (I’ll send you the password)':'');
-    try{if(navigator.share)await navigator.share({title:'Belt party',text,url});else{await navigator.clipboard.writeText(text+': '+url);toast('Invite copied');}}catch(err){}return;}
+  if(b.id==='pShare'||b.id==='pCopy'){const url=`${location.origin}/?party=${P.code}`,text=`Join my Belt party with code ${P.code}`+(P.hasPw?' (I’ll send you the password)':'');
+    if(b.id==='pShare'&&navigator.share){try{await navigator.share({title:'Belt party',text,url});}catch(err){}return;}
+    try{await navigator.clipboard.writeText(url);b.textContent='Copied';b.classList.add('done');setTimeout(()=>{if(b.isConnected){b.textContent='Copy';b.classList.remove('done');}},1800);}
+    catch(err){toast('Couldn’t copy. Press and hold the link to copy it.');}return;}
   if(!st||P.role!=='host')return;
   if(d.rounds){st.rounds=+d.rounds;return push();}
   if(d.lock){st.locked=d.lock==='1';return push();}

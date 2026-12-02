@@ -1,6 +1,6 @@
 // The home demo: what Belt does, in six silent seconds. A score counts up as the bars rise, the bars burst,
 // and the moment turns into the share card you'd send a friend (drawn by the same code as the real one).
-// Phones only (laptops keep their quiet bars). Reduced motion gets one still frame: the share card.
+// On phones and laptops; very short screens keep the bars. Reduced motion gets one still frame: the share card.
 import {$,reduceMotion} from './util.js';
 
 const LOOP=6,SCORE=87,H=[.62,.42,.96,.56,.74],COLS=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'];
@@ -54,7 +54,7 @@ async function makeCard(){
     const b=await drawCard({score:SCORE,pct:false,label:'sing-along score on',title:SONG.title,artist:SONG.artist,color:'#9b8aff',cta:'Beat me at letsbelt.com'});
     card.src=URL.createObjectURL(b);await card.decode().catch(()=>{});card.hidden=false;cardReady=true;if(reduceMotion||still)demoAt(4.2);}catch(e){console.warn('belt: demo card',e);}
 }
-const phone=()=>!matchMedia('(min-width:1100px) and (min-height:620px) and (orientation:landscape)').matches&&innerHeight>600;
+const phone=()=>innerHeight>600; // very short screens keep the bars
 let t0=0,still=false;
 function frame(now){
   requestAnimationFrame(frame);

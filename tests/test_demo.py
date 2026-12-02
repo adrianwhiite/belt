@@ -1,5 +1,4 @@
-"""The home demo on phones: a score counts up, the bars burst, and it becomes the share card. Laptops and very
-short screens keep the bars."""
+"""The home demo: a score counts up, the bars burst, and it becomes the share card. Very short screens keep the bars."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
@@ -18,9 +17,12 @@ async def main():
         c.ok(await pg.evaluate("!!document.querySelector('.hd-card').naturalWidth") and o[0]>.9 and o[1]<.05,f'then the share card takes over {o}')
         c.ok(await pg.evaluate("document.getElementById('home').scrollHeight<=innerHeight"),'everything still fits on the screen')
         await pg.close()
-        for w,h,what in [(1440,900,'laptop'),(320,568,'a very short phone')]:
+        for w,h in [(1440,900),(1280,720)]:
             pg=await page(b,w,h,1);await pg.goto(BASE+'/');await pg.wait_for_timeout(800)
-            c.ok(await pg.evaluate(VIS,'#meter') and not await pg.evaluate(VIS,'#hdemo'),f'{what}: the bars stay');c.ok(not pg.errs,'no page errors '+str(pg.errs[:3]));await pg.close()
+            r=await pg.evaluate("[document.getElementById('go').getBoundingClientRect().bottom,document.getElementById('hdemo').getBoundingClientRect().height]")
+            c.ok(await pg.evaluate(VIS,'#hdemo') and not await pg.evaluate(VIS,'#meter') and r[0]<h and r[1]>=150,f'laptop {w}x{h}: the demo, a comfortable size, with Start singing above the fold {r}');await pg.close()
+        pg=await page(b,320,568,1);await pg.goto(BASE+'/');await pg.wait_for_timeout(800)
+        c.ok(await pg.evaluate(VIS,'#meter') and not await pg.evaluate(VIS,'#hdemo'),'a very short phone: the bars stay');c.ok(not pg.errs,'no page errors '+str(pg.errs[:3]));await pg.close()
         await b.close()
     if srv:srv.terminate()
     c.done()

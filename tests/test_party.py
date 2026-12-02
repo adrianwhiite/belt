@@ -20,13 +20,14 @@ async def main():
         h,g=pgs
         c.ok(await h.locator('#modes [data-mode=party]').count()==1,'home shows a Party tile')
         await h.click('#modes [data-mode=party]');await h.fill('#pName','Hana');await h.fill('#pPw','duck');await h.click('#pGo');await h.wait_for_selector('.p-tk-l b')
-        code=await h.inner_text('.p-tk-l b');c.ok(len(code)==6,f'host gets a 6-letter code ({code})')
+        code=await h.inner_text('.p-tk-l b');c.ok(len(code)==6 and not set(code)&set('ILO01'),f'host gets a 6-letter code with no I, L, O, 0 or 1 ({code})')
         # wrong password can't find the room
         await g.click('#modes [data-mode=party]');await g.click('[data-tab=join]');await g.fill('#pName','Gus');await g.fill('#pCode',code);await g.fill('#pPw','goose');await g.click('#pGo')
         await g.wait_for_selector('.p-err',timeout=12000);c.ok('find' in await g.inner_text('.p-err'),'wrong password does not get in')
         await g.fill('#pPw','duck');await g.click('#pGo');await g.wait_for_selector('.p-tk-l b',timeout=8000)
         await h.wait_for_timeout(500);c.ok(await h.locator('.p-lineup .p-row').count()==2 and await g.locator('.p-lineup .p-row').count()==2,'both see two singers in the lobby')
         await shot(h,'party_lobby')
+        c.ok(code in await h.inner_text('.ps-t b') and await h.is_visible('#pCopy') and 'in this order' in await g.inner_text('.p-how'),'the lobby has the link to text friends, Copy, and how turns work')
         await h.click('[data-rounds="1"]');await h.click('#pStart');await g.wait_for_timeout(600)
         c.ok('picking' in (await g.inner_text('.p-stage')).lower(),'guest sees the host picking a song')
         await turn(h)
