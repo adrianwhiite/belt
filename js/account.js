@@ -4,7 +4,7 @@ import {pendingMoment,takeMoment,welcomeMoment} from './save.js';
 import {track} from './track.js';
 import {bestPerSong,flushPerformances,loadPerformances,nights,rangeOf,scoreTrend,streakPill,voiceLabel,voiceTraits,checkPins} from './profile.js';
 import {TIER,celebrate,pinActions,pinSVG} from './badges.js';
-import {$,esc,pref,reduceMotion,setPref} from './util.js';
+import {$,esc,pref,reduceMotion,setPref,isDesk} from './util.js';
 import {songTitle} from './titles.js';
 import {SONGS} from './songs.js';
 import {ctx,ensureCtx,show} from './audio.js';
@@ -146,7 +146,7 @@ function paintVoice(rows){
   const traits=voiceTraits(rows)||[],sorted=traits.slice().sort((a,b)=>b.v-a.v),best=sorted[0],work=sorted[sorted.length-1];
   const lead=best?`Your strength is ${best.k.toLowerCase()}`+(work&&work!==best&&best.v-work.v>.12?`, and ${work.k.toLowerCase()} is the one to grow.`:'.'):'';
   // the headline and one line about your voice; the chart opens on request (and stays open if you left it open)
-  const open=pref('voiceOpen','0')==='1';
+  const open=pref('voiceOpen',isDesk()?'1':'0')==='1'; // on a laptop there's room, so the chart starts open
   // the chart toggle is a small control in the card's corner, so opening and closing it doesn't add a big button to the page
   card.classList.toggle('has-chart',traits.length>0);
   card.innerHTML=`${traits.length?`<button class="v-more" id="voiceToggle" aria-expanded="${open}" aria-controls="voiceMore" aria-label="${open?'Hide':'Show'} your voice chart">${miniWeb(traits)}<span>Voice chart<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>`:''}
@@ -221,7 +221,10 @@ export async function openMine(){
   loadPerformances().then(rows=>{if(!$('mine').classList.contains('on'))return;
     paintVoice(rows);const n=nights(rows),best=bestPerSong(rows);
     $('stNights').textContent=String(n.count);$('stSongs').textContent=String(new Set(rows.map(r=>r.song_id)).size);
-    if(best.length){const cur=parseInt($('stBest').textContent)||0;$('stBest').textContent=Math.max(cur,best[0].score,...b)+'%';}
+    // best score from your history too (a new device, or after signing in): pitch scores in %, else your best sing-along out of 100
+    {const ps=rows.map(r=>r.score).filter(x=>x!=null),ss=rows.map(r=>r.singalong).filter(x=>x!=null),cur=$('stBest').textContent;
+      if(ps.length||b.length)$('stBest').textContent=Math.max(...ps,...b,parseInt(cur.endsWith('%')?cur:'0')||0)+'%';
+      else if(ss.length||ya.length)$('stBest').textContent=String(Math.max(...ss,...ya));}
     streakPill($('meStreak'),rows);
   });
   const list=$('takes');
