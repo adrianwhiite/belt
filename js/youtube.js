@@ -11,7 +11,7 @@ import {liveFired,liveHide,liveMount} from './live.js';
 import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
 import {S} from './state.js';
-import {$,paintMeter,pref,setPref,songSlug,zoomOf} from './util.js';
+import {$,paintMeter,pref,setPref,songSlug,zoomOf,quietTip} from './util.js';
 import {DASH,songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseMic,show,stayAwake} from './audio.js';
 import {bests,buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview} from './picker.js';
@@ -641,7 +641,7 @@ function paintDone(){
   const h=Y.take.h,crowd=CROWD.find(c=>h.crowd>=c[0])[1];
   $('ytVerdict').textContent=h.quiet?'That was a quiet one':crowd;
   $('ytSub').textContent=h.quiet?'Belt didn’t catch any singing, so there’s no score this time.':'Hit play to hear your take over the video.';
-  $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet; // no blank boxes: a calm card with a tip and Sing again
+  $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;if(h.quiet)$('ytQuietCard').querySelector('.quiet-tip').textContent=quietTip(); // no blank boxes: a calm card with a tip and Sing again
   $('ytHigh').textContent=h.hi!=null?noteName(h.hi):'–';
   $('ytHeld').textContent=h.held>=.3?h.held.toFixed(1)+'s':'–';
   $('ytTime').textContent=h.sung>=1?fmtLen(h.sung):'–';

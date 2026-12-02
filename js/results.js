@@ -6,7 +6,7 @@ import {reveal} from './reveal.js';
 import {track} from './track.js';
 import {currentMode} from './modes.js';
 import {CROWD,lineStatsFor} from './profile.js';
-import {$,esc,pref,reduceMotion,setPref,zoomOf} from './util.js';
+import {$,esc,pref,quietTip,reduceMotion,setPref,zoomOf} from './util.js';
 import {ctx,ensureCtx,getMic,show} from './audio.js';
 import {buildBelter,myGenre,openPicker,poseBelter} from './picker.js';
 import {inKeyMode,readySong,tracksFor} from './stage.js';
@@ -31,7 +31,7 @@ export function showResults(){
   if(S.demo)return noMic(song); // no microphone, no score: a made-up number would mean nothing
   $('result').classList.remove('nomic');$('micCard').hidden=true;
   // the mic was on but heard nothing: no blank score boxes, just a calm card with a tip and Sing again
-  {const q=S.last.sc.cover<.15;$('result').classList.toggle('quiet',q);$('quietCard').hidden=!q;}
+  {const q=S.last.sc.cover<.15;$('result').classList.toggle('quiet',q);$('quietCard').hidden=!q;if(q)$('quietCard').querySelector('.quiet-tip').textContent=quietTip();}
   track('results_viewed',{kind:song.own?'file':'built-in',score:Math.round(sc.acc*100)});
   const quiet=sc.cover<.15;
   $('verdict').textContent=quiet?'That was a quiet one':FUN[Math.floor(Math.random()*FUN.length)];

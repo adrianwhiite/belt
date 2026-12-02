@@ -26,3 +26,5 @@ export const isDesk=()=>innerWidth>=1100&&innerHeight>=620&&innerWidth>innerHeig
 function fit(){const r=document.documentElement,w=innerWidth,h=innerHeight,z=isDesk()?Math.round(Math.max(1,Math.min(3,w/1440,h/900))*100)/100:1;
   r.style.zoom=z===1?'':String(z);r.style.setProperty('--z',z);r.style.setProperty('--lw',w/z+'px');r.style.setProperty('--lh',h/z+'px');}
 fit();addEventListener('resize',fit);
+// the tip for when Belt heard nothing, in words that fit the device you're holding (or sitting at)
+export const quietTip=()=>matchMedia('(pointer:coarse)').matches?'Hold your phone a little closer and sing out loud. Earphones help Belt hear just you.':'Move a little closer to your mic and sing out loud. Earphones help Belt hear just you.';
