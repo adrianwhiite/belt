@@ -4,8 +4,8 @@ import asyncio,sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from test_youtube import FAKE_YT,singer_wav,thumb_jpg
-SHELF=[{'id':'00000000-0000-0000-0000-000000000001','position':10,'title':'Espresso','artist':'Sabrina Carpenter','youtube_id':'karaoke0001','explicit':True,'lyrics_offset':0},
-       {'id':'00000000-0000-0000-0000-000000000002','position':20,'title':'Mr. Brightside','artist':'The Killers','youtube_id':'karaoke0002','explicit':False,'lyrics_offset':0},
+SHELF=[{'id':'00000000-0000-0000-0000-000000000001','position':10,'title':'Espresso','artist':'Sabrina Carpenter','youtube_id':'karaoke0001','explicit':True,'lyrics_offset':0,'genres':['Party','New hits'],'level':3},
+       {'id':'00000000-0000-0000-0000-000000000002','position':20,'title':'Mr. Brightside','artist':'The Killers','youtube_id':'karaoke0002','explicit':False,'lyrics_offset':0,'genres':['Party'],'level':5},
        {'id':'00000000-0000-0000-0000-000000000003','position':30,'title':'Hidden Song','artist':'Nobody','youtube_id':None,'explicit':False,'lyrics_offset':0}]
 async def main():
     srv=serve();c=Check('shelf')
@@ -30,7 +30,11 @@ async def main():
         c.ok(not await pg.evaluate("document.getElementById('pick').classList.contains('no-songs')"),'no empty setlist on a first visit')
         tag=await pg.evaluate("[...document.querySelectorAll('#drum .wi')].map(r=>!!r.querySelector('.tag-x'))")
         c.ok(tag==[True,False],f'explicit songs carry a tag {tag}')
-        chips=await pg.inner_text('#chips');c.ok('Ready to sing (2)' in chips and 'Party' not in chips,f'just one chip on a first visit ({chips!r})')
+        chips=await pg.inner_text('#chips');c.ok('Ready to sing (2)' in chips and 'Party' in chips and 'New hits' in chips and 'Ballads' not in chips and 'Holiday' not in chips,f'genre chips come from the starter songs, and empty ones are hidden ({chips!r})')
+        await pg.click('#chips [data-f="New hits"]');await pg.wait_for_timeout(400)
+        nh=await pg.evaluate("[...document.querySelectorAll('#drum .wi b')].map(b=>b.textContent)");c.ok(nh==['Espresso'],f'a genre chip filters the list {nh}')
+        await pg.click('#chips [data-f=ready]');await pg.wait_for_timeout(400)
+        c.ok(await pg.inner_text('#fLvlT')=='Medium',f"starter songs show their difficulty ({await pg.inner_text('#fLvlT')})")
         await shot(pg,'shelf_first')
         await pg.click('#pickGo');await pg.wait_for_selector('#yt.on',timeout=8000)
         await pg.wait_for_function("belt.yt.session&&belt.yt.session.playing",timeout=8000);await pg.wait_for_timeout(1500)
@@ -78,7 +82,7 @@ async def main():
         await pg.evaluate("localStorage.setItem('belt.ytSongs',JSON.stringify([{id:'karaoke0003',name:'My Song',artist:'Me',kara:true,dur:40}]))")
         await pg.reload();await pg.click('#go');await pg.wait_for_timeout(1500)
         names=await pg.evaluate("[...document.querySelectorAll('#drum .wi b')].map(b=>b.textContent)")
-        c.ok(names==['My Song'],f'your songs are the list now {names}')
+        c.ok(names[:1]==['My Song'] and len(names)>1,f'your songs come first, and the starter songs stay in the list after them {names}')
         c.ok('Starter songs' in await pg.inner_text('#chips'),'and the starter songs have their own chip')
         await pg.click('#chips [data-f=Starter]');await pg.wait_for_timeout(400)
         names=await pg.evaluate("[...document.querySelectorAll('#drum .wi b')].map(b=>b.textContent)")

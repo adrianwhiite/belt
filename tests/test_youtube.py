@@ -196,7 +196,7 @@ async def main():
         await pg.click('#chips [data-f=YouTube]');await pg.wait_for_timeout(400)
         names=await pg.evaluate("[...document.querySelectorAll('#drum .wi b')].map(b=>b.textContent)")
         c.ok(names==['Test Song'],f'the YouTube chip keeps songs you’ve sung, ready to sing again {names}')
-        c.ok('Ready to sing (6)' in await pg.inner_text('#chips'),'they count as ready to sing')
+        c.ok('Ready to sing (18)' in await pg.inner_text('#chips'),'they count as ready to sing, with the 12 starter songs and the 5 test songs')
         c.ok(not pg.errs,'no page errors '+str(pg.errs[:3]));await b.close()
     if srv:srv.terminate()
     c.done()

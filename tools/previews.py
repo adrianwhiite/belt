@@ -30,7 +30,7 @@ def built_in():
     src=open(YT,encoding='utf-8').read()
     return json.loads(src[src.index('/*shelf*/')+9:src.index('/*end shelf*/')])
 def live():
-    q='/rest/v1/starter_songs?select=id,position,title,artist,youtube_id,explicit,lyrics_offset&order=position'
+    q='/rest/v1/starter_songs?select=id,position,title,artist,youtube_id,explicit,lyrics_offset,genres,level&order=position'
     r=urllib.request.Request(SB_URL+q,headers={'apikey':sb_key(),'Authorization':'Bearer '+sb_key()})
     with urllib.request.urlopen(r,timeout=30) as f:rows=json.load(f)
     rows=[x for x in rows if x.get('youtube_id')]

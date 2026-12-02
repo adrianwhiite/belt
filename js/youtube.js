@@ -102,8 +102,11 @@ function rename(me,n){
   if(saved().some(x=>x.id===me.id))remember(me);
 }
 function entry(key,make){if(!items.has(key))items.set(key,make());return items.get(key);}
+// how hard a song is: starter songs have a level set in Supabase; your own songs get one from your voice once you've sung them
+const measured=()=>{try{return JSON.parse(pref('ytLvl','{}'))||{};}catch(e){return {};}};
+function learnLevel(id,h){if(!h||h.lo==null||h.hi==null||h.sung<20)return;const r=h.hi-h.lo,l=r<=7?1:r<=9?2:r<=12?3:r<=15?4:5,m=measured();if(m[id]===l)return;m[id]=l;setPref('ytLvl',JSON.stringify(m));}
 function playable(e,song){
-  Object.assign(e.yt,song,{ok:true,state:'ok'});e.title=song.name;e.artist=song.artist||'';
+  Object.assign(e.yt,song,{ok:true,state:'ok',level:song.level||measured()[song.id]||0});e.title=song.name;e.artist=song.artist||'';
   e.meta=[song.artist||'YouTube',song.dur?fmtLen(song.dur):''].filter(Boolean).join(' · '); // like your own songs: artist · length (the YouTube mark sits in front)
   e.lvl=song.kara?'Karaoke':'With singer';e.go=`Sing ${song.name}`;e.goOff=false;e.act=null;
 }
@@ -223,14 +226,15 @@ $('addGo').onclick=async()=>{if(!addPick)return;const p=addPick;if(await singYT(
 // A copy is kept on the device for offline, and the list below covers a first visit before Supabase answers.
 // a copy of the Supabase rows (Stingray Karaoke's official channel), for a first visit before it answers.
 // tools/previews.py --from-supabase rewrites the JSON between the markers every night, so it stays current.
-const SHELF_FALLBACK=/*shelf*/[{"id":"19ad60a6-16d5-45f6-a3f1-8a967386ff83","position":10,"title":"Espresso","artist":"Sabrina Carpenter","youtube_id":"43PhCBPFNkE","explicit":true,"lyrics_offset":0},{"id":"adc9eba9-545f-4dbb-884e-bbd573cddffe","position":20,"title":"Pink Pony Club","artist":"Chappell Roan","youtube_id":"jeoa6Jdwa_A","explicit":false,"lyrics_offset":0},{"id":"407cf7ec-5746-46dc-a3bb-df3621cfe27a","position":30,"title":"drivers license","artist":"Olivia Rodrigo","youtube_id":"-WswYreb5io","explicit":true,"lyrics_offset":0},{"id":"b364b454-9d16-45a2-b89b-f71a69852277","position":40,"title":"Don’t Stop Believin’","artist":"Journey","youtube_id":"H9jyacXmVTQ","explicit":false,"lyrics_offset":0},{"id":"7f698b17-1358-45fc-b8a0-c753e6cb4080","position":50,"title":"Someone Like You","artist":"Adele","youtube_id":"9OCGGaKinQE","explicit":false,"lyrics_offset":0},{"id":"c7692f35-4e48-4b1d-9c8f-1c335fee0d1c","position":60,"title":"Shallow","artist":"Lady Gaga & Bradley Cooper","youtube_id":"E083XEZ26Cc","explicit":false,"lyrics_offset":0},{"id":"b56db84c-0b5f-4644-815e-a1b2970a649f","position":70,"title":"Dancing Queen","artist":"ABBA","youtube_id":"oSppTWQq-Ac","explicit":false,"lyrics_offset":0},{"id":"768a7ab0-f748-4441-87fe-9c26cbe9d290","position":80,"title":"Sweet Caroline","artist":"Neil Diamond","youtube_id":"-IKKC5YjjeE","explicit":false,"lyrics_offset":0},{"id":"9f9c1c40-fcc0-4321-aa1b-e49c2c523dba","position":90,"title":"Don’t Stop Me Now","artist":"Queen","youtube_id":"P3FUTrRHtVM","explicit":false,"lyrics_offset":0},{"id":"f89f27ea-602d-48d6-b924-a2ae0ee6529d","position":100,"title":"Flowers","artist":"Miley Cyrus","youtube_id":"44sUDIeocb8","explicit":false,"lyrics_offset":0},{"id":"938ead38-5a99-4e7b-8866-f8740873fe47","position":110,"title":"Birds of a Feather","artist":"Billie Eilish","youtube_id":"BHFcIej7_CU","explicit":false,"lyrics_offset":0},{"id":"f5a18b24-394f-4d20-a82b-dc6e7b2ddd17","position":120,"title":"Livin’ on a Prayer","artist":"Bon Jovi","youtube_id":"FHO6JqggbXE","explicit":false,"lyrics_offset":0}]/*end shelf*/;
+const SHELF_FALLBACK=/*shelf*/[{"id":"19ad60a6-16d5-45f6-a3f1-8a967386ff83","position":10,"title":"Espresso","artist":"Sabrina Carpenter","youtube_id":"43PhCBPFNkE","explicit":true,"lyrics_offset":0,"genres":["Party","New hits"],"level":3},{"id":"adc9eba9-545f-4dbb-884e-bbd573cddffe","position":20,"title":"Pink Pony Club","artist":"Chappell Roan","youtube_id":"jeoa6Jdwa_A","explicit":false,"lyrics_offset":0,"genres":["Party","New hits"],"level":5},{"id":"407cf7ec-5746-46dc-a3bb-df3621cfe27a","position":30,"title":"drivers license","artist":"Olivia Rodrigo","youtube_id":"-WswYreb5io","explicit":true,"lyrics_offset":0,"genres":["Ballads","New hits"],"level":3},{"id":"b364b454-9d16-45a2-b89b-f71a69852277","position":40,"title":"Don’t Stop Believin’","artist":"Journey","youtube_id":"H9jyacXmVTQ","explicit":false,"lyrics_offset":0,"genres":["Party","Classics"],"level":5},{"id":"7f698b17-1358-45fc-b8a0-c753e6cb4080","position":50,"title":"Someone Like You","artist":"Adele","youtube_id":"9OCGGaKinQE","explicit":false,"lyrics_offset":0,"genres":["Ballads"],"level":3},{"id":"c7692f35-4e48-4b1d-9c8f-1c335fee0d1c","position":60,"title":"Shallow","artist":"Lady Gaga & Bradley Cooper","youtube_id":"E083XEZ26Cc","explicit":false,"lyrics_offset":0,"genres":["Ballads"],"level":5},{"id":"b56db84c-0b5f-4644-815e-a1b2970a649f","position":70,"title":"Dancing Queen","artist":"ABBA","youtube_id":"oSppTWQq-Ac","explicit":false,"lyrics_offset":0,"genres":["Party","Classics"],"level":3},{"id":"768a7ab0-f748-4441-87fe-9c26cbe9d290","position":80,"title":"Sweet Caroline","artist":"Neil Diamond","youtube_id":"-IKKC5YjjeE","explicit":false,"lyrics_offset":0,"genres":["Party","Classics"],"level":1},{"id":"9f9c1c40-fcc0-4321-aa1b-e49c2c523dba","position":90,"title":"Don’t Stop Me Now","artist":"Queen","youtube_id":"P3FUTrRHtVM","explicit":false,"lyrics_offset":0,"genres":["Party","Classics"],"level":5},{"id":"f89f27ea-602d-48d6-b924-a2ae0ee6529d","position":100,"title":"Flowers","artist":"Miley Cyrus","youtube_id":"44sUDIeocb8","explicit":false,"lyrics_offset":0,"genres":["New hits"],"level":1},{"id":"938ead38-5a99-4e7b-8866-f8740873fe47","position":110,"title":"Birds of a Feather","artist":"Billie Eilish","youtube_id":"BHFcIej7_CU","explicit":false,"lyrics_offset":0,"genres":["Ballads","New hits"],"level":1},{"id":"f5a18b24-394f-4d20-a82b-dc6e7b2ddd17","position":120,"title":"Livin’ on a Prayer","artist":"Bon Jovi","youtube_id":"FHO6JqggbXE","explicit":false,"lyrics_offset":0,"genres":["Party","Classics"],"level":5}]/*end shelf*/;
 let shelf=[];
 const durs=()=>{try{return JSON.parse(pref('ytDur','{}'))||{};}catch(e){return {};}};
 const knownDur=id=>+durs()[id]||0;
 function learnDur(id,d){if(!(d>20))return;const m=durs();if(Math.abs((m[id]||0)-d)<1)return;m[id]=Math.round(d);setPref('ytDur',JSON.stringify(m));}
 const blocked=()=>{try{return JSON.parse(pref('shelfBlocked','[]'))||[];}catch(e){return [];}};
 const shelfFrom=rows=>{const no=blocked();return (rows||[]).filter(r=>r&&/^[A-Za-z0-9_-]{11}$/.test(r.youtube_id||'')&&r.active!==false&&!no.includes(r.youtube_id))
-  .map(r=>({sid:r.id||null,id:r.youtube_id,name:String(r.title||''),artist:String(r.artist||''),explicit:!!r.explicit,offset:+r.lyrics_offset||0,kara:true,starter:true}));};
+  .map(r=>({sid:r.id||null,id:r.youtube_id,name:String(r.title||''),artist:String(r.artist||''),explicit:!!r.explicit,offset:+r.lyrics_offset||0,kara:true,starter:true,
+    genres:Array.isArray(r.genres)?r.genres.map(String).slice(0,6):[],level:r.level>=1&&r.level<=5?+r.level:0}));};
 function useShelf(rows){shelf=shelfFrom(rows);if($('pick').classList.contains('on'))renderWheel();}
 export async function loadShelf(){
   let test=null;try{test=JSON.parse(pref('testShelf','null'));}catch(e){}
@@ -238,7 +242,7 @@ export async function loadShelf(){
   let cached=null;try{cached=JSON.parse(pref('shelf','null'));}catch(e){}
   shelf=shelfFrom(cached||SHELF_FALLBACK);
   if(!S.sb)return;
-  try{const {data,error}=await S.sb.from('starter_songs').select('id,position,title,artist,youtube_id,explicit,lyrics_offset').order('position');
+  try{const {data,error}=await S.sb.from('starter_songs').select('id,position,title,artist,youtube_id,explicit,lyrics_offset,genres,level').order('position');
     if(!error&&Array.isArray(data)){setPref('shelf',JSON.stringify(data));useShelf(data);}}catch(e){}
 }
 // Which starter songs get sung (and how they score), so the shelf can be tuned. No user or device is attached.
@@ -615,7 +619,7 @@ function finish(){
       if(!h.quiet){const b=bests(),k='yt:'+Y.id;if(!(b[k]>=sa.score)){b[k]=sa.score;setPref('best',JSON.stringify(b));}}
       if(Y.starter)logPlay(Y.sid,'finish',h.quiet?0:sa.score);
       track('song_finished',{kind:Y.starter?'starter':'youtube',song:Y.starter?Y.name:'',score:h.quiet?0:sa.score,party:party?'yes':''});
-      if(Y.dur)learnDur(Y.id,Y.dur);
+      if(Y.dur)learnDur(Y.id,Y.dur);if(!Y.starter&&!h.quiet)learnLevel(Y.id,h);
       if(h.quiet)noXP();else expectXP();
       if(!h.quiet){
         const row={song_id:'yt:'+Y.id,song_title:Y.name.slice(0,120),own:false,mode:party?'party':'youtube',score:null,singalong:sa.score,span_seconds:v?+Math.max(0,v.last-v.first).toFixed(1):0,cover:+h.cover.toFixed(3),

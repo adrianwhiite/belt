@@ -143,13 +143,18 @@ const wheel=$('wheel'),drum=$('drum'),IH=84;
 export let focusIdx=-1;let wheelRaf=0;export let VIEW=[];let rows=[];S.filter='ready';
 export const lenOf=s=>s.own?s.len:s.lastEnd-s.lead;
 const genreOf=c=>c.yt?'YouTube':c.song?(c.song.own?'Yours':GENRE[c.song.id]):null;
+// the chips a song shows under: starter songs carry their genres from Supabase; the built-in test songs have one each
+const genresOf=c=>c.yt?(c.yt.genres||[]):c.song&&!c.song.own&&GENRE[c.song.id]?[GENRE[c.song.id]]:[];
+const GENRE_ORDER=['Party','New hits','Ballads','Classics','Holiday'];
 const ytSaved=()=>S.yt?S.yt.saved():[];
 const starterSongs=()=>S.yt&&S.yt.starters?S.yt.starters():[];
 // Your own songs (files or YouTube links you added). Until there are some, the starter shelf is the list.
 const mine=()=>[...CATALOG,...ytSaved()];
 const ready=c=>!!(c.song||c.yt&&c.yt.ok); // ready to sing right now
 const levelOf=s=>{const r=(s.maxM||0)-(s.minM||0);return r<=7?1:r<=9?2:r<=12?3:r<=15?4:5;};
-const LEVELS=['Easy','Easy','Medium','Stretchy','Big range'];
+const LEVELS=['Easy','Easy','Medium','Stretchy','Big voice'];
+// a song's difficulty, 1 to 5, or 0 when Belt doesn't know yet (your own YouTube songs, until you've sung them)
+const levelFor=c=>c.song?levelOf(c.song):c.yt?(+c.yt.level||0):0;
 export const bests=()=>{try{return JSON.parse(pref('best','{}'))||{};}catch(e){return {};}};
 export function rememberTake(song,sc){
   if(sc.cover<.3)return;const b=bests(),v=Math.round(sc.acc*100);if(!(b[song.id]>=v)){b[song.id]=v;setPref('best',JSON.stringify(b));}
@@ -157,9 +162,10 @@ export function rememberTake(song,sc){
   if(ok.length>8){const hi=ok[Math.floor(ok.length*.97)];if(hi>+pref('top','0'))setPref('top',String(Math.round(hi)));}
 }
 function chipList(){const own=CATALOG.some(c=>c.song&&c.song.own);
-  const yt=ytSaved(),st=starterSongs(),has=mine().length>0;
-  if(!has)return st.length?[['ready',`Ready to sing (${st.length})`]]:[]; // first visit: just the shelf
-  return [['ready',`Ready to sing (${CATALOG.filter(c=>c.song).length+yt.length})`],['all',`All ${CATALOG.length+yt.length}`],...(own?[['Yours','Your songs']]:[]),...(yt.length?[['YouTube','YouTube']]:[]),...(st.length?[['Starter','Starter songs']]:[]),['Party','Party'],['Holiday','Holiday'],['Ballads','Ballads'],['Classics','Classics']];}
+  const yt=ytSaved(),st=starterSongs(),every=[...mine(),...st],has=mine().length>0,nReady=every.filter(ready).length;
+  const g=GENRE_ORDER.map(k=>[k,every.filter(c=>genresOf(c).includes(k)).length]).filter(([,n])=>n>0); // a chip only when it has songs
+  return [['ready',`Ready to sing (${nReady})`],...(every.length>nReady?[['all',`All ${every.length}`]]:[]),...(own?[['Yours','Your songs']]:[]),...(yt.length?[['YouTube','YouTube']]:[]),
+    ...(has&&st.length?[['Starter','Starter songs']]:[]),...g.map(([k])=>[k,k])];}
 export function renderChips(){$('chips').innerHTML=chipList().map(([f,l])=>`<button data-f="${esc(f)}" aria-pressed="${f===S.filter}">${esc(l)}</button>`).join('');}
 export function updateCounts(){renderChips();}
 let qT=0;
@@ -168,7 +174,7 @@ $('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('q').blur();}if(e.
 $('qClear').onclick=()=>{$('q').value='';query='';$('qClear').hidden=true;renderWheel(VIEW[focusIdx]);$('q').focus();};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.f===S.filter)return;const keep=VIEW[focusIdx];S.filter=b.dataset.f;renderChips();renderWheel(keep);};
 function metaOf(c){
-  if(c.yt)return (c.yt.ok?YT_ICON:'')+esc(c.meta)+(c.yt.explicit?'<span class="tag-x" title="Explicit lyrics">Explicit</span>':'');
+  if(c.yt)return (c.yt.ok?YT_ICON:'')+esc(c.meta)+(c.yt.explicit?'<span class="tag-x" title="Explicit lyrics">Explicit</span>':'')+(c.yt.ok&&!c.yt.kara?'<span class="tag-x tag-v" title="The video has the original singer in it">With singer</span>':'');
   if(!c.song)return LOCK+esc(c.artist);
   const s=c.song;return esc(s.own?(s.artist||'Your song'):GENRE[s.id])+' · '+fmtLen(lenOf(s));
 }
@@ -183,7 +189,7 @@ function near(a,b){ // edit distance within a small limit
 }
 export const hay=new Map();
 function fieldsOf(c){
-  if(!hay.has(c)){const s=c.song;hay.set(c,{name:nq(c.title+' '+(c.artist||'')),genre:nq(genreOf(c)||''),words:nq(s?s.lines.map(l=>l.text).join(' '):'')});}
+  if(!hay.has(c)){const s=c.song;hay.set(c,{name:nq(c.title+' '+(c.artist||'')),genre:nq([genreOf(c)||'',...genresOf(c)].join(' ')),words:nq(s?s.lines.map(l=>l.text).join(' '):'')});}
   return hay.get(c);
 }
 function matchScore(c,q){
@@ -202,14 +208,14 @@ function matchScore(c,q){
 let query='',welT=0;
 export function renderWheel(keep){
   const raw=$('q').value.trim(),link=S.yt&&S.yt.linkItem(raw);
-  const own=mine(),st=starterSongs(),first=!own.length,all=first?st:own;
+  const own=mine(),st=starterSongs(),first=!own.length,all=[...own,...st]; // the starter songs always stay, after yours
   // first visit: say hello once
   if(first&&pref('welcomed','0')!=='1'&&$('pick').classList.contains('on')&&!welT)welT=setTimeout(()=>{welT=0;if($('pick').classList.contains('on')&&!mine().length)openWelcome();},450);
   // nothing here at all (no shelf either, say offline on a first visit): an empty stage that says how to fill it
   const empty=!all.length&&!link;$('pick').classList.toggle('no-songs',empty);$('pick').classList.toggle('shelf',first&&!empty);
   if(empty){drum.innerHTML='';wheel.innerHTML='';rows=[];focusIdx=-1;VIEW=[];paintPreview(null);return;}
-  if(first&&S.filter!=='ready')S.filter='ready';
-  const base=S.filter==='ready'?all.filter(ready):S.filter==='all'?all:S.filter==='YouTube'?ytSaved():S.filter==='Starter'?st:all.filter(c=>genreOf(c)===S.filter);
+  if(!chipList().some(([f])=>f===S.filter))S.filter='ready'; // a chip that's gone (no songs left under it) falls back to Ready
+  const base=S.filter==='ready'?all.filter(ready):S.filter==='all'?all:S.filter==='YouTube'?ytSaved():S.filter==='Starter'?st:all.filter(c=>genresOf(c).includes(S.filter));
   if(link)VIEW=[link]; // a pasted YouTube link becomes the song
   else if(query){VIEW=base.map(c=>[c,matchScore(c,query)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}
   else{VIEW=base;if(!VIEW.length){S.filter='ready';renderChips();VIEW=all.filter(ready);}}
@@ -230,14 +236,15 @@ function rowOf(c,i){
   const s=c.song,yt=c.yt,b=bests(),best=yt?b['yt:'+yt.id]:s?b[s.id]:null;
   const len=yt?(yt.dur?fmtLen(yt.dur):''):s?fmtLen(lenOf(s)):'';
   const by=[c.artist||(yt?'YouTube':s&&s.own?'Your song':''),len].filter(Boolean).join(' · ');
-  const L=s?levelOf(s):0,lvl=yt?(c.lvl||'YouTube'):s?LEVELS[L-1]:'Locked';
-  const bars=s?`<span class="lvl">${[1,2,3,4,5].map(j=>`<i class="${j<=L?'on':''}"></i>`).join('')}</span>`:'';
+  const L=levelFor(c),lvl=L?LEVELS[L-1]:!s&&!yt?'Locked':'–';
+  const bars=L?`<span class="lvl">${[1,2,3,4,5].map(j=>`<i class="${j<=L?'on':''}"></i>`).join('')}</span>`:'';
+  const tag=yt&&yt.ok&&!yt.kara?'<span class="tag-x tag-v">With singer</span>':'';
   const mark=yt?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7.5-4.5z" fill="currentColor"/></svg>':`<b>${esc((c.title||'?').trim()[0]||'?')}</b>`;
   return `<div class="dr${!s&&!(yt&&yt.ok)?' off':''}" role="option" id="dopt${i}" data-i="${i}" aria-selected="false" style="--c:${c.color}">
-    <span class="dr-art">${mark}</span><span class="dr-t"><b>${esc(c.title)}${yt&&yt.explicit?'<span class="tag-x">Explicit</span>':''}</b><small>${esc(by)}</small></span>
+    <span class="dr-art">${mark}</span><span class="dr-t"><b>${esc(c.title)}${yt&&yt.explicit?'<span class="tag-x">Explicit</span>':''}</b><small>${esc(by)}${tag}</small></span>
     <span class="dr-l">${bars}${esc(lvl)}</span><span class="dr-b">${best!=null?best+(yt?'':'%'):'–'}</span></div>`;
 }
-function drawList(){dlist.hidden=!VIEW.length;dlist.innerHTML=VIEW.length?`<div class="dr-h" aria-hidden="true"><span></span><span>Song</span><span>Level</span><span>Best</span></div>`+VIEW.map(rowOf).join(''):'';}
+function drawList(){dlist.hidden=!VIEW.length;dlist.innerHTML=VIEW.length?`<div class="dr-h" aria-hidden="true"><span></span><span>Song</span><span>Difficulty</span><span>Best</span></div>`+VIEW.map(rowOf).join(''):'';}
 dlist.onclick=e=>{const r=e.target.closest('.dr');if(!r)return;const i=+r.dataset.i;if(i===focusIdx)choose();else{setFocus(i);wheel.scrollTop=i*IH;}};
 dlist.ondblclick=e=>{if(e.target.closest('.dr'))choose();};
 dlist.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const i=Math.max(0,Math.min(VIEW.length-1,focusIdx+(e.key==='ArrowDown'?1:-1)));setFocus(i);wheel.scrollTop=i*IH;}else if(e.key==='Enter')choose();};
@@ -247,7 +254,7 @@ function fitTitles(){rows.forEach(el=>{const b=el.firstChild;b.style.fontSize=FO
   const w=b.scrollWidth,cw=b.clientWidth;el._fit=w>cw+1?Math.max(22,Math.floor(FOCUS_PX*cw/w*10)/10):FOCUS_PX;});}
 function setFacts(c){
   {const n=$('pickNow');if(n){n.firstChild.textContent=c.title||'';n.lastChild.textContent=c.artist||'';}}
-  if(c.yt){$('fLen').textContent=c.yt.dur?fmtLen(c.yt.dur):'–';$('fLvlT').textContent=c.lvl||'YouTube';document.querySelectorAll('#fLvl i').forEach(x=>x.classList.remove('on'));const b=bests()['yt:'+c.yt.id];$('fBest').textContent=b!=null?String(b):'–';return;}
+  if(c.yt){const L=levelFor(c);$('fLen').textContent=c.yt.dur?fmtLen(c.yt.dur):'–';$('fLvlT').textContent=L?LEVELS[L-1]:'Sing to rate';document.querySelectorAll('#fLvl i').forEach((x,j)=>x.classList.toggle('on',j<L));const b=bests()['yt:'+c.yt.id];$('fBest').textContent=b!=null?String(b):'–';return;}
   const s=c.song,L=s?levelOf(s):0;
   $('fLen').textContent=s?fmtLen(lenOf(s)):'–';
   $('fLvlT').textContent=s?LEVELS[L-1]:'Locked';
