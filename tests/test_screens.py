@@ -18,7 +18,7 @@ async def run(pw,c,w,h,tag):
     c.ok(await pg.is_visible('#quietCard') and not await pg.is_visible('#resReveal') and not await pg.is_visible('#micCard'),f'{tag}: mic on but nothing heard: a calm card with Sing again, no empty score')
     await pg.evaluate("belt.demo=false;belt.last.until=null;belt.last.sc.cover=.9;belt.last.sc.acc=.86;belt.showResults()");await pg.wait_for_timeout(1500);await shot(pg,f'{tag}_result')
     c.ok(not await pg.is_visible('#micCard') and await pg.is_visible('#resReveal'),f'{tag}: with a mic, the score is back')
-    await pg.evaluate("document.getElementById('resMore').open=true");await pg.click('#coachBtn');await pg.wait_for_timeout(500);await shot(pg,f'{tag}_breakdown')
+    await pg.evaluate("document.getElementById('resStatsSec').open=true");await pg.click('#coachBtn');await pg.wait_for_timeout(500);await shot(pg,f'{tag}_breakdown')
     await pg.evaluate("belt.openMine()");await pg.wait_for_timeout(500);await shot(pg,f'{tag}_mine')
     for p in ('privacy','terms'):
         await pg.goto(f'{BASE}/{p}/');await pg.wait_for_timeout(200);await shot(pg,f'{tag}_{p}')

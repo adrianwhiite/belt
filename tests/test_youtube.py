@@ -175,7 +175,7 @@ async def main():
         await pg.wait_for_selector('#unlock.on',timeout=9000)
         c.ok(await pg.evaluate("document.getElementById('unlock').classList.contains('on')"),'a first YouTube song earns its pin right on the stage, after the results moment')
         while await pg.evaluate("document.getElementById('unlock').classList.contains('on')"):await pg.click('#uOk');await pg.wait_for_timeout(250)
-        await pg.evaluate("document.getElementById('ytMore').open=true");await pg.click('#ytPlay');await pg.wait_for_timeout(1200)
+        await pg.evaluate("document.getElementById('ytTakeSec').open=true");await pg.click('#ytPlay');await pg.wait_for_timeout(1200)
         c.ok(await pg.evaluate("belt.yt.session.playing"),'replay plays the video with your take')
         vol=await pg.evaluate("window.__players.at(-1).vol");await pg.fill('#ytBal','90');await pg.dispatch_event('#ytBal','input')
         c.ok(await pg.evaluate(f"window.__players.at(-1).vol<{vol}"),'the mix turns the video down for more you')

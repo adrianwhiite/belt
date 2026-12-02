@@ -139,6 +139,17 @@ export async function streakChip(el,counted){
   el.innerHTML=`<span class="st-fl">${FLAME}</span><span class="st-t">${streakLine(s)}</span><button class="st-sh${s.shield?'':' used'}" aria-label="${shieldLabel(s)}" title="${shieldLabel(s)}">${SHIELD}</button>`;
   el.hidden=false;
 }
+// The slim streak row on the results, every time: "Day 4 · Sing tomorrow for day 5", and the shield while this
+// week's free miss is still there. counted: this take just counted (a quiet take doesn't, but the row still shows)
+export async function streakRow(el,counted){
+  let rows=[];try{rows=await loadPerformances(1000);}catch(e){}
+  const now=new Date(),same=r=>new Date(r.created_at).toDateString()===now.toDateString();
+  if(counted&&!rows.some(same))rows=[...rows,{created_at:now.toISOString()}];
+  const s=streakOf(rows,now);if(!s.days){el.hidden=true;return s;}
+  const tail=s.today?`Sing tomorrow for day ${s.days+1}`:`Sing today for day ${s.days+1}`;
+  el.innerHTML=`<span class="st-fl">${FLAME}</span><span class="st-t"><b>Day ${s.days}</b> · ${tail}</span>${s.shield?`<button class="st-sh" aria-label="${shieldLabel(s)}" title="${shieldLabel(s)}">${SHIELD}</button>`:''}`;
+  el.hidden=false;return s;
+}
 // the pill on your profile card
 export function streakPill(el,rows){
   const s=streakOf(rows);el.hidden=!rows.length;if(!rows.length)return;

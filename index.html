@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=0aa19c5980">
+<link rel="stylesheet" href="/css/app.css?v=7a304082f2">
 </head>
 <body>
 
@@ -228,27 +228,32 @@
       <button class="btn" id="ytQuietAgain">Sing again</button>
     </div>
     <div class="reveal" id="ytReveal"></div>
+    <div class="streak-row" id="ytStreak" hidden></div>
     <div class="actions">
       <button class="btn paper" id="ytShare" hidden>Share my score</button>
       <div class="row2 small"><button class="btn glass" id="ytAgain">Sing again</button><button class="btn glass" id="ytNew">New song</button></div>
     </div>
     <div class="save" id="ytSaveBox" hidden></div>
     <div class="bd" id="ytBoard" hidden></div>
-    <details class="res-more" id="ytMore">
-      <summary><span>Details</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
+    <details class="res-more" id="ytTakeSec">
+      <summary><span>Your take</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
       <div class="more-in">
         <div class="yt-take" id="ytTake">
           <button class="play" id="ytPlay" aria-label="Play your take"><svg viewBox="0 0 24 24" id="ytPlayIcon"><path d="M8 5v14l11-7z"/></svg></button>
           <div class="bal"><label for="ytBal">Hear your take</label><input type="range" id="ytBal" min="0" max="100" value="55"><div><span>More music</span><span>More you</span></div></div>
         </div>
-        <div class="streak-chip" id="ytStreak" hidden></div>
+        <button class="btn glass" id="ytSave" hidden>Save this take</button>
+      </div>
+    </details>
+    <details class="res-more" id="ytStatsSec">
+      <summary><span>Your stats</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
+      <div class="more-in">
         <div class="rv-xp-host" id="ytXP"></div>
         <div class="yt-stats" id="ytStats">
           <div><b id="ytHigh">–</b><span>Highest note</span></div>
           <div><b id="ytHeld">–</b><span>Longest note</span></div>
           <div><b id="ytTime">–</b><span>Time singing</span></div>
         </div>
-        <button class="btn glass" id="ytSave" hidden>Save this take</button>
       </div>
     </details>
     </div>
@@ -318,6 +323,7 @@
     <button class="btn" id="quietAgain">Sing again</button>
   </div>
   <div class="reveal" id="resReveal"></div>
+  <div class="streak-row" id="resStreak" hidden></div>
   <p class="note" id="demoNote">Belt couldn’t use your microphone, so this is a pretend singer. Allow the microphone for letsbelt.com in your browser’s site settings, then sing again.</p>
   <div class="actions">
     <button class="btn paper" id="shareScore">Share my score</button>
@@ -326,15 +332,9 @@
   <div class="save" id="resSave" hidden></div>
   </div>
   <div class="res-b">
-  <details class="res-more" id="resMore">
-  <summary><span>Details</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
+  <details class="res-more" id="resTakeSec">
+  <summary><span>Your take</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
   <div class="more-in">
-  <div class="streak-chip" id="resStreak" hidden></div>
-  <div class="rv-xp-host" id="resXP"></div>
-  <div class="rstats" id="rstats">
-    <div class="rs rs-crowd"><b id="rsCrowd">–</b><span>The crowd</span></div>
-    <div class="rs rs-line" id="rsLineBox"><span>Your best line</span><b id="rsLine">–</b><em id="rsLineSub"></em></div>
-  </div>
   <div class="mytake">
     <div class="player">
       <button class="play" id="play" aria-label="Play your performance"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
@@ -359,6 +359,17 @@
       <button data-room="arena" aria-pressed="false">Arena</button>
     </div>
   </div>
+  <button class="btn glass" id="save" hidden>Save this take</button>
+  </div>
+  </details>
+  <details class="res-more" id="resStatsSec">
+  <summary><span>Your stats</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
+  <div class="more-in">
+  <div class="rv-xp-host" id="resXP"></div>
+  <div class="rstats" id="rstats">
+    <div class="rs rs-crowd"><b id="rsCrowd">–</b><span>The crowd</span><em>How a karaoke crowd would react to this take</em></div>
+    <div class="rs rs-line" id="rsLineBox"><span>Your best line</span><b id="rsLine">–</b><em id="rsLineSub"></em></div>
+  </div>
   <button class="coach-btn" id="coachBtn" aria-expanded="false">How did I do?</button>
   <div class="coach" id="coach" hidden>
     <div class="cards" id="cards"></div>
@@ -370,7 +381,6 @@
     </div>
     <button class="coach-hide" id="coachHide" aria-controls="coach">Hide breakdown</button>
   </div>
-  <button class="btn glass" id="save" hidden>Save this take</button>
   </div>
   </details>
   </div>
@@ -587,7 +597,7 @@
   "/js/demo.js": "/js/demo.js?v=3df5fce3a7",
   "/js/echo.js": "/js/echo.js?v=3b496985a0",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
-  "/js/hilite.js": "/js/hilite.js?v=b752569d55",
+  "/js/hilite.js": "/js/hilite.js?v=cda2726c64",
   "/js/install.js": "/js/install.js?v=b230c7fc05",
   "/js/listen.js": "/js/listen.js?v=9c692c4b3d",
   "/js/live.js": "/js/live.js?v=6830f1988a",
@@ -598,9 +608,9 @@
   "/js/party.js": "/js/party.js?v=543ddf4fbd",
   "/js/picker.js": "/js/picker.js?v=8caff01033",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
-  "/js/profile.js": "/js/profile.js?v=69694b97f5",
+  "/js/profile.js": "/js/profile.js?v=0c4c565d0f",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=62fe868154",
+  "/js/results.js": "/js/results.js?v=bd93f78f0e",
   "/js/reveal.js": "/js/reveal.js?v=d25ea2987d",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
@@ -613,7 +623,7 @@
   "/js/tv.js": "/js/tv.js?v=8b2b9d4682",
   "/js/util.js": "/js/util.js?v=bcb2afc34b",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=7d82d4fd0d"
+  "/js/youtube.js": "/js/youtube.js?v=c4d836f46d"
  }
 }</script>
 <script type="module" src="/js/main.js?v=33c32bbbdc"></script>

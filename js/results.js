@@ -2,7 +2,7 @@ import {S} from './state.js';
 import {offerInstall} from './install.js';
 import {offerSave} from './save.js';
 import {liveFired} from './live.js';
-import {streakChip,streakNow} from './profile.js';
+import {streakRow,streakNow} from './profile.js';
 import {reveal} from './reveal.js';
 import {hiIcons,makeHilite} from './hilite.js';
 import {celebrate,pinSVG} from './badges.js';
@@ -36,7 +36,7 @@ export function showResults(){
   $('result').classList.remove('nomic');$('micCard').hidden=true;
   // the mic was on but heard nothing: no blank score boxes, just a calm card with a tip and Sing again
   {const q=S.last.sc.cover<.15;$('result').classList.toggle('quiet',q);$('quietCard').hidden=!q;if(q)$('quietCard').querySelector('.quiet-tip').textContent=quietTip();}
-  streakChip($('resStreak'),S.last.sc.cover>=.15&&!S.last.saved); // a fresh take that counts keeps the streak going
+  streakRow($('resStreak'),S.last.sc.cover>=.15&&!S.last.saved); // a fresh take that counts keeps the streak going; the row shows either way
   track('results_viewed',{kind:song.own?'file':'built-in',score:Math.round(sc.acc*100)});
   const quiet=sc.cover<.15;
   $('verdict').textContent=quiet?'That was a quiet one':FUN[Math.floor(Math.random()*FUN.length)];
@@ -44,8 +44,8 @@ export function showResults(){
   if(!quiet&&S.challenge&&S.challenge.song===song){const me=Math.round(sc.acc*100),d=me-S.challenge.score;
     $('sub').textContent=d>0?`You beat ${S.challenge.by}’s ${S.challenge.score}%. Send it back.`:d===0?`Tied with ${S.challenge.by} at ${me}%. Go again?`:`${-d} short of ${S.challenge.by}’s ${S.challenge.score}%. Go again?`;}
   $('sub').hidden=!$('sub').textContent;
-  // Details: closed on a phone; on a laptop there's room, so it starts open beside the score
-  $('resMore').open=isDesk();
+  // Your take and Your stats: closed on a phone; on a laptop there's room, so they start open beside the score
+  ['resTakeSec','resStatsSec'].forEach(i=>$(i).open=isDesk());
   $('shareScore').hidden=quiet;S.last.card=null;if(!quiet)scoreCard().then(b=>{if(S.last&&S.last.song===song)S.last.card=b;}).catch(()=>{});
   $('demoNote').classList.toggle('on',S.demo);
   setSaveState();
@@ -56,14 +56,13 @@ export function showResults(){
   if(hi){const onPins=e=>{if(S.last!==take)return removeEventListener('belt:pins',onPins);const p=(e.detail||[])[0];
       hi.set('pin',p?{icon:pinSVG(p,{size:28}),html:`<b>New pin:</b> ${esc(p.name)}${e.detail.length>1?` and ${e.detail.length-1} more`:''}`,open:()=>celebrate(e.detail,{view:true})}:null);};
     addEventListener('belt:pins',onPins);
-    const streak=()=>{if(S.last!==take)return;const d=streakNow();hi.set('streak',d>=2?{icon:hiIcons.flame,html:`<b>${d}-day streak.</b> Sing tomorrow to keep it.`}:null);};
-    streak();setTimeout(streak,3000);}
+}
   reveal($('resReveal'),{score:Math.round(sc.acc*100),unit:'%',label:inKeyMode(song)?'In tune':'On pitch',quiet,xpHost:$('resXP'),
     onXP:xp=>{if(hi&&xp&&xp.after.n>xp.before.n)hi.set('level',{icon:hiIcons.level(xp.after.n),html:`<b>Level up!</b> You’re now ${esc(xp.after.name)}`});},
     onShareLevel:L=>shareLevel(L,{song:song.title,score:Math.round(sc.acc*100),unit:'%'})})
     .then(xp=>{if(S.last&&S.last.song===song){offerSave($('resSave'),{xp,quiet,score:Math.round(sc.acc*100),unit:'%',song:song.title,fire:liveFired($('singLive')),streak:streakNow()});offerInstall($('resSave'),{quiet});}});
 }
-function openResMore(k){const d=$('resMore');d.open=true;const t=k==='level'?$('resXP'):k==='streak'?$('resStreak'):d;
+function openResMore(k){const d=$('resStatsSec');d.open=true;const t=k==='level'?$('resXP'):d;
   setTimeout(()=>t.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'}),60);}
 // The mic was blocked, so Belt heard nothing: instead of a pretend score, one clear card that turns the mic on
 // and starts the song again. If the browser has it blocked for good, it says where to change that.

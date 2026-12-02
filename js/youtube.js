@@ -7,7 +7,7 @@
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
 import {offerInstall} from './install.js';
 import {offerSave} from './save.js';
-import {streakNow,streakChip} from './profile.js';
+import {streakNow,streakRow} from './profile.js';
 import {isChallenge,loadBoard,rankLine,tookPart} from './challenge.js';
 import {hiIcons,makeHilite} from './hilite.js';
 import {celebrate,pinSVG} from './badges.js';
@@ -23,7 +23,7 @@ import {getJSON,pickOwnFile} from './own-setup.js';
 import {polish,speakerClean} from './echo.js';
 import {heardSpeaker,micFor,speakerTip} from './listen.js';
 import {parseLRC} from './own.js';
-import {esc} from './util.js';
+import {esc,isDesk} from './util.js';
 import {btTip,drawLane,livePitch,pinsAfterSong} from './stage.js';
 import {authFor,kv,toast,toWav,uploadTake} from './account.js';
 import {CROWD,recordPerformance} from './profile.js';
@@ -668,14 +668,15 @@ const device=()=>{const u=navigator.userAgent;return /iPhone|iPad|iPod/.test(u)?
 /* ---------- After the song: the crowd, your highlights, and your take over the video ---------- */
 var PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/>';
 // Details: opens, and brings the part the highlight was about into view
-function openMore(k){const d=$('ytMore');d.open=true;const t=k==='level'?$('ytXP'):k==='streak'?$('ytStreak'):d;
+function openMore(k){const d=$('ytStatsSec');d.open=true;const t=k==='level'?$('ytXP'):d;
   setTimeout(()=>t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'}),60);}
 function paintDone(){
   const h=Y.take.h,crowd=CROWD.find(c=>h.crowd>=c[0])[1];
   $('ytVerdict').textContent=h.quiet?'That was a quiet one':crowd;
   $('ytSub').textContent=h.quiet?'Belt didn’t catch any singing, so there’s no score this time.':'';$('ytSub').hidden=!h.quiet;
-  $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;streakChip($('ytStreak'),!h.quiet&&!Y.take.fromSaved);
-  $('ytMore').open=false;$('ytMore').querySelectorAll('.bd-rank').forEach(x=>x.remove());$('ytBoard').hidden=true;
+  $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;streakRow($('ytStreak'),!h.quiet&&!Y.take.fromSaved);
+  // Your take and Your stats: closed on a phone, open on a laptop where there's room
+  ['ytTakeSec','ytStatsSec'].forEach(i=>$(i).open=isDesk());$('ytStatsSec').querySelectorAll('.bd-rank').forEach(x=>x.remove());$('ytBoard').hidden=true;
   // one line under the score: the most important new thing (see hilite.js); the rest waits in Details
   const fresh=!h.quiet&&!Y.take.fromSaved,me=Y,hi=Y.take.hi=fresh?makeHilite($('ytReveal'),{onOpen:k=>openMore(k)}):null;
   if(hi){
@@ -684,14 +685,12 @@ function paintDone(){
         if(Y.take.speaker&&!$('ytReveal').querySelector('.rv-note')){const n=document.createElement('p');n.className='rv-note';n.textContent='Sing with headphones to get on the board.';const sc=$('ytReveal').querySelector('.rv-score');if(sc)sc.after(n);}
         hi.set('rank',mine&&mine.rank>1?{icon:hiIcons.trophy,html:rankLine(l).replace(/<span class="bd-ic[^]*?<\/span>|<span class="rk-go"[^]*?<\/span>/g,''),open}:null);
         // whatever the line shows, your place on the board is also in Details
-        let rk=$('ytMore').querySelector('.bd-rank');if(!rk){rk=document.createElement('button');rk.className='bd-rank';rk.onclick=open;$('ytMore').querySelector('.more-in').prepend(rk);}
+        let rk=$('ytStatsSec').querySelector('.bd-rank');if(!rk){rk=document.createElement('button');rk.className='bd-rank';rk.onclick=open;$('ytStatsSec').querySelector('.more-in').append(rk);}
         rk.innerHTML=rankLine(l);};
       loadBoard().then(paint);setTimeout(()=>loadBoard(true).then(paint),2500);}
     const onPins=e=>{if(!Y||!Y.take||Y.take.hi!==hi)return removeEventListener('belt:pins',onPins);const p=(e.detail||[])[0];
       hi.set('pin',p?{icon:pinSVG(p,{size:28}),html:`<b>New pin:</b> ${esc(p.name)}${e.detail.length>1?` and ${e.detail.length-1} more`:''}`,open:()=>celebrate(e.detail,{view:true})}:null);};
     addEventListener('belt:pins',onPins);
-    const streak=()=>{const d=streakNow();hi.set('streak',d>=2?{icon:hiIcons.flame,html:`<b>${d}-day streak.</b> Sing tomorrow to keep it.`}:null);};
-    streak();setTimeout(streak,3000);
   }
   if(h.quiet)$('ytQuietCard').querySelector('.quiet-tip').textContent=quietTip(); // no blank boxes: a calm card with a tip and Sing again
   $('ytHigh').textContent=h.hi!=null?noteName(h.hi):'–';

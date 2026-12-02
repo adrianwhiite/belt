@@ -1,12 +1,13 @@
 // The one line under the score: the single most important new thing from this song, in this order:
-// #1 on the weekly challenge, a level up, a new pin, your place on the challenge board, your streak.
+// #1 on the weekly challenge, a level up, a new pin, your place on the challenge board. (Your streak has its own
+// row right under the score card, every time, so it's never repeated here.)
 // Each arrives when it's known (the board, the XP, the pins), and the line shows whichever ranks highest.
 // Tapping it opens what it's about. Everything else waits in Details.
 import {esc} from './util.js';
 import {FLAME} from './streak.js';
 
 const TROPHY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0z"/><path d="M7 5H4.5v1.5A3.5 3.5 0 0 0 8 10M17 5h2.5v1.5A3.5 3.5 0 0 1 16 10M12 12v4M8.5 20h7M10 16h4v4h-4z"/></svg>';
-const ORDER=['top','level','pin','rank','streak'];
+const ORDER=['top','level','pin','rank'];
 
 export function makeHilite(card,{onOpen}={}){
   const have={};let el=null,shown='';
