@@ -1132,7 +1132,13 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .reveal.pop .rv-bars i{animation:rvBar 1.1s cubic-bezier(.34,1.56,.64,1) forwards}
 .reveal.pop .rv-bars i:nth-child(2){animation-delay:.06s}.reveal.pop .rv-bars i:nth-child(3){animation-delay:.12s}
 .reveal.pop .rv-bars i:nth-child(4){animation-delay:.18s}.reveal.pop .rv-bars i:nth-child(5){animation-delay:.24s}
-@keyframes rvBar{0%{opacity:.95;transform:scaleY(.05)}55%{opacity:.95;transform:scaleY(1.08)}100%{opacity:.32;transform:scaleY(1)}}
+@keyframes rvBar{0%{opacity:.95;transform:scaleY(.05)}55%{opacity:1;transform:scaleY(1.08)}100%{opacity:.9;transform:scaleY(1)}}
+/* after the burst the bars stay lit, like the stage lights after a big finish: a soft top shine, a glow on the floor, a slow breath */
+.rv-bars i{background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 35%);box-shadow:0 0 22px -4px var(--c)}
+.reveal.pop .rv-bars i{animation:rvBar 1.1s cubic-bezier(.34,1.56,.64,1) forwards,rvBreath 3.2s 1.4s ease-in-out infinite alternate}
+.reveal.pop .rv-bars i:nth-child(2){animation-delay:.06s,1.7s}.reveal.pop .rv-bars i:nth-child(3){animation-delay:.12s,2s}
+.reveal.pop .rv-bars i:nth-child(4){animation-delay:.18s,1.55s}.reveal.pop .rv-bars i:nth-child(5){animation-delay:.24s,1.85s}
+@keyframes rvBreath{from{opacity:.9;transform:scaleY(1)}to{opacity:.9;transform:scaleY(.9)}}
 .rv-score{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:4px}
 .rv-num{font-size:96px;font-weight:800;letter-spacing:-.065em;line-height:.88;font-variant-numeric:tabular-nums}
 .rv-score small{font-size:34px;font-weight:800;letter-spacing:-.04em;opacity:.85}
@@ -1156,7 +1162,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .reveal.up .rv-badge{animation:rvUp .6s cubic-bezier(.34,1.56,.64,1)}
 .reveal.up .rv-kicker{color:#ffd27a;opacity:1}
 @keyframes rvUp{0%{transform:rotate(-5deg) scale(.6)}60%{transform:rotate(6deg) scale(1.25)}100%{transform:rotate(-5deg) scale(1)}}
-@media (prefers-reduced-motion: reduce){.reveal.pop .rv-bars i{animation:none;opacity:.32;transform:none}.reveal.up .rv-badge{animation:none}}
+@media (prefers-reduced-motion: reduce){.reveal.pop .rv-bars i{animation:none;opacity:.9;transform:none}.reveal.up .rv-badge{animation:none}}
 .yt-why{font-size:13.5px;font-weight:600;opacity:.75;line-height:1.4;margin:0 0 4px}
 .yt-why[hidden]{display:none}
 .rstats .rs-crowd{grid-column:1/-1}
@@ -1450,6 +1456,15 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   .v-empty-art .web text{fill:rgba(217,211,240,.65)}
   .v-empty-art .av{position:absolute;left:50%;top:50.5%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#e9e3ff);overflow:hidden;box-shadow:0 0 0 3px var(--mint),0 0 34px -2px rgba(61,220,151,.7);display:grid;place-items:end center}
   .v-empty-art .av svg{width:64px;height:64px}
+
+
+  /* Sheets become dialogs in the middle of the screen: a bottom sheet is a phone gesture, not a laptop one */
+  .sheet{top:0;bottom:0;left:0;right:0;height:fit-content;margin:auto;width:calc(100% - 80px);max-width:580px;max-height:calc(var(--lh) - 80px);border-radius:32px;padding:32px 32px 30px;gap:16px;
+    opacity:0;visibility:hidden;pointer-events:none;transform:translateY(28px) scale(.97);box-shadow:0 50px 120px -30px rgba(10,6,22,.75),0 0 0 1px rgba(255,255,255,.4) inset;
+    transition:transform .3s cubic-bezier(.2,.9,.25,1.05),opacity .2s ease,visibility 0s linear .3s}
+  .sheet.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:transform .3s cubic-bezier(.2,.9,.25,1.05),opacity .2s ease}
+  .sheet h3{font-size:38px}
+  .scrim{background:rgba(10,6,22,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 
   /* Singing a built-in song: wide, centred, words you can read from the sofa */
   #sing > *{max-width:1120px}
