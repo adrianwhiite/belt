@@ -265,11 +265,12 @@ function paintWheel(){
   wheelRaf=0;const pos=wheel.scrollTop/IH;
   rows.forEach((el,i)=>{const d=i-pos,a=Math.abs(d),b=el.firstChild;
     if(a>3.4){el.style.opacity=0;return;}
-    const deg=-d*30;
+    const deg=-d*20; // a gentle curve: the next two rows face you almost square-on
     el.style.transform=reduceMotion?`translateY(${(d*IH).toFixed(1)}px)`:`rotateX(${deg.toFixed(2)}deg)`;
-    el.style.opacity=(reduceMotion?Math.max(0,1-a*.35):(a>2.9?0:Math.max(0,Math.cos(Math.min(89,Math.abs(deg))*Math.PI/180))*Math.max(.25,1-a*.25))).toFixed(3);
+    // the next two songs either side stay clearly readable, so it's obvious there's more to scroll; only then do they fade
+    el.style.opacity=(a<=2?1-a*.18:Math.max(0,.64-(a-2)*.6)).toFixed(3);
     const fit=el._fit||FOCUS_PX,lo=Math.min(REST_PX,fit);b.style.fontSize=(lo+Math.max(0,1-a)*(fit-lo)).toFixed(1)+'px';
-    b.style.fontVariationSettings=`"wght" ${Math.round(800-Math.min(1,a)*520)}, "opsz" 96`;
+    b.style.fontVariationSettings=`"wght" ${Math.round(800-Math.min(1,a)*240)}, "opsz" 96`;
   });
   if(!isDesk())setFocus(Math.max(0,Math.min(VIEW.length-1,Math.round(pos))));
 }
