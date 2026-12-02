@@ -10,25 +10,25 @@ let board=null,boardAt=0;
 const testJSON=k=>{try{const v=pref(k,'');return v?JSON.parse(v):null;}catch(e){return null;}};
 
 export async function loadChallenge(){
-  const t=testJSON('testChallenge');if(t){S.challenge=t;return t;}
+  const t=testJSON('testChallenge');if(t){S.weekly=t;return t;}
   if(!S.sb||!S.sb.rpc)return null;
   try{const {data,error}=await S.sb.rpc('current_challenge');const c=!error&&data&&data[0];
-    S.challenge=c&&c.youtube_id?{week:c.week_start,id:c.youtube_id,title:c.title||'',artist:c.artist||''}:null;}
-  catch(e){S.challenge=null;}
-  return S.challenge;
+    S.weekly=c&&c.youtube_id?{week:c.week_start,id:c.youtube_id,title:c.title||'',artist:c.artist||''}:null;}
+  catch(e){S.weekly=null;}
+  return S.weekly;
 }
 export async function loadBoard(force){
   const t=testJSON('testBoard');if(t){board=t;return t;}
-  if(!S.sb||!S.sb.rpc||!S.challenge)return [];
+  if(!S.sb||!S.sb.rpc||!S.weekly)return [];
   if(!force&&board&&Date.now()-boardAt<60000)return board;
   try{const {data,error}=await S.sb.rpc('weekly_board',{lim:5});board=error?[]:(data||[]);boardAt=Date.now();}catch(e){board=[];}
   return board;
 }
-export const isChallenge=id=>!!(S.challenge&&id&&S.challenge.id===id);
+export const isChallenge=id=>!!(S.weekly&&id&&S.weekly.id===id);
 
 // singing the challenge song in its week earns the pin, signed in or not
 export function tookPart(){
-  if(!S.challenge)return;const w=S.challenge.week;let a=[];try{a=JSON.parse(pref('challengeWeeks','[]'))||[];}catch(e){}
+  if(!S.weekly)return;const w=S.weekly.week;let a=[];try{a=JSON.parse(pref('challengeWeeks','[]'))||[];}catch(e){}
   if(!a.includes(w)){a.push(w);setPref('challengeWeeks',JSON.stringify(a.slice(-60)));track('challenge_sung',{week:w});}
 }
 
@@ -54,7 +54,7 @@ function rows(list,{you}={}){
 }
 // the whole board card: on results, and in the sheet from the song list
 export function boardHTML(list,{after}={}){
-  const c=S.challenge;if(!c)return '';
+  const c=S.weekly;if(!c)return '';
   const signedIn=S.user&&!S.user.is_anonymous,others=(list[0]&&list[0].singers)||0,mine=list.find(r=>r.is_me);
   const head=`<div class="bd-h"><span class="bd-ic">${TROPHY}</span><span><small>This week’s challenge</small><b>${esc(c.title)}</b></span></div>`;
   if(!list.length)return head+`<div class="bd-empty"><p><b>Nobody’s on the board yet.</b> ${after?'Sign in and your score goes straight to the top.':'Sing it this week and your score goes straight to the top.'}</p></div>`+(signedIn?'':`<button class="btn bd-in" data-board-signin>Sign in to get on the board</button>`);
@@ -67,7 +67,7 @@ export function paintBoard(el,list,opts){el.innerHTML=boardHTML(list,opts);el.hi
 
 // the card at the top of the song list
 export function paintChallengeCard(){
-  const el=$('chal');if(!el)return;const c=S.challenge;el.hidden=!c;if(!c)return;
+  const el=$('chal');if(!el)return;const c=S.weekly;el.hidden=!c;if(!c)return;
   {const b=$('boardSing');if(b)b.textContent=`Sing ${c.title}`;}
   const top=board&&board[0]&&board.find(r=>r.rank===1);
   el.innerHTML=`<span class="ch-ic">${TROPHY}</span><span class="ch-t"><small>This week’s challenge</small><b>${esc(c.title)}</b></span>

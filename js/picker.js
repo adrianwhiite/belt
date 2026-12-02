@@ -428,7 +428,7 @@ $('chal').onclick=async()=>{paintBoard($('boardBody'),[]);$('boardBody').innerHT
   $('scrim').classList.add('on');$('boardSheet').classList.add('on');paintBoard($('boardBody'),await loadBoard(true));paintChallengeCard();$('boardSing').focus();};
 const closeBoard=()=>{$('boardSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');};
 $('boardClose').onclick=closeBoard;$('scrim').addEventListener('click',closeBoard);
-$('boardSing').onclick=()=>{closeBoard();const id=S.challenge&&S.challenge.id;if(!id)return;
+$('boardSing').onclick=()=>{closeBoard();const id=S.weekly&&S.weekly.id;if(!id)return;
   let i=VIEW.findIndex(c=>c.yt&&c.yt.id===id);if(i<0){S.filter='ready';renderChips();renderWheel();i=VIEW.findIndex(c=>c.yt&&c.yt.id===id);}if(i<0)return;
   setFocus(i);wheel.scrollTop=i*IH;setTimeout(choose,isDesk()?0:250);};
 document.addEventListener('click',e=>{if(e.target.closest('[data-board-signin]')){closeBoard();authFor('hello');}});

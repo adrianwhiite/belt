@@ -33,6 +33,8 @@ async def main():
         b=await pw.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required','--use-fake-ui-for-media-stream',
             '--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+singer_wav()])
         pg=await page(b);await pg.add_init_script(FAKE_YT);await pg.add_init_script(FAKE_SB)
+        # a fixed afternoon, so time-of-day pins (Night owl, Shower singer) can't add surprise XP and a level-up
+        import datetime;await pg.clock.install(time=datetime.datetime.now().replace(hour=15,minute=0,second=0))
         await pg.route('https://www.youtube.com/**',lambda r:r.abort());await pg.route('https://accounts.google.com/**',lambda r:r.abort())
         lrc={'trackName':'Espresso','artistName':'Sabrina Carpenter','duration':40,'instrumental':False,
              'syncedLyrics':'\n'.join(f'[00:{t:02d}.00]Line number {i+1} of the song' for i,t in enumerate(range(1,15,2))),'plainLyrics':'x'}
