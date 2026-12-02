@@ -6,6 +6,7 @@ import {PV_LEN,cache,ctx,ensureCtx,pv,show} from './audio.js';
 import {openSheet,tracksFor} from './stage.js';
 import {SONG_BY_ID,authFor,openMine} from './account.js';
 import {loadBoard,loadChallenge,paintBoard,paintChallengeCard} from './challenge.js';
+import {artOf,tileSVG} from './art.js';
 
 /* ---------- Belters: the singer avatars. Rounded shapes, genres, always on light paper ---------- */
 export const INK='#1d1631';
@@ -240,7 +241,7 @@ function rowOf(c,i){
   const L=levelFor(c),lvl=L?LEVELS[L-1]:!s&&!yt?'Locked':'–';
   const bars=L?`<span class="lvl">${[1,2,3,4,5].map(j=>`<i class="${j<=L?'on':''}"></i>`).join('')}</span>`:'';
   const tag=yt&&yt.ok&&!yt.kara?'<span class="tag-x tag-v">With singer</span>':'';
-  const mark=yt?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7.5-4.5z" fill="currentColor"/></svg>':`<b>${esc((c.title||'?').trim()[0]||'?')}</b>`;
+  const mark=tileSVG(c);
   return `<div class="dr${!s&&!(yt&&yt.ok)?' off':''}" role="option" id="dopt${i}" data-i="${i}" aria-selected="false" style="--c:${c.color}">
     <span class="dr-art">${mark}</span><span class="dr-t"><b>${esc(c.title)}${yt&&yt.explicit?'<span class="tag-x">Explicit</span>':''}</b><small>${esc(by)}${tag}</small></span>
     <span class="dr-l">${bars}${esc(lvl)}</span><span class="dr-b">${best!=null?best+(yt?'':'%'):'–'}</span></div>`;
@@ -309,8 +310,14 @@ const DWELL=650,SETTLE=150;
 const pvMuted=()=>pref('pvOff','0')==='1';
 function paintPreview(c){
   const d=$('preview'),ok=!!(c&&c.song);
-  if(ok||c&&c.yt&&c.yt.ok){const t=c.title.length>24?c.title.slice(0,23)+'…':c.title,el=$('recTitle');el.textContent=t;
-    el.setAttribute('font-size',Math.max(5.2,Math.min(9,74/(t.length*.6))).toFixed(1));$('pick').style.setProperty('--glow',glowOf(c.color));}
+  const art=c&&(ok||c.yt&&c.yt.ok);
+  if(art){const t=c.title.length>24?c.title.slice(0,23)+'…':c.title,el=$('recTitle');el.textContent=t;
+    el.setAttribute('font-size',Math.max(5.2,Math.min(9,74/(t.length*.6))).toFixed(1));$('pick').style.setProperty('--glow',glowOf(c.color));
+    // the label wears the song's art: its two colours and its own equalizer
+    const A=artOf(c);$('pick').style.setProperty('--focus2',A.b);
+    $('recEq').innerHTML=A.eq.map((v,k)=>`<rect x="${(-11.2+k*4.8).toFixed(1)}" y="${(-5.5-v*9).toFixed(1)}" width="3.2" height="${(v*9).toFixed(1)}" rx="1.6"/>`).join('');}
+  // YouTube songs have no preview, but they still get their record: it just doesn't play
+  d.classList.toggle('art-only',!ok&&!!art);
   d.setAttribute('aria-disabled',String(!ok));d.classList.remove('hint');
   d.setAttribute('aria-label',!ok?(c&&c.yt?'No preview for YouTube songs':'No preview for this song yet'):pv.on?`Mute previews (playing ${c.title})`:`Play previews, starting with ${c.title}`);
 }

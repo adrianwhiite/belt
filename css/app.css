@@ -1396,6 +1396,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   #pick .disc{right:auto;left:calc(100% + 56px + 35px);top:0;margin-top:0;width:290px;height:290px}
   #pick .disc.on{transform:none}
   #pick .disc[aria-disabled=true]{transform:translateY(40px) rotate(40deg)}
+  #pick .disc.art-only[aria-disabled=true]{transform:none;opacity:1;pointer-events:none}
   #pick .glow{right:auto;left:calc(100% + 56px - 20px);top:-50px;margin-top:0;width:400px;height:400px}
   #pick .disc .pp{width:76px;height:76px;margin:-38px 0 0 -38px}#pick .disc .pp svg{width:30px;height:30px}
   #pick .wheel-wrap .mute{right:auto;left:calc(100% + 56px + 360px - 44px);top:0}
@@ -1683,3 +1684,10 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .rk-t{flex:1;min-width:0;line-height:1.3}.rk-t b{font-weight:800;color:#ffd27a}.rk-t i{font-style:normal;color:rgba(251,249,255,.7);white-space:nowrap}
 .rk-go{font-size:22px;font-weight:700;color:#ffd27a}
 .bd-rank.in-rv{position:relative;margin:12px 0 2px;font-size:14px}
+
+/* Song art: every song has a tile. On a laptop every song has a record too; a YouTube song's record shows its art but
+   has no preview to play, so it sits still with no play button. On a phone the wheel gives YouTube titles the full
+   width, so their record stays tucked away as before. */
+.disc.art-only .pp,.disc.art-only .prog{display:none}
+.dr-art{background:none!important;box-shadow:0 8px 16px -10px rgba(29,22,49,.7)!important;overflow:hidden}
+.dr-art svg.art{width:100%;height:100%;display:block}
