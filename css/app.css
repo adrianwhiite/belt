@@ -1599,3 +1599,25 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   .unlock.view.t-r .u-card{background:radial-gradient(80% 50% at 50% 0%,rgba(255,176,32,.25),transparent 70%),linear-gradient(170deg,#3a2a14,#1d1631)}
   .unlock.view.t-l .u-card{background:radial-gradient(80% 50% at 50% 0%,rgba(200,107,255,.3),transparent 70%),linear-gradient(170deg,#3a2466,#1d1631)}
 }
+
+/* The daily streak: a flame with the days, and a shield for the week's free miss (bright when ready, dim once used) */
+.streak-chip{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 10px;border-radius:18px;font-size:15px;font-weight:700;line-height:1.3;color:#fff2dc;
+  background:linear-gradient(100deg,rgba(255,138,61,.24),rgba(255,176,32,.12));box-shadow:inset 0 0 0 1px rgba(255,176,32,.35)}
+.streak-chip[hidden],.streak-pill[hidden]{display:none}
+.st-fl{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;color:#ff8a3d;background:radial-gradient(circle,rgba(255,176,32,.35),transparent 70%);filter:drop-shadow(0 0 8px rgba(255,138,61,.7))}
+.st-fl svg{width:22px;height:22px}
+.st-fl.off{color:rgba(251,249,255,.35);filter:none;background:none}
+.st-t{flex:1}
+.st-sh{width:30px;height:30px;padding:2px;flex:none;border-radius:50%;cursor:pointer;color:var(--mint);filter:drop-shadow(0 0 6px rgba(61,220,151,.55))}
+.st-sh svg{width:100%;height:100%}
+.st-sh.used{color:rgba(251,249,255,.28);filter:none}
+.streak-chip.pop{animation:stPop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes stPop{from{transform:scale(.9);opacity:0}}
+.streak-pill{display:flex;align-items:center;gap:8px;margin-top:14px;padding:8px 10px 8px 8px;border-radius:99px;background:var(--ink);color:var(--paper);box-shadow:0 10px 22px -14px rgba(29,22,49,.8)}
+.streak-pill b{font-size:15px;font-weight:800}
+.streak-pill small{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.streak-pill .st-fl{width:28px;height:28px}
+@media (min-width:1100px) and (min-height:620px) and (orientation:landscape){
+  #mine .streak-pill{align-self:center;margin-top:16px;padding-right:12px}
+  #mine .streak-pill small{flex:none;margin-right:4px}
+}

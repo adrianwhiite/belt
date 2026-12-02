@@ -1,7 +1,7 @@
 import {S} from './state.js';
 import {offerSave} from './save.js';
 import {liveFired} from './live.js';
-import {streakNow} from './profile.js';
+import {streakChip,streakNow} from './profile.js';
 import {reveal} from './reveal.js';
 import {track} from './track.js';
 import {currentMode} from './modes.js';
@@ -32,6 +32,7 @@ export function showResults(){
   $('result').classList.remove('nomic');$('micCard').hidden=true;
   // the mic was on but heard nothing: no blank score boxes, just a calm card with a tip and Sing again
   {const q=S.last.sc.cover<.15;$('result').classList.toggle('quiet',q);$('quietCard').hidden=!q;if(q)$('quietCard').querySelector('.quiet-tip').textContent=quietTip();}
+  streakChip($('resStreak'),S.last.sc.cover>=.15&&!S.last.saved); // a fresh take that counts keeps the streak going
   track('results_viewed',{kind:song.own?'file':'built-in',score:Math.round(sc.acc*100)});
   const quiet=sc.cover<.15;
   $('verdict').textContent=quiet?'That was a quiet one':FUN[Math.floor(Math.random()*FUN.length)];
@@ -50,7 +51,7 @@ export function showResults(){
 // and starts the song again. If the browser has it blocked for good, it says where to change that.
 function noMic(song){
   track('results_viewed',{kind:song.own?'file':'built-in',nomic:true});
-  $('result').classList.add('nomic');$('result').classList.remove('quiet');$('quietCard').hidden=true;$('micCard').hidden=false;$('micSteps').hidden=true;
+  $('resStreak').hidden=true;$('result').classList.add('nomic');$('result').classList.remove('quiet');$('quietCard').hidden=true;$('micCard').hidden=false;$('micSteps').hidden=true;
   $('verdict').textContent='Your mic is off';$('sub').textContent='Belt couldn’t hear you, so there’s no score this time.';
   $('demoNote').classList.remove('on');$('resSave').hidden=true;$('shareScore').hidden=true;$('save').hidden=true;
   show('result');setCoach(false,false);cheer(false);

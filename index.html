@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=503d5e54e5">
+<link rel="stylesheet" href="/css/app.css?v=f0e4194b13">
 </head>
 <body>
 
@@ -217,6 +217,7 @@
       <span class="av" aria-hidden="true"><svg class="belter" id="ytCheer" data-me="1" data-mic="none" data-clap="1" viewBox="0 -4 120 140"></svg></span>
       <div class="cheer-text"><h2 class="verdict" id="ytVerdict"></h2><p class="sub" id="ytSub"></p></div>
     </div>
+    <div class="streak-chip" id="ytStreak" hidden></div>
     <div class="mic-card quiet-card" id="ytQuietCard" hidden>
       <span class="mic-art quiet-art" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="24" y="10" width="16" height="28" rx="8" fill="#fbf9ff"/><path d="M16 30a16 16 0 0 0 32 0" fill="none" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M32 46v8" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M8 22c-3 5-3 11 0 16M56 22c3 5 3 11 0 16" fill="none" stroke="#fbf9ff" stroke-opacity=".6" stroke-width="3.5" stroke-linecap="round"/></svg></span>
       <h3>Give it another go</h3>
@@ -293,6 +294,7 @@
     <span class="av" aria-hidden="true"><svg class="belter" id="cheerMe" data-me="1" data-mic="none" data-clap="1" viewBox="0 -4 120 140"></svg></span>
     <div class="cheer-text"><h2 class="verdict" id="verdict"></h2><p class="sub" id="sub"></p></div>
   </div>
+  <div class="streak-chip" id="resStreak" hidden></div>
   <div class="mic-card" id="micCard" hidden>
     <span class="mic-art" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="22" y="6" width="20" height="34" rx="10" fill="#fbf9ff"/><path d="M14 30a18 18 0 0 0 36 0" fill="none" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M32 48v9M22 58h20" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M27 15h10M27 22h10M27 29h10" stroke="#1d1631" stroke-opacity=".25" stroke-width="2.5" stroke-linecap="round"/></svg></span>
     <h3>Turn on your microphone</h3>
@@ -368,6 +370,7 @@
   <div class="hero">
     <div class="hero-banner" aria-hidden="true"></div>
     <div class="who"><span class="av"><svg class="belter" id="meBig" data-me="1" data-mic="none" viewBox="0 -4 120 140"></svg></span><div><b id="meName">You</b><small id="meSub"></small></div></div>
+    <div class="streak-pill" id="meStreak" hidden></div>
     <div class="lvl" id="lvl"><div class="lvl-row"><span class="rv-badge lvl-badge" aria-hidden="true"><b id="lvlN">1</b></span><div class="lvl-t"><small>Level</small><b id="lvlName">Shower Singer</b></div></div>
       <div class="lvl-bar" role="progressbar" aria-labelledby="lvlName" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lvlBar"><i id="lvlFill"></i></div>
       <p class="lvl-next" id="lvlXp"></p></div>
@@ -534,10 +537,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1"></script>
 <script type="importmap">{
  "imports": {
-  "/js/account.js": "/js/account.js?v=e2094f3c72",
+  "/js/account.js": "/js/account.js?v=47ecf6e858",
   "/js/ai.js": "/js/ai.js?v=77212293d0",
   "/js/audio.js": "/js/audio.js?v=749ec42b51",
-  "/js/badges.js": "/js/badges.js?v=c30c7ee140",
+  "/js/badges.js": "/js/badges.js?v=d8429accde",
   "/js/echo.js": "/js/echo.js?v=9b5740f850",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/live.js": "/js/live.js?v=6830f1988a",
@@ -548,21 +551,22 @@
   "/js/party.js": "/js/party.js?v=07be35b44b",
   "/js/picker.js": "/js/picker.js?v=8bbe03701a",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
-  "/js/profile.js": "/js/profile.js?v=f89da35b74",
+  "/js/profile.js": "/js/profile.js?v=69694b97f5",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=bf085efdc7",
+  "/js/results.js": "/js/results.js?v=44dd5238b4",
   "/js/reveal.js": "/js/reveal.js?v=b3c4a83d57",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
   "/js/stage.js": "/js/stage.js?v=89570f2c60",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
+  "/js/streak.js": "/js/streak.js?v=729d4521c7",
   "/js/titles.js": "/js/titles.js?v=6ac75f3e58",
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
   "/js/track.js": "/js/track.js?v=a09fe4c6db",
   "/js/tv.js": "/js/tv.js?v=8b2b9d4682",
   "/js/util.js": "/js/util.js?v=0bd3f762d7",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=42a9f611a4"
+  "/js/youtube.js": "/js/youtube.js?v=474ec4d0a0"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4895c4b904"></script>

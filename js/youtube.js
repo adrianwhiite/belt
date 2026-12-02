@@ -6,7 +6,7 @@
 // YouTube song gets the crowd's reaction and your highlights (highest note, longest note, time singing)
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
 import {offerSave} from './save.js';
-import {streakNow} from './profile.js';
+import {streakNow,streakChip} from './profile.js';
 import {liveFired,liveHide,liveMount} from './live.js';
 import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
@@ -641,7 +641,7 @@ function paintDone(){
   const h=Y.take.h,crowd=CROWD.find(c=>h.crowd>=c[0])[1];
   $('ytVerdict').textContent=h.quiet?'That was a quiet one':crowd;
   $('ytSub').textContent=h.quiet?'Belt didn’t catch any singing, so there’s no score this time.':'Hit play to hear your take over the video.';
-  $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;if(h.quiet)$('ytQuietCard').querySelector('.quiet-tip').textContent=quietTip(); // no blank boxes: a calm card with a tip and Sing again
+  $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;streakChip($('ytStreak'),!h.quiet&&!Y.take.fromSaved);if(h.quiet)$('ytQuietCard').querySelector('.quiet-tip').textContent=quietTip(); // no blank boxes: a calm card with a tip and Sing again
   $('ytHigh').textContent=h.hi!=null?noteName(h.hi):'–';
   $('ytHeld').textContent=h.held>=.3?h.held.toFixed(1)+'s':'–';
   $('ytTime').textContent=h.sung>=1?fmtLen(h.sung):'–';

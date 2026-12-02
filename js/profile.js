@@ -5,6 +5,7 @@ import {S} from './state.js';
 import {pref,setPref} from './util.js';
 import {SONGS} from './songs.js';
 import {newPins,pinState} from './badges.js';
+import {FLAME,SHIELD,shieldLabel,streakLine,streakOf} from './streak.js';
 
 const LOCAL='perfs',KEEP=1000; // your whole history stays on this device until you sign in (XP is worked out from it)
 export const CROWD=[[90,'Standing ovation'],[78,'Lighters up'],[62,'Big cheers'],[45,'Warm applause'],[25,'Clapping along'],[0,'Brave first try']];
@@ -126,4 +127,22 @@ export async function checkPins(){
 }
 
 // nights in a row, from the history saved on this device (for the save card)
-export function streakNow(){try{return nights(local().slice().reverse()).streak||0;}catch(e){return 0;}}
+export function streakNow(){try{return streakOf(local()).days||0;}catch(e){return 0;}}
+
+// the streak under your results: today's song counts as soon as you've sung it (the history catches up a moment later)
+export async function streakChip(el,counted){
+  el.hidden=true;if(!counted)return;
+  let rows=[];try{rows=await loadPerformances(1000);}catch(e){}
+  const now=new Date(),same=r=>new Date(r.created_at).toDateString()===now.toDateString();
+  if(!rows.some(same))rows=[...rows,{created_at:now.toISOString()}];
+  const s=streakOf(rows,now);if(!s.days)return;
+  el.innerHTML=`<span class="st-fl">${FLAME}</span><span class="st-t">${streakLine(s)}</span><button class="st-sh${s.shield?'':' used'}" aria-label="${shieldLabel(s)}" title="${shieldLabel(s)}">${SHIELD}</button>`;
+  el.hidden=false;
+}
+// the pill on your profile card
+export function streakPill(el,rows){
+  const s=streakOf(rows);el.hidden=!rows.length;if(!rows.length)return;
+  const lead=s.days?`<b>${s.days}-day streak</b>`:'<b>No streak yet</b>';
+  const tail=s.days&&!s.today?'Sing today to keep it':!s.days?'Sing today to start one':'Sung today';
+  el.innerHTML=`<span class="st-fl${s.days?'':' off'}">${FLAME}</span>${lead}<small>${tail}</small><button class="st-sh${s.shield?'':' used'}" aria-label="${shieldLabel(s)}" title="${shieldLabel(s)}">${SHIELD}</button>`;
+}

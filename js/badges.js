@@ -2,6 +2,7 @@
 // Every pin is worked out from your singing stats (the performances rows), so nothing extra is stored
 // except which pins you've already seen unlock (so each one celebrates once) and party wins.
 import {pref,setPref,esc} from './util.js';
+import {streakOf} from './streak.js';
 
 /* ---------- What it takes ---------- */
 // ctx is built once from all your takes; each pin says how far along you are: [have, need]
@@ -10,7 +11,7 @@ function context(rows,builtIns){
   const all=rows.filter(x=>x&&x.created_at);
   const r=rows.filter(x=>x.cover>=.3).slice().sort((a,b)=>a.created_at.localeCompare(b.created_at));
   const days=[...new Set(r.map(x=>dayKey(x.created_at)))].sort();
-  let streak=0,run=0,prev=null;for(const d of days){const t=new Date(d+'T12:00');run=prev&&(t-prev)/864e5<1.5?run+1:1;prev=t;streak=Math.max(streak,run);}
+  const streak=streakOf(all).best; // the daily streak, with its weekly free miss (streak.js)
   const bySong={},bySongDay={};for(const x of r){(bySong[x.song_id]=bySong[x.song_id]||[]).push(x);const k=x.song_id+'|'+dayKey(x.created_at);bySongDay[k]=(bySongDay[k]||0)+1;}
   const lines=x=>(x.lines||[]).filter(l=>l.sung);
   let hot=0;for(const x of r){let n=0;for(const l of lines(x)){n=l.pct>=.85?n+1:0;hot=Math.max(hot,n);}}
@@ -41,8 +42,10 @@ export const PINS=[
   {id:'residency',name:'Residency',desc:'Sing 50 songs.',shape:'shield',glyph:'50',c:['#9b8aff','#e6e0ff'],tier:'r',u:'songs',got:x=>n(x.songs,50)},
   {id:'world_tour',name:'World tour',desc:'Sing 100 songs.',shape:'rosette',glyph:'globe',c:['#2b6fd6','#bfe0ff'],tier:'l',u:'songs',got:x=>n(x.songs,100)},
   {id:'three_nights',name:'Three-night run',desc:'Sing on 3 different days.',shape:'hex',glyph:'3',c:['#3ddc97','#d4f7e7'],tier:'c',u:'days',got:x=>n(x.days,3)},
-  {id:'on_a_roll',name:'On a roll',desc:'Sing 3 days in a row.',shape:'circle',glyph:'flame',c:['#ff8a3d','#ffe1cc'],tier:'r',u:'days in a row',got:x=>n(x.streak,3)},
-  {id:'week_of_shows',name:'Week of shows',desc:'Sing 7 days in a row.',shape:'star',glyph:'7',c:['#ff5d3d','#ffd8cf'],tier:'l',u:'days in a row',got:x=>n(x.streak,7)},
+  {id:'on_a_roll',name:'On a roll',desc:'Keep a 3-day streak.',shape:'circle',glyph:'flame',c:['#ff8a3d','#ffe1cc'],tier:'r',u:'days in a row',got:x=>n(x.streak,3)},
+  {id:'week_of_shows',name:'Week of shows',desc:'Keep a 7-day streak.',shape:'star',glyph:'7',c:['#ff5d3d','#ffd8cf'],tier:'l',u:'days in a row',got:x=>n(x.streak,7)},
+  {id:'two_week_tour',name:'Two-week tour',desc:'Keep a 14-day streak.',shape:'shield',glyph:'14',c:['#ff7a3d','#ffe0cf'],tier:'r',u:'days in a row',got:x=>n(x.streak,14)},
+  {id:'headliner_month',name:'Headliner month',desc:'Keep a 30-day streak.',shape:'rosette',glyph:'30',c:['#e8452c','#ffd6cc'],tier:'l',u:'days in a row',got:x=>n(x.streak,30)},
   {id:'crowd_pleaser',name:'Crowd pleaser',desc:'Score 70% or more.',shape:'heart',glyph:'clap',c:['#ff5d8f','#ffe0ea'],tier:'c',u:'points',got:x=>n(x.best,70)},
   {id:'standing_ovation',name:'Standing ovation',desc:'Score 85% or more.',shape:'shield',glyph:'crown',c:['#ffc23d','#fff1c7'],tier:'r',u:'points',got:x=>n(x.best,85)},
   {id:'pitch_perfect',name:'Pitch perfect',desc:'Score 95% or more.',shape:'star',glyph:'note',c:['#ffd23f','#fff5c9'],tier:'l',u:'points',got:x=>n(x.best,95)},

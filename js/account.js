@@ -2,7 +2,7 @@ import {S} from './state.js';
 import {levelOf,xpFrom} from './xp.js';
 import {pendingMoment,takeMoment,welcomeMoment} from './save.js';
 import {track} from './track.js';
-import {bestPerSong,flushPerformances,loadPerformances,nights,rangeOf,scoreTrend,voiceLabel,voiceTraits,checkPins} from './profile.js';
+import {bestPerSong,flushPerformances,loadPerformances,nights,rangeOf,scoreTrend,streakPill,voiceLabel,voiceTraits,checkPins} from './profile.js';
 import {TIER,celebrate,pinActions,pinSVG} from './badges.js';
 import {$,esc,pref,reduceMotion,setPref} from './util.js';
 import {songTitle} from './titles.js';
@@ -197,6 +197,8 @@ document.querySelector('.ptabs').addEventListener('keydown',e=>{if(!/Arrow(Left|
 pickTab(TABS[pref('meTab','Voice')]?pref('meTab','Voice'):'Voice');
 $('pinGrid').onclick=e=>{const b=e.target.closest('.pinb');if(b)celebrate([pinCache[+b.dataset.i]],{view:true});};
 $('pinAll').onclick=()=>{pinsOpen=!pinsOpen;paintPins();};
+// the streak's shield explains itself when tapped
+document.addEventListener('click',e=>{const b=e.target.closest('.st-sh');if(b)toast(b.getAttribute('aria-label'),{ms:4500});});
 // a locked pin leads somewhere: most need singing; a few have their own place to start
 pinActions(p=>{
   if(p.id==='songbook')return {label:'Pick a starter song',go:()=>{S.filter='Starter';openPicker();}};
@@ -220,7 +222,7 @@ export async function openMine(){
     paintVoice(rows);const n=nights(rows),best=bestPerSong(rows);
     $('stNights').textContent=String(n.count);$('stSongs').textContent=String(new Set(rows.map(r=>r.song_id)).size);
     if(best.length){const cur=parseInt($('stBest').textContent)||0;$('stBest').textContent=Math.max(cur,best[0].score,...b)+'%';}
-    if(n.streak>=2)setSub(`${n.streak} nights in a row`);
+    streakPill($('meStreak'),rows);
   });
   const list=$('takes');
   if(!S.user){list.innerHTML='<li class="empty">Sign in and every take you save becomes a ticket stub from that night’s show.</li>';return;}
