@@ -33,6 +33,7 @@ import './party.js';
 import './youtube.js';
 import './tv.js';
 import {registerSW} from './install.js';
+import './demo.js';
 import {S} from './state.js';
 import {$} from './util.js';
 import {SONGS} from './songs.js';

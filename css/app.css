@@ -1723,3 +1723,31 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .inst-no{font-size:14.5px;font-weight:700;opacity:.85;min-height:44px;padding:8px 12px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 .inst-no:hover{opacity:1}
 .alt-row .own-btn{padding-left:8px;padding-right:8px}
+
+/* The home demo (phones): a score counts up as the bars rise, the bars burst, and it becomes a share card.
+   It takes the big bars' place and keeps their stage floor, so the home screen still feels the same. */
+.hdemo{display:none}
+@media not all and (min-width:1100px) and (min-height:620px) and (orientation:landscape){
+  #home .meter{display:none}
+  .hdemo{display:block;position:relative;flex:1;min-height:clamp(170px,27vh,250px);margin:22px 0 20px;pointer-events:none}
+}
+/* very short screens keep the old bars: there's no room for a score and a card */
+@media (max-height:600px){#home .meter{display:flex}#home .hdemo{display:none}}
+.hd-glow{position:absolute;left:-10%;right:-10%;bottom:-10%;height:90%;opacity:0;
+  background:radial-gradient(50% 60% at 50% 70%,rgba(255,176,32,.55),rgba(255,93,143,.25) 45%,transparent 72%)}
+.hd-score{position:absolute;left:0;top:0;will-change:opacity,transform}
+.hd-song{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.hd-num{display:flex;align-items:baseline;line-height:.86}
+.hd-num b{font-size:92px;font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums;font-variation-settings:"opsz" 96;
+  background:linear-gradient(180deg,#fff3d6,#ffb020 55%,#ff5d8f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(255,93,143,.45))}
+.hd-num small{font-size:26px;font-weight:800;letter-spacing:-.03em;margin-left:4px;opacity:.9}
+.hd-label{display:block;font-size:15px;font-weight:700;color:var(--muted);margin-top:6px}
+.hd-bars{position:absolute;left:0;right:0;bottom:0;height:62%;display:flex;align-items:flex-end;gap:10px}
+.hd-bars::after{content:"";position:absolute;left:-20px;right:-20px;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(251,249,255,.28) 18%,rgba(251,249,255,.28) 82%,transparent)}
+.hd-bars i{position:relative;flex:1;height:100%;border-radius:18px 18px 6px 6px;transform-origin:bottom;transform:scaleY(.12);will-change:transform;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%,rgba(29,22,49,0) 70%,rgba(29,22,49,.14))}
+.hd-bars i::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-26px;height:26px;border-radius:50%;background-color:inherit;filter:blur(14px);opacity:.55;transform:scaleY(calc(1/var(--s,.5)));transform-origin:top}
+.hd-sparks{position:absolute;left:0;right:0;bottom:0;height:0}
+.hd-sparks i{position:absolute;left:0;top:0;margin:-4px 0 0 -4px;border-radius:50%;opacity:0;box-shadow:0 0 10px currentColor}
+.hd-card{position:absolute;left:50%;bottom:6px;height:calc(100% - 6px);max-height:330px;width:auto;aspect-ratio:9/16;border-radius:16px;opacity:0;
+  transform-origin:50% 100%;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.14),0 0 60px -10px rgba(155,138,255,.6);will-change:transform,opacity}
