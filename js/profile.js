@@ -118,7 +118,8 @@ export function voiceTraits(rows,n=20){
 }
 
 // Pins: where you stand on every pin, and which ones you just earned.
-export const builtInIds=()=>SONGS.map(s=>s.id);
+// the songs Belt offers: the built-in test songs, and the starter shelf (by YouTube id) for the Songbook pin
+export const builtInIds=()=>[...SONGS.map(s=>s.id),...(S.yt&&S.yt.starters?S.yt.starterIds():[])];
 export async function checkPins(){
   const rows=await loadPerformances(3000),state=pinState(rows,builtInIds());
   return {state,rows,...newPins(state,rows.filter(r=>r.cover>=.3).length)};

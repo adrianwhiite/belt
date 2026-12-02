@@ -197,6 +197,8 @@ async def main():
         names=await pg.evaluate("[...document.querySelectorAll('#drum .wi b')].map(b=>b.textContent)")
         c.ok(names==['Test Song'],f'the YouTube chip keeps songs you’ve sung, ready to sing again {names}')
         c.ok('Ready to sing (18)' in await pg.inner_text('#chips'),'they count as ready to sing, with the 12 starter songs and the 5 test songs')
+        pins=await pg.evaluate("import('/js/badges.js').then(m=>m.pinState([{song_id:'yt:abc',song_title:'Happy Birthday',cover:.08,singalong:40,created_at:new Date().toISOString()}],[]).filter(p=>p.earned).map(p=>p.id))")
+        c.ok('open_mic' in pins and 'make_a_wish' in pins,f'a first song always earns Open mic, even a short sing-along on YouTube {pins}')
         c.ok(not pg.errs,'no page errors '+str(pg.errs[:3]));await b.close()
     if srv:srv.terminate()
     c.done()

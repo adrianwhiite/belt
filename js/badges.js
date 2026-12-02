@@ -7,6 +7,7 @@ import {pref,setPref,esc} from './util.js';
 // ctx is built once from all your takes; each pin says how far along you are: [have, need]
 const dayKey=d=>new Date(d).toLocaleDateString('en-CA');
 function context(rows,builtIns){
+  const all=rows.filter(x=>x&&x.created_at);
   const r=rows.filter(x=>x.cover>=.3).slice().sort((a,b)=>a.created_at.localeCompare(b.created_at));
   const days=[...new Set(r.map(x=>dayKey(x.created_at)))].sort();
   let streak=0,run=0,prev=null;for(const d of days){const t=new Date(d+'T12:00');run=prev&&(t-prev)/864e5<1.5?run+1:1;prev=t;streak=Math.max(streak,run);}
@@ -16,7 +17,8 @@ function context(rows,builtIns){
   const glow=Math.max(0,...Object.values(bySong).map(a=>a.length>1?Math.max(...a.slice(1).map(x=>x.score||0))-(a[0].score||0):0));
   const hour=x=>new Date(x.created_at).getHours();
   return {
-    songs:r.length,days:days.length,streak,best:Math.max(0,...r.map(x=>x.score||0)),
+    songs:r.length,any:all.length,days:days.length,streak,best:Math.max(0,...r.map(x=>x.score!=null?x.score:x.singalong||0)), // any: every song you've sung, so your first one always earns a pin
+    starters:new Set(all.filter(x=>String(x.song_id).startsWith('yt:')&&builtIns.includes(String(x.song_id).slice(3))).map(x=>x.song_id)).size,
     flawless:r.some(x=>lines(x).some(l=>l.pct>=.98)),hot,
     highs:r.filter(x=>x.high_midi>=72).length,low:r.some(x=>x.low_midi!=null&&x.low_midi<=45),
     span:Math.max(0,...r.map(x=>x.high_midi!=null&&x.low_midi!=null?x.high_midi-x.low_midi:0)),
@@ -27,48 +29,48 @@ function context(rows,builtIns){
     party:r.filter(x=>x.mode==='party').length,wins:+pref('partyWins','0'),
     owl:r.some(x=>hour(x)<4),early:r.some(x=>hour(x)>=4&&hour(x)<8),key:r.some(x=>x.key_shift),
     finished:r.filter(x=>x.finished).length,
-    season:r.some(x=>new Date(x.created_at).getMonth()===11),wish:!!bySong.bday,
+    season:r.some(x=>new Date(x.created_at).getMonth()===11),wish:!!bySong.bday||all.some(x=>/birthday/i.test(x.song_title||'')),
   };
 }
 const n=(v,need)=>[Math.min(v,need),need],yes=v=>[v?1:0,1];
 
 // shape, glyph, enamel colours [face, accent], tier: c common (silver rim), r rare (gold), l legendary (holographic)
 export const PINS=[
-  {id:'open_mic',name:'Open mic',desc:'Sing your first song.',shape:'pick',glyph:'mic',c:['#ff5d8f','#ffd1df'],tier:'c',got:x=>n(x.songs,1)},
-  {id:'regular',name:'Regular',desc:'Sing 10 songs.',shape:'circle',glyph:'10',c:['#4cc9f0','#d6f3fc'],tier:'c',got:x=>n(x.songs,10)},
-  {id:'residency',name:'Residency',desc:'Sing 50 songs.',shape:'shield',glyph:'50',c:['#9b8aff','#e6e0ff'],tier:'r',got:x=>n(x.songs,50)},
-  {id:'world_tour',name:'World tour',desc:'Sing 100 songs.',shape:'rosette',glyph:'globe',c:['#2b6fd6','#bfe0ff'],tier:'l',got:x=>n(x.songs,100)},
-  {id:'three_nights',name:'Three-night run',desc:'Sing on 3 different days.',shape:'hex',glyph:'3',c:['#3ddc97','#d4f7e7'],tier:'c',got:x=>n(x.days,3)},
-  {id:'on_a_roll',name:'On a roll',desc:'Sing 3 days in a row.',shape:'circle',glyph:'flame',c:['#ff8a3d','#ffe1cc'],tier:'r',got:x=>n(x.streak,3)},
-  {id:'week_of_shows',name:'Week of shows',desc:'Sing 7 days in a row.',shape:'star',glyph:'7',c:['#ff5d3d','#ffd8cf'],tier:'l',got:x=>n(x.streak,7)},
-  {id:'crowd_pleaser',name:'Crowd pleaser',desc:'Score 70% or more.',shape:'heart',glyph:'clap',c:['#ff5d8f','#ffe0ea'],tier:'c',got:x=>n(x.best,70)},
-  {id:'standing_ovation',name:'Standing ovation',desc:'Score 85% or more.',shape:'shield',glyph:'crown',c:['#ffc23d','#fff1c7'],tier:'r',got:x=>n(x.best,85)},
-  {id:'pitch_perfect',name:'Pitch perfect',desc:'Score 95% or more.',shape:'star',glyph:'note',c:['#ffd23f','#fff5c9'],tier:'l',got:x=>n(x.best,95)},
+  {id:'open_mic',name:'Open mic',desc:'Sing your first song.',shape:'pick',glyph:'mic',c:['#ff5d8f','#ffd1df'],tier:'c',u:'song',got:x=>n(Math.max(x.songs,x.any),1)},
+  {id:'regular',name:'Regular',desc:'Sing 10 songs.',shape:'circle',glyph:'10',c:['#4cc9f0','#d6f3fc'],tier:'c',u:'songs',got:x=>n(x.songs,10)},
+  {id:'residency',name:'Residency',desc:'Sing 50 songs.',shape:'shield',glyph:'50',c:['#9b8aff','#e6e0ff'],tier:'r',u:'songs',got:x=>n(x.songs,50)},
+  {id:'world_tour',name:'World tour',desc:'Sing 100 songs.',shape:'rosette',glyph:'globe',c:['#2b6fd6','#bfe0ff'],tier:'l',u:'songs',got:x=>n(x.songs,100)},
+  {id:'three_nights',name:'Three-night run',desc:'Sing on 3 different days.',shape:'hex',glyph:'3',c:['#3ddc97','#d4f7e7'],tier:'c',u:'days',got:x=>n(x.days,3)},
+  {id:'on_a_roll',name:'On a roll',desc:'Sing 3 days in a row.',shape:'circle',glyph:'flame',c:['#ff8a3d','#ffe1cc'],tier:'r',u:'days in a row',got:x=>n(x.streak,3)},
+  {id:'week_of_shows',name:'Week of shows',desc:'Sing 7 days in a row.',shape:'star',glyph:'7',c:['#ff5d3d','#ffd8cf'],tier:'l',u:'days in a row',got:x=>n(x.streak,7)},
+  {id:'crowd_pleaser',name:'Crowd pleaser',desc:'Score 70% or more.',shape:'heart',glyph:'clap',c:['#ff5d8f','#ffe0ea'],tier:'c',u:'points',got:x=>n(x.best,70)},
+  {id:'standing_ovation',name:'Standing ovation',desc:'Score 85% or more.',shape:'shield',glyph:'crown',c:['#ffc23d','#fff1c7'],tier:'r',u:'points',got:x=>n(x.best,85)},
+  {id:'pitch_perfect',name:'Pitch perfect',desc:'Score 95% or more.',shape:'star',glyph:'note',c:['#ffd23f','#fff5c9'],tier:'l',u:'points',got:x=>n(x.best,95)},
   {id:'flawless',name:'Flawless line',desc:'Sing a whole line on pitch.',shape:'pick',glyph:'check',c:['#3ddc97','#dcfff0'],tier:'c',got:x=>yes(x.flawless)},
-  {id:'hot_streak',name:'Hot streak',desc:'Nail 5 lines in a row.',shape:'hex',glyph:'bolt',c:['#ffb020','#fff0c9'],tier:'r',got:x=>n(x.hot,5)},
+  {id:'hot_streak',name:'Hot streak',desc:'Nail 5 lines in a row.',shape:'hex',glyph:'bolt',c:['#ffb020','#fff0c9'],tier:'r',u:'lines',got:x=>n(x.hot,5)},
   {id:'head_in_clouds',name:'Head in the clouds',desc:'Hit a C5 or higher.',shape:'circle',glyph:'cloud',c:['#7ad8ff','#e3f7ff'],tier:'c',got:x=>n(x.highs,1)},
-  {id:'cloud_nine',name:'Cloud nine',desc:'Hit a C5 or higher in 9 songs.',shape:'rosette',glyph:'9',c:['#5ab8ff','#dff1ff'],tier:'r',got:x=>n(x.highs,9)},
+  {id:'cloud_nine',name:'Cloud nine',desc:'Hit a C5 or higher in 9 songs.',shape:'rosette',glyph:'9',c:['#5ab8ff','#dff1ff'],tier:'r',u:'songs',got:x=>n(x.highs,9)},
   {id:'down_low',name:'Down low',desc:'Hit an A2 or lower.',shape:'shield',glyph:'down',c:['#6b4fd8','#e1d9ff'],tier:'c',got:x=>yes(x.low)},
-  {id:'octave_jumper',name:'Octave jumper',desc:'Cover an octave in one song.',shape:'hex',glyph:'up',c:['#25c99a','#d3f5ea'],tier:'c',got:x=>n(Math.floor(x.span),12)},
-  {id:'two_octave_club',name:'Two-octave club',desc:'Cover two octaves in one song.',shape:'star',glyph:'2x',c:['#c86bff','#f1dcff'],tier:'l',got:x=>n(Math.floor(x.span),24)},
+  {id:'octave_jumper',name:'Octave jumper',desc:'Cover an octave in one song.',shape:'hex',glyph:'up',c:['#25c99a','#d3f5ea'],tier:'c',u:'notes',got:x=>n(Math.floor(x.span),12)},
+  {id:'two_octave_club',name:'Two-octave club',desc:'Cover two octaves in one song.',shape:'star',glyph:'2x',c:['#c86bff','#f1dcff'],tier:'l',u:'notes',got:x=>n(Math.floor(x.span),24)},
   {id:'epic',name:'Epic',desc:'Finish a song that’s 5 minutes or longer.',shape:'shield',glyph:'5m',c:['#e63950','#ffd5db'],tier:'r',got:x=>yes(x.epic)},
   {id:'short_sweet',name:'Short and sweet',desc:'Finish a song under a minute.',shape:'heart',glyph:'clock',c:['#ff9fc0','#ffe8f0'],tier:'c',got:x=>yes(x.short)},
-  {id:'warmed_up',name:'Warmed up',desc:'Sing for 10 minutes in total.',shape:'circle',glyph:'10m',c:['#ff7a59','#ffe0d8'],tier:'c',got:x=>n(Math.floor(x.minutes),10)},
-  {id:'marathon',name:'Marathon',desc:'Sing for an hour in total.',shape:'rosette',glyph:'1h',c:['#f0503c','#ffd9d3'],tier:'r',got:x=>n(Math.floor(x.minutes),60)},
-  {id:'encore',name:'Encore!',desc:'Sing the same song 3 times in one night.',shape:'pick',glyph:'repeat',c:['#b48cff','#efe6ff'],tier:'c',got:x=>n(x.encore,3)},
-  {id:'signature',name:'Signature song',desc:'Sing the same song 10 times.',shape:'shield',glyph:'pen',c:['#1d1631','#d9d3f0'],tier:'r',got:x=>n(x.signature,10)},
-  {id:'glow_up',name:'Glow up',desc:'Beat your first score on a song by 20 points.',shape:'star',glyph:'sparkle',c:['#ff5fa8','#ffe0f0'],tier:'r',got:x=>n(Math.floor(x.glow),20)},
-  {id:'bring_your_own',name:'Bring your own',desc:'Sing one of your own songs.',shape:'hex',glyph:'vinyl',c:['#2b2440','#d8d3e6'],tier:'c',got:x=>n(x.own,1)},
-  {id:'crate_digger',name:'Crate digger',desc:'Sing 5 of your own songs.',shape:'rosette',glyph:'crate',c:['#8a5a2b','#f1dcc4'],tier:'r',got:x=>n(x.own,5)},
-  {id:'songbook',name:'Songbook',desc:'Sing every built-in song.',shape:'shield',glyph:'book',c:['#3a74b8','#d6e6fa'],tier:'r',got:x=>n(x.built,x.builtAll||5)},
-  {id:'party_starter',name:'Party starter',desc:'Sing in a party.',shape:'pick',glyph:'balloon',c:['#ff5d8f','#ffe0ea'],tier:'c',got:x=>n(x.party,1)},
-  {id:'crowned',name:'Crowned',desc:'Win a party.',shape:'star',glyph:'crown',c:['#ffc23d','#fff1c7'],tier:'l',got:x=>n(x.wins,1)},
+  {id:'warmed_up',name:'Warmed up',desc:'Sing for 10 minutes in total.',shape:'circle',glyph:'10m',c:['#ff7a59','#ffe0d8'],tier:'c',u:'minutes',got:x=>n(Math.floor(x.minutes),10)},
+  {id:'marathon',name:'Marathon',desc:'Sing for an hour in total.',shape:'rosette',glyph:'1h',c:['#f0503c','#ffd9d3'],tier:'r',u:'minutes',got:x=>n(Math.floor(x.minutes),60)},
+  {id:'encore',name:'Encore!',desc:'Sing the same song 3 times in one night.',shape:'pick',glyph:'repeat',c:['#b48cff','#efe6ff'],tier:'c',u:'times',got:x=>n(x.encore,3)},
+  {id:'signature',name:'Signature song',desc:'Sing the same song 10 times.',shape:'shield',glyph:'pen',c:['#1d1631','#d9d3f0'],tier:'r',u:'times',got:x=>n(x.signature,10)},
+  {id:'glow_up',name:'Glow up',desc:'Beat your first score on a song by 20 points.',shape:'star',glyph:'sparkle',c:['#ff5fa8','#ffe0f0'],tier:'r',u:'points',got:x=>n(Math.floor(x.glow),20)},
+  {id:'bring_your_own',name:'Bring your own',desc:'Sing one of your own songs.',shape:'hex',glyph:'vinyl',c:['#2b2440','#d8d3e6'],tier:'c',u:'song',got:x=>n(x.own,1)},
+  {id:'crate_digger',name:'Crate digger',desc:'Sing 5 of your own songs.',shape:'rosette',glyph:'crate',c:['#8a5a2b','#f1dcc4'],tier:'r',u:'songs',got:x=>n(x.own,5)},
+  {id:'songbook',name:'Songbook',desc:'Sing 5 different starter songs.',shape:'shield',glyph:'book',c:['#3a74b8','#d6e6fa'],tier:'r',u:'starter songs',got:x=>n(Math.max(x.starters,x.built),5)},
+  {id:'party_starter',name:'Party starter',desc:'Sing in a party.',shape:'pick',glyph:'balloon',c:['#ff5d8f','#ffe0ea'],tier:'c',u:'party song',got:x=>n(x.party,1)},
+  {id:'crowned',name:'Crowned',desc:'Win a party.',shape:'star',glyph:'crown',c:['#ffc23d','#fff1c7'],tier:'l',u:'win',got:x=>n(x.wins,1)},
   {id:'night_owl',name:'Night owl',desc:'Sing between midnight and 4am.',shape:'circle',glyph:'moon',c:['#241a3d','#c9b8ff'],tier:'c',got:x=>yes(x.owl)},
   {id:'shower_singer',name:'Shower singer',desc:'Sing before 8am.',shape:'heart',glyph:'sun',c:['#ffd23f','#fff6cf'],tier:'c',got:x=>yes(x.early)},
   {id:'key_change',name:'Key change',desc:'Sing a song in a different key.',shape:'pick',glyph:'key',c:['#25c99a','#d3f5ea'],tier:'c',got:x=>yes(x.key)},
-  {id:'no_skips',name:'No skips',desc:'Finish 10 songs to the very end.',shape:'hex',glyph:'play',c:['#4c8fd6','#dbe9fa'],tier:'r',got:x=>n(x.finished,10)},
+  {id:'no_skips',name:'No skips',desc:'Finish 10 songs to the very end.',shape:'hex',glyph:'play',c:['#4c8fd6','#dbe9fa'],tier:'r',u:'songs',got:x=>n(x.finished,10)},
   {id:'tis_the_season',name:'’Tis the season',desc:'Sing a song in December.',shape:'rosette',glyph:'snow',c:['#2fa86a','#d9f5e5'],tier:'c',got:x=>yes(x.season)},
-  {id:'make_a_wish',name:'Make a wish',desc:'Sing Happy Birthday.',shape:'circle',glyph:'cake',c:['#ff8fc7','#ffe6f3'],tier:'c',got:x=>yes(x.wish)},
+  {id:'make_a_wish',name:'Make a wish',desc:'Sing a birthday song.',shape:'circle',glyph:'cake',c:['#ff8fc7','#ffe6f3'],tier:'c',got:x=>yes(x.wish)},
 ];
 export const TIER={c:'Common',r:'Rare',l:'Legendary'};
 export function pinState(rows,builtIns){
@@ -171,8 +173,8 @@ function next(){
     <div class="u-card" role="dialog" aria-modal="true" aria-labelledby="uName">
       <p class="u-kicker">${locked?'Locked pin':view?TIER[p.tier]+' pin':'New '+TIER[p.tier].toLowerCase()+' pin'}</p>
       <div class="u-pin">${pinSVG(p,{locked,size:180})}</div>
-      <h2 id="uName">${esc(p.name)}</h2><p class="u-desc">${esc(p.desc)}</p>
-      ${locked?`<div class="u-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${p.need}" aria-valuenow="${p.have}"><i style="width:${Math.round(p.have/p.need*100)}%"></i></div><p class="u-count">${p.have} of ${p.need}</p>`:''}
+      <h2 id="uName">${esc(p.name)}</h2>${view?`<p class="u-how">${locked?'How to earn it':'Earned'}</p>`:''}<p class="u-desc">${esc(p.desc)}</p>
+      ${locked&&p.need>1?`<div class="u-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${p.need}" aria-valuenow="${p.have}"><i style="width:${Math.round(p.have/p.need*100)}%"></i></div><p class="u-count">${p.have} of ${p.need}${p.u?' '+esc(p.u):''}</p>`:''}
       <button class="btn" id="uOk">${view?'Close':left?`Next pin (${left} more)`:'Pin it to your jacket'}</button></div>`;
   const ok=document.getElementById('uOk');ok.onclick=next;ok.focus();
   box.onclick=e=>{if(e.target===box)next();};

@@ -1580,3 +1580,12 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   #result.quiet .res-b{grid-column:1}
   #result.quiet .res-a{position:static}
 }
+
+/* Pins: each one wears its name, and the viewer says how to earn it, in words */
+.pinb{height:auto;min-height:60px;grid-template-rows:auto auto;gap:5px;align-content:start}
+.panel .pinb{aspect-ratio:auto;max-width:76px;width:100%}
+.panel .pinb .pin{width:56px;height:56px}
+.pinb small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;font-weight:700;line-height:1.15;color:rgba(251,249,255,.82);text-align:center;transform:rotate(calc(-1 * var(--r)));max-width:76px}
+.pinb.off small{color:rgba(251,249,255,.5)}
+.u-how{font-size:13px;font-weight:800;color:#ffd27a;margin-bottom:-6px;animation:uUp .4s ease .05s both}
+.unlock.view:not(.locked) .u-how{color:var(--mint)}

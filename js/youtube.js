@@ -254,7 +254,7 @@ const starters=()=>{const mine=new Set(saved().map(x=>x.id));return shelf.filter
   const e=entry('s:'+x.id,()=>({yt:{id:x.id},color:colorOf(x.id)}));playable(e,{...x,dur:knownDur(x.id)});return e;});};
 
 S.yt={
-  starters,loadShelf,
+  starters,loadShelf,starterIds:()=>shelf.map(x=>x.id),
   saved:()=>saved().map(x=>({...x,name:songTitle(x.name,x.artist)})).map(x=>{const e=entry('v:'+x.id,()=>({yt:{id:x.id},color:colorOf(x.id)}));playable(e,x);return e;}),
   linkItem,choose,openAdd,
 };

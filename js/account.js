@@ -172,7 +172,7 @@ async function paintPins(){
   const st=r.state.slice().sort((a,b)=>(b.earned-a.earned)||(b.have/b.need-a.have/a.need));pinCache=st;
   const got=st.filter(p=>p.earned).length;$('pinCount').textContent=`${got} of ${st.length}`;
   const show=pinsOpen?st:st.slice(0,10);
-  $('pinGrid').innerHTML=show.map((p,i)=>`<button class="pinb${p.earned?'':' off'}" data-i="${i}" aria-label="${esc(p.name)}, ${p.earned?TIER[p.tier]+' pin, earned':'locked, '+p.have+' of '+p.need}" style="--r:${((i*37)%11)-5}deg">${pinSVG(p,{locked:!p.earned,size:56})}</button>`).join('');
+  $('pinGrid').innerHTML=show.map((p,i)=>`<button class="pinb${p.earned?'':' off'}" data-i="${i}" aria-label="${esc(p.name)}, ${p.earned?TIER[p.tier]+' pin, earned':'locked: '+p.desc}" style="--r:${((i*37)%11)-5}deg">${pinSVG(p,{locked:!p.earned,size:56})}<small>${esc(p.name)}</small></button>`).join('');
   $('pinAll').hidden=st.length<=10;$('pinAll').textContent=pinsOpen?'Show fewer':`See all ${st.length} pins`;$('pinAll').setAttribute('aria-expanded',String(pinsOpen));
   if(r.fresh.length)celebrate(r.fresh);
   paintLevel(r.state,r.rows);
@@ -205,7 +205,8 @@ export async function openMine(){
   const setSub=(extra)=>{$('meSub').textContent=[GENRES[myGenre()].label||GENRES[myGenre()].name,extra||(since?'since '+since:'')].filter(Boolean).join(' · ');};setSub();
   $('signOut').textContent=S.user?'Sign out':'Sign in to keep your takes';$('signOut').hidden=!S.sb;
   $('shareSet').hidden=true;
-  const b=Object.entries(bests()).filter(([k])=>!k.startsWith('yt:')).map(([,v])=>v);$('stBest').textContent=b.length?Math.max(...b)+'%':'–'; // pitch scores (sing-along scores are /100, not %)
+  const all=Object.entries(bests()),b=all.filter(([k])=>!k.startsWith('yt:')).map(([,v])=>v),ya=all.filter(([k])=>k.startsWith('yt:')).map(([,v])=>v);
+  $('stBest').textContent=b.length?Math.max(...b)+'%':ya.length?String(Math.max(...ya)):'–'; // pitch scores are %, sing-along scores are out of 100 (shown when there are no pitch scores)
   $('stNights').textContent='0';$('stSongs').textContent='0';
   paintPins();
   loadPerformances().then(rows=>{if(!$('mine').classList.contains('on'))return;
