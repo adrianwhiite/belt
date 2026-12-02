@@ -9,7 +9,7 @@ async def turn(pg):
 async def main():
     srv=serve();c=Check('party')
     async with async_playwright() as pw:
-        b=await browser(pw);ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2)
+        b=await browser(pw);ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2);await ctx.add_init_script(NO_ASK)
         pgs=[]
         for i in range(2):
             pg=await ctx.new_page();pg.errs=[];pg.on('pageerror',lambda e,pg=pg:pg.errs.append(str(e)))

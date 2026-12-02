@@ -142,7 +142,7 @@ let micAec=null,micNodes=[];
 // earbuds switch back from call quality to music quality for the playback.
 export function releaseMic(){
   if(!micStream)return;
-  micStream.getTracks().forEach(t=>t.stop());micNodes.forEach(n=>{try{n.disconnect();}catch(e){}});micStream=null;micNodes=[];analyser=null;monitor=null;micAec=null;
+  micStream.getTracks().forEach(t=>t.stop());micNodes.forEach(n=>{try{n.disconnect();}catch(e){}});micStream=null;micNodes=[];analyser=null;monitor=null;micAec=null;micFull=false;
   try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
 }
 // Keep the screen awake while you're on the stage; nobody touches their phone mid-song.
@@ -165,15 +165,44 @@ async function bluetoothNow(){
   return false;
 }
 export const onBluetooth=()=>btSeen;
-export async function getMic(aec){
-  aec=!!aec;
-  if(micStream&&micAec===aec)return true;
+/* ---------- Headphones or speaker? ----------
+   On headphones the mic hears only you, so it's left untouched for the cleanest voice. On a speaker (the phone's
+   own or a Bluetooth one) it hears the song too, so Belt asks the browser for its echo cancelling, noise
+   suppression and level control, and cleans the replay. Browsers rarely say where the sound goes: Belt reads the
+   device names it can see, and if those don't tell, asks you once. */
+const HP=/head ?phone|headset|earphone|earbud|ear ?pods|airpods|\bbuds|beats (?:fit|studio|solo|flex|x)|powerbeats|wired|\bwh-|\bwf-|quietcomfort|\bqc ?\d/i;
+const SPK=/\bspeaker\b(?!phone)|jbl|soundlink|sonos|boom|ue (?:boom|wonder)|\bflip\b|\bcharge\b|\bcar\b|carplay|android auto|\bsync\b|uconnect|homepod|echo dot|soundbar/i;
+export const listenPref=()=>{try{return localStorage.getItem('belt.listen')||'';}catch(e){return '';}};
+export const setListen=m=>{try{localStorage.setItem('belt.listen',m);}catch(e){}};
+// what the device names say: 'phones', 'speaker', or '' when they don't tell
+export async function listenSeen(){
+  try{
+    const ds=await navigator.mediaDevices.enumerateDevices(),tr=micStream&&micStream.getAudioTracks()[0];
+    const labels=[tr&&tr.label,...ds.filter(d=>d.kind==='audiooutput'&&d.deviceId==='default').map(d=>d.label),...ds.filter(d=>d.kind==='audioinput').map(d=>d.label)].filter(Boolean);
+    for(const l of labels){if(HP.test(l))return 'phones';if(SPK.test(l))return 'speaker';}
+  }catch(e){}
+  return '';
+}
+// what the browser actually applied, for the mic check and the logs (device names stay on the device)
+export function micReport(){
+  const tr=micStream&&micStream.getAudioTracks()[0];if(!tr)return null;
+  const s=tr.getSettings?tr.getSettings():{},c=tr.getConstraints?tr.getConstraints():{};
+  return {asked:{ec:!!c.echoCancellation,ns:!!c.noiseSuppression,agc:!!c.autoGainControl},
+    got:{ec:s.echoCancellation,ns:s.noiseSuppression,agc:s.autoGainControl,sr:s.sampleRate,ch:s.channelCount,lat:typeof s.latency==='number'?+s.latency.toFixed(3):null},
+    label:tr.label||'',outLat:ctx?+((ctx.outputLatency||0)+(ctx.baseLatency||0)).toFixed(3):null};
+}
+// aec: a speaker. full: also noise suppression and level control (YouTube songs; your own files keep those off,
+// because Belt subtracts the music from those itself and needs the recording's levels as they were)
+let micFull=false;
+export async function getMic(aec,full){
+  aec=!!aec;full=aec&&!!full;
+  if(micStream&&micAec===aec&&micFull===full)return true;
   if(micStream){micStream.getTracks().forEach(t=>t.stop());micNodes.forEach(n=>{try{n.disconnect();}catch(e){}});micStream=null;micNodes=[];}
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
     try{if(navigator.audioSession)navigator.audioSession.type='play-and-record';}catch(e){}
-    const want={echoCancellation:aec,noiseSuppression:false,autoGainControl:false};
-    micStream=await navigator.mediaDevices.getUserMedia({audio:want});micAec=aec;
+    const want={echoCancellation:aec,noiseSuppression:full,autoGainControl:full}; // headphones: all off, so the voice is untouched
+    micStream=await navigator.mediaDevices.getUserMedia({audio:want});micAec=aec;micFull=full;
     // In a car or on a Bluetooth headset, the mic can switch to the car's or headset's hands-free mic, which also
     // drops the music to phone-call quality. The phone's own mic is better for singing, so use it when there's one.
     try{const t=micStream.getAudioTracks()[0];if(t&&BT.test(t.label)){

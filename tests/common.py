@@ -18,8 +18,11 @@ async def browser(pw,mic=False):
     if mic:args+=['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']
     return await pw.chromium.launch(executable_path=CHROME,args=args)
 
+# Tests sing on headphones unless they say otherwise, so Headphones or speaker? doesn't stop them
+NO_ASK="try{if(!localStorage.getItem('belt.listen'))localStorage.setItem('belt.listen','phones')}catch(e){}"
 async def page(b,w=390,h=844,scale=2):
     pg=await b.new_page(viewport={'width':w,'height':h},device_scale_factor=scale)
+    await pg.add_init_script(NO_ASK)
     pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append(str(e)))
     await pg.route('https://fonts.googleapis.com/**',lambda r:r.abort())
     await pg.route('https://cdn.jsdelivr.net/**',lambda r:r.abort())

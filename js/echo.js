@@ -124,3 +124,37 @@ export function polish(v,sr,gaps=[]){
   for(let j=0;j<n;j++){const a=gain[j],b=gain[Math.min(n-1,j+1)];for(let i=0;i<hop;i++){const k=j*hop+i;v[k]*=a+(b-a)*i/hop;}}
   return v;
 }
+
+/* ---------- On a speaker, with a YouTube song: keep just your voice ----------
+   Belt never hears a YouTube video's sound, so it can't subtract the song the way it does for your own files.
+   What it does know is when the lines are. Between lines you're not singing, so whatever the mic hears there is
+   the speaker: that tells Belt how loud the song comes back through the mic. Then:
+     - between lines, the recording is turned right down (no second copy of the song on the replay),
+     - during lines, only what's clearly louder than the song gets through (your voice on top of it),
+     - the lowest and highest frequencies go (the song's bass and cymbals; a voice doesn't need them).
+   It also says whether the mic was hearing the song: lots of pitched sound between lines, nearly as loud as the
+   lines themselves, is a speaker, whatever the settings say (a quiet room between lines is a tenth of a voice or less). windows: [[start,end],…] in seconds, when lines are sung.
+   frames: pitch frames ({at,m}) of the raw recording. */
+export function speakerClean(v,sr,windows,frames,first,last){
+  const hop=Math.round(sr*.02),n=Math.floor(v.length/hop),lv=new Float32Array(n);
+  for(let j=0;j<n;j++){let e=0;for(let i=j*hop;i<(j+1)*hop;i++)e+=v[i]*v[i];lv[j]=Math.sqrt(e/hop);}
+  const inWin=new Uint8Array(n),j0=Math.max(0,Math.floor(first/.02)),j1=Math.min(n,Math.ceil(last/.02));
+  for(const [a,b] of windows||[])for(let j=Math.max(0,Math.floor(a/.02));j<Math.min(n,Math.ceil(b/.02));j++)inWin[j]=1;
+  const ins=[],outs=[];for(let j=j0;j<j1;j++)if(lv[j]>1e-6)(inWin[j]?ins:outs).push(lv[j]);
+  const med=a=>a.length?[...a].sort((x,y)=>x-y)[a.length>>1]:0;
+  const all=[];for(let j=j0;j<j1;j++)if(lv[j]>1e-6)all.push(lv[j]);all.sort((x,y)=>x-y);
+  const bleed=outs.length>=40?med(outs):all.length?all[Math.floor(all.length*.3)]:0,inL=med(ins),ratio=inL>0?bleed/inL:0;
+  // how much of the time between lines had a pitch in it (a voice or an instrument coming back through the mic)
+  let ov=0,ot=0;for(const f of frames||[]){const j=Math.floor(f.at/.02);if(j<j0||j>=j1||inWin[j]||!windows||!windows.length)continue;ot++;if(f.m!=null&&f.m>36&&f.m<90)ov++;}
+  const outVoiced=ot?ov/ot:0,heard=outs.length>=40&&(ratio>.25||ot>=20&&outVoiced>.3&&ratio>.2);
+  // the gate: only what stands clearly above the song, and only during lines
+  const open=bleed*2.2,g=new Float32Array(n);let x=0;
+  for(let j=0;j<n;j++){const lineTime=!windows||!windows.length||inWin[j],want=lineTime&&lv[j]>=open?1:lineTime&&lv[j]>=bleed*1.4?.35:lineTime?.1:.03;
+    x=want>x?x+(want-x)*.6:x+(want-x)*.12;g[j]=x;}
+  const out=new Float32Array(v.length);
+  for(let j=0;j<n;j++){const a=g[j],b=g[Math.min(n-1,j+1)];for(let i=0;i<hop;i++){const k=j*hop+i;out[k]=v[k]*(a+(b-a)*i/hop);}}
+  // a voice band: high-pass at 150Hz, low-pass at 6kHz (one pole each, gentle)
+  {const rc=1/(2*Math.PI*150),dt=1/sr,al=rc/(rc+dt);let y=0,x0=0;for(let i=0;i<out.length;i++){const s=out[i];y=al*(y+s-x0);x0=s;out[i]=y;}}
+  {const rc=1/(2*Math.PI*6000),dt=1/sr,al=dt/(rc+dt);let y=0;for(let i=0;i<out.length;i++){y+=al*(out[i]-y);out[i]=y;}}
+  return {voice:out,heard,ratio:+ratio.toFixed(2),outVoiced:+outVoiced.toFixed(2)};
+}

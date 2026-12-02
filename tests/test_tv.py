@@ -7,7 +7,7 @@ async def main():
     srv=serve();c=Check('tv')
     async with async_playwright() as pw:
         b=await browser(pw)
-        cx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2) # one profile, so the stand-in realtime reaches both
+        cx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2);await cx.add_init_script(NO_ASK) # one profile, so the stand-in realtime reaches both
         async def mk(ctx,clear):
             pg=await ctx.new_page();pg.errs=[];pg.on('pageerror',lambda e,pg=pg:pg.errs.append(str(e)))
             for u in ('https://fonts.googleapis.com/**','https://cdn.jsdelivr.net/**'):await pg.route(u,lambda r:r.abort())

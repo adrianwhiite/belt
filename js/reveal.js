@@ -35,17 +35,20 @@ function burst(box,q){
 }
 
 // box: the empty .reveal element on a results screen. Returns when the whole moment has played.
-export async function reveal(box,{score,unit,label,quiet,onShareLevel}){
+// xpHost: where the level and its bar go, if not under the score (the YouTube results keep them in Details)
+export async function reveal(box,{score,unit,label,quiet,onShareLevel,xpHost,onXP}){
   let got=null;
   const done=S.revealDone=(async()=>{
-    box.innerHTML=`<div class="rv-bars" aria-hidden="true">${COLS.map(c=>`<i style="--c:${c}"></i>`).join('')}</div>
-      <div class="rv-score"><b class="rv-num" aria-live="polite">${quiet?'–':'0'}</b>${quiet?'':`<small>${unit}</small>`}<span class="rv-label">${esc(label)}</span></div>
-      <div class="rv-xp" hidden>
+    const XP=`<div class="rv-xp" hidden>
         <div class="rv-lvl"><span class="rv-badge" aria-hidden="true"><b></b></span><div class="rv-lvl-t"><small class="rv-kicker">Level</small><b class="rv-name"></b></div><em class="rv-gain"></em></div>
         <div class="rv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
         <p class="rv-next"></p>
         <button class="btn paper rv-share" hidden>Share my level</button>
       </div>`;
+    box.innerHTML=`<div class="rv-bars" aria-hidden="true">${COLS.map(c=>`<i style="--c:${c}"></i>`).join('')}</div>
+      <div class="rv-score"><b class="rv-num" aria-live="polite">${quiet?'–':'0'}</b>${quiet?'':`<small>${unit}</small>`}<span class="rv-label">${esc(label)}</span></div>${xpHost?'':XP}`;
+    if(xpHost){xpHost.innerHTML=XP;xpHost.classList.remove('up');}
+    const home=xpHost||box;
     box.classList.remove('pop','up');
     if(quiet){S.xpP&&S.xpP.catch(()=>{});return;}
     await wait(120);burst(box,score/100);
@@ -53,7 +56,8 @@ export async function reveal(box,{score,unit,label,quiet,onShareLevel}){
     const xp=await Promise.race([S.xpP||Promise.resolve(null),new Promise(r=>setTimeout(()=>r(null),4000))]);
     if(!xp||!box.isConnected)return;
     got=xp;
-    const X=box.querySelector('.rv-xp'),bar=X.querySelector('.rv-bar'),fill=bar.querySelector('i'),badge=X.querySelector('.rv-badge b'),name=X.querySelector('.rv-name'),next=X.querySelector('.rv-next');
+    if(onXP)try{onXP(xp);}catch(e){}
+    const X=home.querySelector('.rv-xp'),bar=X.querySelector('.rv-bar'),fill=bar.querySelector('i'),badge=X.querySelector('.rv-badge b'),name=X.querySelector('.rv-name'),next=X.querySelector('.rv-next');
     const paint=L=>{badge.textContent=L.n;name.textContent=L.name;next.textContent=L.next?`${(L.next-L.xp).toLocaleString()} XP to ${L.nextName}`:'Top of the ladder. Legend.';};
     const to=(f,ms)=>{fill.style.transition=reduce()?'none':`width ${ms}ms cubic-bezier(.2,.8,.2,1)`;fill.style.width=(f*100).toFixed(1)+'%';bar.setAttribute('aria-valuenow',String(Math.round(f*100)));return wait(ms);};
     paint(xp.before);fill.style.transition='none';fill.style.width=(xp.before.frac*100)+'%';X.hidden=false;
@@ -61,7 +65,7 @@ export async function reveal(box,{score,unit,label,quiet,onShareLevel}){
     const gain=X.querySelector('.rv-gain');countUp(gain,0,xp.gained,900,v=>`+${v} XP`);
     if(xp.after.n>xp.before.n){
       await to(1,700);
-      box.classList.add('up');X.querySelector('.rv-kicker').textContent='Level up!';paint(xp.after);burst(box,.6);
+      box.classList.add('up');home.classList.add('up');X.querySelector('.rv-kicker').textContent='Level up!';paint(xp.after);burst(box,.6);
       const sh=X.querySelector('.rv-share');sh.hidden=false;sh.onclick=()=>onShareLevel&&onShareLevel(xp.after);
       fill.style.transition='none';fill.style.width='0%';void fill.offsetWidth;
       await to(xp.after.frac,700);

@@ -14,6 +14,7 @@ LRC = {'trackName': 'Test Song', 'artistName': 'Test Artist', 'duration': 40, 'i
 
 async def open_page(b, w, h, s):
     pg = await b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=s)
+    await pg.add_init_script(NO_ASK)
     pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)))
     await pg.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=FONT))
     await pg.route('https://cdn.jsdelivr.net/**', lambda r: r.abort())

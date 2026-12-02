@@ -8,7 +8,9 @@
 import {offerInstall} from './install.js';
 import {offerSave} from './save.js';
 import {streakNow,streakChip} from './profile.js';
-import {isChallenge,loadBoard,paintBoard,rankLine,tookPart} from './challenge.js';
+import {isChallenge,loadBoard,rankLine,tookPart} from './challenge.js';
+import {hiIcons,makeHilite} from './hilite.js';
+import {celebrate,pinSVG} from './badges.js';
 import {liveFired,liveHide,liveMount} from './live.js';
 import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
@@ -18,7 +20,8 @@ import {DASH,songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseMic,show,stayAwake} from './audio.js';
 import {bests,buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview,openBoardSheet} from './picker.js';
 import {getJSON,pickOwnFile} from './own-setup.js';
-import {polish} from './echo.js';
+import {polish,speakerClean} from './echo.js';
+import {heardSpeaker,micFor,speakerTip} from './listen.js';
 import {parseLRC} from './own.js';
 import {esc} from './util.js';
 import {btTip,drawLane,livePitch,pinsAfterSong} from './stage.js';
@@ -147,7 +150,8 @@ async function check(e){
 // Into the stage with a YouTube song: the mic first (it needs the tap), then remember it on the YouTube chip
 async function singYT(song,btn){
   ensureCtx();const was=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Getting the mic';}
-  const ok=await getMic(false); // no phone-call echo cancelling: on Android it ducks the song whenever it hears a voice (even the singer's). Cleanup happens after you sing
+  // headphones: the mic as it is; a speaker: the browser's echo cancelling on, and the replay cleaned after you sing
+  const mode=await micFor(),ok=!!mode;S.listen=mode||'';
   if(btn){btn.disabled=false;btn.textContent=was;}
   if(!ok){toast('Belt needs your microphone to hear you sing. Allow it for this site in your browser settings.');return false;}
   if(song.starter)logPlay(song.sid,'start');else remember(song); // starter songs stay on the shelf, not in your songs
@@ -343,8 +347,8 @@ export async function stage(song,take){
   S.run={yt:true,rec:false,chunks:[],recT:null,pt0:null,trail:[],lvl:0,lastM:null,sm:null,disp:null,dispT:0,pop:null,range:'',dotY:null,rlo:null,rhi:null,sung:[],ns:new Map(),abuf:new Float32Array(2048)};
   setMode(take?'done':'load');hint('Loading the video');
   ['ytMe','ytCheer'].forEach(i=>buildBelter($(i)));
-  show('yt');stayAwake(!take);if(!take&&onBluetooth())btTip();
-  else if(!take&&!song.kara&&!pref('ytEarTip',''))setTimeout(()=>{setPref('ytEarTip','1');toast('This video has the singer in it. For a recording that’s just you, sing with earphones in.',{ms:7000});},1800);
+  show('yt');stayAwake(!take);if(!take&&S.listen==='speaker')speakerTip();
+  else if(!take&&S.listen!=='phones'&&!song.kara&&!pref('ytEarTip',''))setTimeout(()=>{setPref('ytEarTip','1');toast('This video has the singer in it. For a recording that’s just you, sing with earphones in.',{ms:7000});},1800);
   if(take){take.revealed=true;take.fromSaved=true;paintDone();}
   Y.live=take?(liveHide($('ytLive'),$('yt')),null):liveMount($('ytLive'),{unit:'',fireAt:4,screen:$('yt')});
   // the words: from the song's name and artist, shown whenever Belt finds them. You can hide them, or the video; Belt remembers.
@@ -573,6 +577,13 @@ export function highlights(voice,sr,first,last){
 //   holding notes (20): notes you kept going for a second or more
 //   singing out clearly (20): how much of what Belt heard was a clear sung tone, and none of it distorted
 // Without timed lyrics, the first part falls back to how much of the song you sang, and the score is marked lighter.
+// On a speaker with the singer in the video, the mic hears them as well as you, and the browser can't tell the two
+// voices apart (Belt never gets the video's sound to subtract). So that take counts half, and says why.
+export function speakerCredit(sa,{speaker,kara}){
+  if(!speaker||kara)return sa;
+  const parts={words:Math.round(sa.parts.words/2),holds:Math.round(sa.parts.holds/2),clear:Math.round(sa.parts.clear/2)};
+  return {...sa,parts,score:parts.words+parts.holds+parts.clear,halved:true};
+}
 export function singAlong(voice,sr,first,last,words,h){
   const out={score:0,lines:0,sung:0,shift:0,light:true,parts:{words:0,holds:0,clear:0}};
   if(!h||h.quiet||!h.frames)return out;
@@ -615,8 +626,21 @@ function finish(){
       const sr=ctx.sampleRate,v=voiceOnVideo();
       if(!v){Y.take={voice:new Float32Array(sr),first:0,last:0,sr,h:{sung:0,held:0,lo:null,hi:null,cover:0,crowd:0,quiet:true}};}
       else Y.take={...v,sr,h:highlights(v.voice,sr,v.first,v.last),saved:false};
-      const h=Y.take.h,party=partyTurn();
-      const sa=Y.take.sa=v?singAlong(v.voice,sr,v.first,v.last,Y.words,h):singAlong(null,sr,0,0,null,h);
+      let h=Y.take.h;const party=partyTurn();
+      let sa=Y.take.sa=v?singAlong(v.voice,sr,v.first,v.last,Y.words,h):singAlong(null,sr,0,0,null,h);
+      // Did the mic hear the song? On a speaker (or if it sounds like one), keep just the voice: for the replay and the score
+      if(v&&!h.quiet&&Y.words&&Y.words.timed){
+        const L=Y.words.lines,win=L.map((l,i)=>[l.t+sa.shift-.3,Math.min(L[i+1]?L[i+1].t:l.t+5,l.t+8)+sa.shift+.3]);
+        const c=speakerClean(v.voice,sr,win,h.frames,v.first,v.last);Y.take.bleed={ratio:c.ratio,between:c.outVoiced};
+        if(S.listen==='speaker'||c.heard){
+          Y.take.voice=c.voice;Y.take.h=h=highlights(c.voice,sr,v.first,v.last);
+          sa=singAlong(c.voice,sr,v.first,v.last,Y.words,h);Y.take.speaker=c.heard||(S.listen==='speaker'&&!Y.kara);
+          sa=Y.take.sa=speakerCredit(sa,{speaker:Y.take.speaker,kara:Y.kara});
+          if(c.heard){heardSpeaker();track('speaker_detected',{mode:S.listen||'unknown',ratio:c.ratio,between:c.outVoiced,singer:Y.kara?'no':'yes'});}
+        }
+      }else if(v&&!h.quiet&&S.listen==='speaker'){ // no timed words: the gate still cleans what it can
+        const c=speakerClean(v.voice,sr,null,h.frames,v.first,v.last);Y.take.voice=c.voice;Y.take.h=h=highlights(c.voice,sr,v.first,v.last);sa=Y.take.sa=singAlong(c.voice,sr,v.first,v.last,Y.words,h);
+      }
       releaseMic();$('busy').classList.remove('on');
       if(!h.quiet){const b=bests(),k='yt:'+Y.id;if(!(b[k]>=sa.score)){b[k]=sa.score;setPref('best',JSON.stringify(b));}}
       if(Y.starter)logPlay(Y.sid,'finish',h.quiet?0:sa.score);
@@ -639,19 +663,32 @@ const device=()=>{const u=navigator.userAgent;return /iPhone|iPad|iPod/.test(u)?
 
 /* ---------- After the song: the crowd, your highlights, and your take over the video ---------- */
 var PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/>';
+// Details: opens, and brings the part the highlight was about into view
+function openMore(k){const d=$('ytMore');d.open=true;const t=k==='level'?$('ytXP'):k==='streak'?$('ytStreak'):d;
+  setTimeout(()=>t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'}),60);}
 function paintDone(){
   const h=Y.take.h,crowd=CROWD.find(c=>h.crowd>=c[0])[1];
   $('ytVerdict').textContent=h.quiet?'That was a quiet one':crowd;
-  $('ytSub').textContent=h.quiet?'Belt didn’t catch any singing, so there’s no score this time.':'Hit play to hear your take over the video.';
+  $('ytSub').textContent=h.quiet?'Belt didn’t catch any singing, so there’s no score this time.':'';$('ytSub').hidden=!h.quiet;
   $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;streakChip($('ytStreak'),!h.quiet&&!Y.take.fromSaved);
-  // the weekly challenge song: the board, then again a moment later once your score has reached it
-  {const el=$('ytBoard');el.hidden=true;
-    if(isChallenge(Y.id)&&!h.quiet&&!Y.take.fromSaved){const me=Y,paint=l=>{if(Y!==me)return;paintBoard(el,l,{after:true});
-        // right under the score, inside the score card, so it's on screen without scrolling
-        const sc=$('ytReveal').querySelector('.rv-score');if(!sc)return;let rk=$('ytReveal').querySelector('.bd-rank');
-        if(!rk){rk=document.createElement('button');rk.className='bd-rank in-rv';rk.onclick=()=>openBoardSheet(()=>$('ytAgain').click());sc.after(rk);}
+  $('ytMore').open=false;$('ytMore').querySelectorAll('.bd-rank').forEach(x=>x.remove());$('ytBoard').hidden=true;
+  // one line under the score: the most important new thing (see hilite.js); the rest waits in Details
+  const fresh=!h.quiet&&!Y.take.fromSaved,me=Y,hi=Y.take.hi=fresh?makeHilite($('ytReveal'),{onOpen:k=>openMore(k)}):null;
+  if(hi){
+    if(isChallenge(Y.id)){const paint=l=>{if(Y!==me||!Y.take||Y.take.hi!==hi)return;const mine=l.find(r=>r.is_me),open=()=>openBoardSheet(()=>$('ytAgain').click());
+        hi.set('top',mine&&mine.rank===1?{icon:hiIcons.trophy,html:`<b>You’re #1</b> this week on ${esc(S.weekly.title)}`,open}:null);
+        hi.set('rank',mine&&mine.rank>1?{icon:hiIcons.trophy,html:rankLine(l).replace(/<span class="bd-ic[^]*?<\/span>|<span class="rk-go"[^]*?<\/span>/g,''),open}:null);
+        // whatever the line shows, your place on the board is also in Details
+        let rk=$('ytMore').querySelector('.bd-rank');if(!rk){rk=document.createElement('button');rk.className='bd-rank';rk.onclick=open;$('ytMore').querySelector('.more-in').prepend(rk);}
         rk.innerHTML=rankLine(l);};
-      loadBoard().then(paint);setTimeout(()=>loadBoard(true).then(paint),2500);}}if(h.quiet)$('ytQuietCard').querySelector('.quiet-tip').textContent=quietTip(); // no blank boxes: a calm card with a tip and Sing again
+      loadBoard().then(paint);setTimeout(()=>loadBoard(true).then(paint),2500);}
+    const onPins=e=>{if(!Y||!Y.take||Y.take.hi!==hi)return removeEventListener('belt:pins',onPins);const p=(e.detail||[])[0];
+      hi.set('pin',p?{icon:pinSVG(p,{size:28}),html:`<b>New pin:</b> ${esc(p.name)}${e.detail.length>1?` and ${e.detail.length-1} more`:''}`,open:()=>celebrate(e.detail,{view:true})}:null);};
+    addEventListener('belt:pins',onPins);
+    const streak=()=>{const d=streakNow();hi.set('streak',d>=2?{icon:hiIcons.flame,html:`<b>${d}-day streak.</b> Sing tomorrow to keep it.`}:null);};
+    streak();setTimeout(streak,3000);
+  }
+  if(h.quiet)$('ytQuietCard').querySelector('.quiet-tip').textContent=quietTip(); // no blank boxes: a calm card with a tip and Sing again
   $('ytHigh').textContent=h.hi!=null?noteName(h.hi):'–';
   $('ytHeld').textContent=h.held>=.3?h.held.toFixed(1)+'s':'–';
   $('ytTime').textContent=h.sung>=1?fmtLen(h.sung):'–';
@@ -661,7 +698,10 @@ function paintDone(){
   $('ytShare').hidden=h.quiet;
   // the results moment: a fresh take gets the full reveal; opening a saved take just shows where it landed
   if(!Y.take.revealed){Y.take.revealed=true;$('ytSaveBox').hidden=true;const me=Y.take;
-    reveal($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet,onShareLevel:L=>shareLevel(L,{song:Y.name,score:sa.score,unit:'/100'})})
+    $('ytBal').value=Y.take.voice&&(S.listen==='speaker'||Y.take.speaker)?35:55; // on a speaker your voice sits lower over the original
+    reveal($('ytReveal'),{score:sa.score,unit:'/100',label:Y.take.speaker?'Sing-along score · speaker detected':'Sing-along score',quiet:h.quiet,xpHost:$('ytXP'),
+      onXP:xp=>{const hi=me.hi;if(hi&&xp&&xp.after.n>xp.before.n)hi.set('level',{icon:hiIcons.level(xp.after.n),html:`<b>Level up!</b> You’re now ${esc(xp.after.name)}`});},
+      onShareLevel:L=>shareLevel(L,{song:Y.name,score:sa.score,unit:'/100'})})
       .then(xp=>{if(Y&&Y.take===me){offerSave($('ytSaveBox'),{xp,quiet:h.quiet,score:sa.score,unit:'/100',song:Y.name,fire:liveFired($('ytLive')),streak:streakNow()});offerInstall($('ytSaveBox'),{quiet:h.quiet});}});}
   else if(Y.take.fromSaved)revealStatic($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet||!Y.take.sa});
   if(!h.quiet){
@@ -724,7 +764,7 @@ $('ytSave').onclick=async()=>{
 };
 $('ytAgain').onclick=async()=>{
   if(!Y)return;const song={id:Y.id,name:Y.name,artist:Y.artist,kara:Y.kara,dur:Y.dur};
-  ensureCtx();const ok=await getMic(false);if(!ok){toast('Belt needs your microphone. Allow it in your browser settings.');return;}stage(song);
+  ensureCtx();const mode=await micFor();S.listen=mode||'';if(!mode){toast('Belt needs your microphone. Allow it in your browser settings.');return;}stage(song);
 };
 $('ytNew').onclick=()=>{leave();openPicker();};
 $('ytQuietAgain').onclick=()=>$('ytAgain').click();

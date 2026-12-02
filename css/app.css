@@ -1779,3 +1779,53 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   .ps-b:only-of-type{grid-column:1/-1}
 }
 .p-how{font-size:14px;font-weight:600;color:var(--muted);line-height:1.4;margin-top:-4px}
+
+/* Headphones or speaker? Two big choices, asked once */
+.ls-opts{display:grid;gap:10px;margin-top:14px}
+.ls-opt{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;border-radius:20px;background:rgba(29,22,49,.06);box-shadow:inset 0 0 0 1.5px rgba(29,22,49,.12);color:#1d1631;transition:background .15s ease,box-shadow .15s ease}
+.ls-opt:hover,.ls-opt:focus-visible{background:rgba(29,22,49,.1);box-shadow:inset 0 0 0 2px #1d1631}
+.ls-opt svg{flex:none;width:40px;height:40px;padding:8px;border-radius:14px;fill:none;stroke:#fbf9ff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;background:linear-gradient(135deg,var(--violet),var(--pink))}
+#listenSpeaker svg{background:linear-gradient(135deg,var(--gold),var(--pink))}
+.ls-opt b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.ls-opt small{display:block;font-size:14px;font-weight:600;opacity:.7;margin-top:2px}
+.mic-out{white-space:pre-wrap;font:600 13px/1.5 ui-monospace,Menlo,monospace;background:rgba(29,22,49,.06);border-radius:16px;padding:12px 14px;margin:12px 0;max-height:46vh;overflow:auto;color:#1d1631;user-select:text;-webkit-user-select:text}
+
+/* Results, simplified: you and your reaction, the score, one line about what's new, Share, and the rest in Details */
+@media not all and (min-width:1100px) and (min-height:620px) and (orientation:landscape){
+  /* on a phone the video steps aside on the results (it still plays your take, from Details) */
+  #yt[data-mode=done]:not(.big) > .yt-frame{height:0;aspect-ratio:auto;opacity:0;margin-bottom:-14px;box-shadow:none;pointer-events:none}
+}
+#yt .yt-res .sub[hidden]{display:none}
+.res-hi{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:9px 12px 9px 9px;border-radius:18px;text-align:left;color:var(--paper);
+  font-size:15px;font-weight:600;line-height:1.3;background:linear-gradient(100deg,rgba(255,176,32,.22),rgba(255,93,143,.14) 60%,rgba(155,138,255,.12));
+  box-shadow:inset 0 0 0 1px rgba(255,210,122,.38)}
+.res-hi.in{animation:hiIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes hiIn{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.hi-ic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#ffb020,#ff5d8f);color:#1d1631;box-shadow:0 6px 16px -6px rgba(255,93,143,.8)}
+.hi-ic svg{width:20px;height:20px;fill:none;stroke:#1d1631;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hi-ic.fl svg{fill:#1d1631;stroke:none}
+.res-hi[data-k=pin] .hi-ic{background:none;box-shadow:none}.res-hi[data-k=pin] .hi-ic svg{width:32px;height:32px;stroke:none;fill:revert}
+.hi-lvl{font-size:17px;font-weight:800;color:#fff}
+.res-hi[data-k=level] .hi-ic{background:linear-gradient(135deg,#ff5d8f,#9b8aff)}
+.hi-t{flex:1;min-width:0}.hi-t b{font-weight:800;color:#ffd27a}.hi-t i{font-style:normal;color:rgba(251,249,255,.7);white-space:nowrap}
+.hi-go{font-size:22px;font-weight:700;color:#ffd27a}
+@media (prefers-reduced-motion: reduce){.res-hi.in{animation:none}}
+/* one action: Share. Sing again and New song sit small underneath */
+.row2.small{gap:8px;margin-top:2px}
+.row2.small .btn{min-height:44px;font-size:15px;background:none;box-shadow:inset 0 0 0 1.5px rgba(251,249,255,.22)}
+.row2.small .btn:hover{background:rgba(251,249,255,.08)}
+/* Details: closed until you want it */
+.res-more{border-radius:22px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.res-more summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 18px;font-size:16px;font-weight:800;cursor:pointer}
+.res-more summary::-webkit-details-marker{display:none}
+.res-more summary svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease;opacity:.8}
+.res-more[open] summary svg{transform:rotate(180deg)}
+.more-in{display:flex;flex-direction:column;gap:10px;padding:2px 12px 14px}
+.more-in .bd-rank{font-size:14px}
+.rv-xp-host:empty{display:none}
+.rv-xp-host{padding:14px 16px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.rv-xp-host .rv-xp{margin:0;padding:0;border:0}
+.rv-xp-host.up .rv-badge{animation:rvUp .6s cubic-bezier(.34,1.56,.64,1)}
+.rv-xp-host.up .rv-kicker{color:#ffd27a;opacity:1}
+#yt.quiet .res-more{display:none}
+#yt .yt-res .actions{margin-top:6px;padding-top:0}

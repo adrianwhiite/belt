@@ -9,7 +9,7 @@ async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required','--use-fake-ui-for-media-stream',
             '--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+singer_wav()])
-        ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2);await ctx.add_init_script(FAKE_YT)
+        ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2);await ctx.add_init_script(FAKE_YT);await ctx.add_init_script(NO_ASK)
         pgs=[]
         for i in range(2):
             pg=await ctx.new_page();pg.errs=[];pg.on('pageerror',lambda e,pg=pg:pg.errs.append(str(e)))

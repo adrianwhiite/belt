@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=33d540c385">
+<link rel="stylesheet" href="/css/app.css?v=6215f94842">
 </head>
 <body>
 
@@ -221,7 +221,6 @@
       <span class="av" aria-hidden="true"><svg class="belter" id="ytCheer" data-me="1" data-mic="none" data-clap="1" viewBox="0 -4 120 140"></svg></span>
       <div class="cheer-text"><h2 class="verdict" id="ytVerdict"></h2><p class="sub" id="ytSub"></p></div>
     </div>
-    <div class="streak-chip" id="ytStreak" hidden></div>
     <div class="mic-card quiet-card" id="ytQuietCard" hidden>
       <span class="mic-art quiet-art" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="24" y="10" width="16" height="28" rx="8" fill="#fbf9ff"/><path d="M16 30a16 16 0 0 0 32 0" fill="none" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M32 46v8" stroke="#fbf9ff" stroke-width="4" stroke-linecap="round"/><path d="M8 22c-3 5-3 11 0 16M56 22c3 5 3 11 0 16" fill="none" stroke="#fbf9ff" stroke-opacity=".6" stroke-width="3.5" stroke-linecap="round"/></svg></span>
       <h3>Give it another go</h3>
@@ -229,21 +228,29 @@
       <button class="btn" id="ytQuietAgain">Sing again</button>
     </div>
     <div class="reveal" id="ytReveal"></div>
-    <div class="bd" id="ytBoard" hidden></div>
-    <div class="save" id="ytSaveBox" hidden></div>
-    <div class="yt-stats" id="ytStats">
-      <div><b id="ytHigh">–</b><span>Highest note</span></div>
-      <div><b id="ytHeld">–</b><span>Longest note</span></div>
-      <div><b id="ytTime">–</b><span>Time singing</span></div>
-    </div>
-    <div class="yt-take" id="ytTake">
-      <button class="play" id="ytPlay" aria-label="Play your take"><svg viewBox="0 0 24 24" id="ytPlayIcon"><path d="M8 5v14l11-7z"/></svg></button>
-      <div class="bal"><label for="ytBal">Mix</label><input type="range" id="ytBal" min="0" max="100" value="55"><div><span>More music</span><span>More you</span></div></div>
-    </div>
     <div class="actions">
       <button class="btn paper" id="ytShare" hidden>Share my score</button>
-      <button class="btn glass" id="ytSave" hidden>Save this take</button>
-      <div class="row2"><button class="btn glass" id="ytAgain">Sing again</button><button class="btn glass" id="ytNew">New song</button></div>
+      <div class="row2 small"><button class="btn glass" id="ytAgain">Sing again</button><button class="btn glass" id="ytNew">New song</button></div>
+    </div>
+    <div class="save" id="ytSaveBox" hidden></div>
+    <div class="bd" id="ytBoard" hidden></div>
+    <details class="res-more" id="ytMore">
+      <summary><span>Details</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
+      <div class="more-in">
+        <div class="yt-take" id="ytTake">
+          <button class="play" id="ytPlay" aria-label="Play your take"><svg viewBox="0 0 24 24" id="ytPlayIcon"><path d="M8 5v14l11-7z"/></svg></button>
+          <div class="bal"><label for="ytBal">Hear your take</label><input type="range" id="ytBal" min="0" max="100" value="55"><div><span>More music</span><span>More you</span></div></div>
+        </div>
+        <div class="streak-chip" id="ytStreak" hidden></div>
+        <div class="rv-xp-host" id="ytXP"></div>
+        <div class="yt-stats" id="ytStats">
+          <div><b id="ytHigh">–</b><span>Highest note</span></div>
+          <div><b id="ytHeld">–</b><span>Longest note</span></div>
+          <div><b id="ytTime">–</b><span>Time singing</span></div>
+        </div>
+        <button class="btn glass" id="ytSave" hidden>Save this take</button>
+      </div>
+    </details>
     </div>
   </div>
 </section>
@@ -489,6 +496,24 @@
   <button class="btn ghost-ink" id="authCancel">Not now</button>
 </div>
 
+<div class="sheet listen-sheet" id="listenSheet" role="dialog" aria-modal="true" aria-labelledby="listenT">
+  <h3 id="listenT">Headphones or speaker?</h3>
+  <p class="sheet-meta">So Belt can hear just you. You only need to tell it once.</p>
+  <div class="ls-opts">
+    <button class="ls-opt" id="listenPhones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg><span><b>Headphones</b><small>Earbuds or headphones, wired or Bluetooth</small></span></button>
+    <button class="ls-opt" id="listenSpeaker"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="14.5" r="3.6"/><circle cx="12" cy="7" r="1.3"/></svg><span><b>Speaker</b><small>The phone’s speaker, or a Bluetooth speaker</small></span></button>
+  </div>
+</div>
+
+<div class="sheet mic-sheet" id="micSheet" role="dialog" aria-modal="true" aria-labelledby="micT">
+  <h3 id="micT">Microphone check</h3>
+  <p class="sheet-meta">What this browser does to the mic, with headphones and on a speaker.</p>
+  <pre class="mic-out" id="micOut">Tap Check my mic.</pre>
+  <button class="btn ink" id="micRun">Check my mic</button>
+  <button class="btn ghost-ink" id="micCopy" hidden>Copy the results</button>
+  <button class="btn ghost-ink" id="micClose">Close</button>
+</div>
+
 <div class="sheet board-sheet" id="boardSheet" role="dialog" aria-modal="true" aria-label="This week’s challenge">
   <div class="bd" id="boardBody"></div>
   <button class="btn ink" id="boardSing">Sing it</button>
@@ -550,13 +575,15 @@
   "/js/account.js": "/js/account.js?v=ae5248ff1f",
   "/js/ai.js": "/js/ai.js?v=77212293d0",
   "/js/art.js": "/js/art.js?v=06a113c1a5",
-  "/js/audio.js": "/js/audio.js?v=749ec42b51",
+  "/js/audio.js": "/js/audio.js?v=3ba64c23dc",
   "/js/badges.js": "/js/badges.js?v=0566e32d5d",
   "/js/challenge.js": "/js/challenge.js?v=c958e444a6",
   "/js/demo.js": "/js/demo.js?v=3df5fce3a7",
-  "/js/echo.js": "/js/echo.js?v=9b5740f850",
+  "/js/echo.js": "/js/echo.js?v=3b496985a0",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
+  "/js/hilite.js": "/js/hilite.js?v=b752569d55",
   "/js/install.js": "/js/install.js?v=b230c7fc05",
+  "/js/listen.js": "/js/listen.js?v=9c692c4b3d",
   "/js/live.js": "/js/live.js?v=6830f1988a",
   "/js/modes.js": "/js/modes.js?v=61fb878385",
   "/js/nav.js": "/js/nav.js?v=137d41ec1f",
@@ -568,19 +595,19 @@
   "/js/profile.js": "/js/profile.js?v=69694b97f5",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
   "/js/results.js": "/js/results.js?v=8a7f5d78b6",
-  "/js/reveal.js": "/js/reveal.js?v=5ae3d2efb1",
+  "/js/reveal.js": "/js/reveal.js?v=d25ea2987d",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
-  "/js/stage.js": "/js/stage.js?v=89570f2c60",
+  "/js/stage.js": "/js/stage.js?v=7dad6e5f43",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/streak.js": "/js/streak.js?v=729d4521c7",
   "/js/titles.js": "/js/titles.js?v=6ac75f3e58",
   "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
-  "/js/track.js": "/js/track.js?v=a09fe4c6db",
+  "/js/track.js": "/js/track.js?v=19803cba71",
   "/js/tv.js": "/js/tv.js?v=8b2b9d4682",
   "/js/util.js": "/js/util.js?v=bcb2afc34b",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=5ba5e3fa95"
+  "/js/youtube.js": "/js/youtube.js?v=4f6ea9ccc0"
  }
 }</script>
 <script type="module" src="/js/main.js?v=33c32bbbdc"></script>
