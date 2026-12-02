@@ -1829,3 +1829,9 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .rv-xp-host.up .rv-kicker{color:#ffd27a;opacity:1}
 #yt.quiet .res-more{display:none}
 #yt .yt-res .actions{margin-top:6px;padding-top:0}
+.rv-note{margin-top:8px;font-size:14px;font-weight:700;color:rgba(251,249,255,.75)}
+#result .sub[hidden]{display:none}
+#result.nomic .res-more,#result.quiet .res-more{display:none}
+#result .actions{margin-top:6px;padding-top:0}
+.rv-xp-host:not(:has(.rv-xp:not([hidden]))){display:none}
+.rv-score .rv-label{max-width:52%;line-height:1.25}

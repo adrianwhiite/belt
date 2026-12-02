@@ -633,9 +633,13 @@ function finish(){
         const L=Y.words.lines,win=L.map((l,i)=>[l.t+sa.shift-.3,Math.min(L[i+1]?L[i+1].t:l.t+5,l.t+8)+sa.shift+.3]);
         const c=speakerClean(v.voice,sr,win,h.frames,v.first,v.last);Y.take.bleed={ratio:c.ratio,between:c.outVoiced};
         if(S.listen==='speaker'||c.heard){
-          Y.take.voice=c.voice;Y.take.h=h=highlights(c.voice,sr,v.first,v.last);
-          sa=singAlong(c.voice,sr,v.first,v.last,Y.words,h);Y.take.speaker=c.heard||(S.listen==='speaker'&&!Y.kara);
-          sa=Y.take.sa=speakerCredit(sa,{speaker:Y.take.speaker,kara:Y.kara});
+          const h2=highlights(c.voice,sr,v.first,v.last);Y.take.voice=c.voice;
+          if(h2.quiet){ // the song was as loud as you all the way through: Belt can't pull your voice out, so it counts half
+            Y.take.speaker=true;sa=Y.take.sa=speakerCredit(sa,{speaker:true,kara:false});
+          }else{
+            Y.take.h=h=h2;sa=singAlong(c.voice,sr,v.first,v.last,Y.words,h);Y.take.speaker=c.heard||(S.listen==='speaker'&&!Y.kara);
+            sa=Y.take.sa=speakerCredit(sa,{speaker:Y.take.speaker,kara:Y.kara});
+          }
           if(c.heard){heardSpeaker();track('speaker_detected',{mode:S.listen||'unknown',ratio:c.ratio,between:c.outVoiced,singer:Y.kara?'no':'yes'});}
         }
       }else if(v&&!h.quiet&&S.listen==='speaker'){ // no timed words: the gate still cleans what it can
@@ -650,7 +654,7 @@ function finish(){
       if(!h.quiet){
         const row={song_id:'yt:'+Y.id,song_title:Y.name.slice(0,120),own:false,mode:party?'party':'youtube',score:null,singalong:sa.score,span_seconds:v?+Math.max(0,v.last-v.first).toFixed(1):0,cover:+h.cover.toFixed(3),
           sang_seconds:+h.sung.toFixed(1),finished:Y.ended,song_len:Y.dur?+Y.dur.toFixed(1):(+(Y.p&&Y.p.getDuration&&Y.p.getDuration())||null),
-          low_midi:h.lo!=null?+h.lo.toFixed(1):null,high_midi:h.hi!=null?+h.hi.toFixed(1):null,key_shift:0,lines:[],sharp_flat:null,lag_ms:0,device:device()};
+          low_midi:h.lo!=null?+h.lo.toFixed(1):null,high_midi:h.hi!=null?+h.hi.toFixed(1):null,key_shift:0,lines:[],sharp_flat:null,lag_ms:0,device:device(),speaker:!!Y.take.speaker}; // speaker takes stay off the weekly board
         setPref('sung',String(+pref('sung','0')+1));if(isChallenge(Y.id))tookPart(); // the weekly challenge song: you took part
         recordPerformance(row).then(()=>pinsAfterSong(row)).catch(e=>console.warn('belt: performance',e));
       }
@@ -677,6 +681,7 @@ function paintDone(){
   if(hi){
     if(isChallenge(Y.id)){const paint=l=>{if(Y!==me||!Y.take||Y.take.hi!==hi)return;const mine=l.find(r=>r.is_me),open=()=>openBoardSheet(()=>$('ytAgain').click());
         hi.set('top',mine&&mine.rank===1?{icon:hiIcons.trophy,html:`<b>You’re #1</b> this week on ${esc(S.weekly.title)}`,open}:null);
+        if(Y.take.speaker&&!$('ytReveal').querySelector('.rv-note')){const n=document.createElement('p');n.className='rv-note';n.textContent='Sing with headphones to get on the board.';const sc=$('ytReveal').querySelector('.rv-score');if(sc)sc.after(n);}
         hi.set('rank',mine&&mine.rank>1?{icon:hiIcons.trophy,html:rankLine(l).replace(/<span class="bd-ic[^]*?<\/span>|<span class="rk-go"[^]*?<\/span>/g,''),open}:null);
         // whatever the line shows, your place on the board is also in Details
         let rk=$('ytMore').querySelector('.bd-rank');if(!rk){rk=document.createElement('button');rk.className='bd-rank';rk.onclick=open;$('ytMore').querySelector('.more-in').prepend(rk);}
