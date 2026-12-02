@@ -4,6 +4,7 @@ import {pendingMoment,takeMoment,welcomeMoment} from './save.js';
 import {track} from './track.js';
 import {bestPerSong,flushPerformances,loadPerformances,nights,rangeOf,scoreTrend,streakPill,voiceLabel,voiceTraits,checkPins} from './profile.js';
 import {TIER,celebrate,pinActions,pinSVG} from './badges.js';
+import {boardHidden,syncBoardProfile} from './challenge.js';
 import {$,esc,pref,reduceMotion,setPref,isDesk} from './util.js';
 import {songTitle} from './titles.js';
 import {SONGS} from './songs.js';
@@ -245,13 +246,16 @@ $('shareSet').onclick=async()=>{
   try{if(navigator.share){await navigator.share({title:'My Belt setlist',text});return;}await navigator.clipboard.writeText(text);toast('Setlist copied');}catch(e){}
 };
 function openCast(){
+  {const on=!!(S.user&&!S.user.is_anonymous);$('hideRow').hidden=!on;if(on)boardHidden().then(h=>{$('hideMe').checked=h;});}
   $('cast').innerHTML=CAST_KEYS.map(k=>[k,GENRES[k]]).map(([k,G])=>`<button data-g="${k}" aria-pressed="${k===myGenre()}"><svg class="belter" data-genre="${k}" viewBox="0 0 120 140"></svg>${esc(G.name)}</button>`).join('');
   document.querySelectorAll('#cast svg').forEach(buildBelter);
   $('scrim').classList.add('on');$('castSheet').classList.add('on');
 }
-$('cast').onclick=e=>{const b=e.target.closest('button');if(!b)return;setPref('genre',b.dataset.g);document.querySelectorAll('#cast button').forEach(x=>x.setAttribute('aria-pressed',x===b));paintMe();$('meSub').textContent=(GENRES[myGenre()].label||GENRES[myGenre()].name)+($('meSub').textContent.includes('since')?' · since'+$('meSub').textContent.split('since')[1]:'');};
+$('cast').onclick=e=>{const b=e.target.closest('button');if(!b)return;setPref('genre',b.dataset.g);syncBoardProfile();document.querySelectorAll('#cast button').forEach(x=>x.setAttribute('aria-pressed',x===b));paintMe();$('meSub').textContent=(GENRES[myGenre()].label||GENRES[myGenre()].name)+($('meSub').textContent.includes('since')?' · since'+$('meSub').textContent.split('since')[1]:'');};
 export const closeCast=()=>{$('castSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');};
 $('castDone').onclick=closeCast;$('editMe').onclick=openCast;
+// Hide me from leaderboards: stored on your own row (only you can read or change it)
+$('hideMe').onchange=()=>{syncBoardProfile({hidden:$('hideMe').checked});toast($('hideMe').checked?'You’re hidden from leaderboards':'You’re back on the leaderboards');};
 $('scrim').addEventListener('click',()=>{if($('castSheet').classList.contains('on'))closeCast();});
 async function openTake(path,songId,title){
   if(String(songId).startsWith('yt:')&&S.openYtTake)return S.openYtTake(path,songId,title); // sung over a YouTube video
@@ -293,7 +297,7 @@ $('scrim').addEventListener('click',closeAuth);
 if(S.sb){
   S.sb.auth.onAuthStateChange((ev,session)=>{const was=S.user;S.user=session?session.user:null;paintAuth();if(S.user&&!was){
     // signed in from the save card (maybe after a redirect or an email link): carry the moment into the new profile
-    const fromCard=!S.user.is_anonymous&&pendingMoment();newAccount(S.user,fromCard);const open=$('authSheet').classList.contains('on');closeAuth();
+    const fromCard=!S.user.is_anonymous&&pendingMoment();newAccount(S.user,fromCard);syncBoardProfile();const open=$('authSheet').classList.contains('on');closeAuth();
     if(fromCard){const m=takeMoment(),isNew=Date.now()-new Date(S.user.created_at).getTime()<10*60*1000;flushPerformances().finally(()=>welcomeMoment(m,openMine,isNew));flushPending();return;}
     if(open)toast('You’re signed in');flushPending();flushPerformances();}});
 }

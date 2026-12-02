@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=339ef2b62c">
+<link rel="stylesheet" href="/css/app.css?v=9e420a58ec">
 </head>
 <body>
 
@@ -76,6 +76,7 @@
   </header>
   <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg><input id="q" type="search" placeholder="Search songs, or paste a YouTube link" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search songs"><button id="qClear" type="button" aria-label="Clear search" hidden>&#10005;</button></label>
   <div class="chips" id="chips" role="group" aria-label="Filter songs"></div>
+  <button class="chal" id="chal" hidden></button>
   <div class="wheel-wrap">
     <div class="spot" aria-hidden="true"></div>
     <div class="band" aria-hidden="true"></div>
@@ -227,6 +228,7 @@
     <div class="reveal" id="ytReveal"></div>
     <p class="yt-why" id="ytScoreWhy"></p>
     <p class="yt-score-note" id="ytScoreNote" hidden></p>
+    <div class="bd" id="ytBoard" hidden></div>
     <div class="save" id="ytSaveBox" hidden></div>
     <div class="yt-stats" id="ytStats">
       <div><b id="ytHigh">–</b><span>Highest note</span></div>
@@ -486,10 +488,17 @@
   <button class="btn ghost-ink" id="authCancel">Not now</button>
 </div>
 
+<div class="sheet board-sheet" id="boardSheet" role="dialog" aria-modal="true" aria-label="This week’s challenge">
+  <div class="bd" id="boardBody"></div>
+  <button class="btn ink" id="boardSing">Sing it</button>
+  <button class="btn ghost-ink" id="boardClose">Close</button>
+</div>
+
 <div class="sheet" id="castSheet" role="dialog" aria-modal="true" aria-labelledby="castTitle">
   <h3 id="castTitle">Pick your Belter</h3>
   <p class="sheet-meta">Pick who sings along with you. More singers are on the way.</p>
   <div class="cast" id="cast"></div>
+  <label class="sw-row" id="hideRow" hidden><span><b>Hide me from leaderboards</b><small>Your scores still count for you. Others won’t see your name.</small></span><input type="checkbox" role="switch" id="hideMe"></label>
   <button class="btn ink" id="castDone">Done</button>
 </div>
 
@@ -537,10 +546,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1"></script>
 <script type="importmap">{
  "imports": {
-  "/js/account.js": "/js/account.js?v=ec9a060592",
+  "/js/account.js": "/js/account.js?v=2f46a72c67",
   "/js/ai.js": "/js/ai.js?v=77212293d0",
   "/js/audio.js": "/js/audio.js?v=749ec42b51",
-  "/js/badges.js": "/js/badges.js?v=d8429accde",
+  "/js/badges.js": "/js/badges.js?v=0566e32d5d",
+  "/js/challenge.js": "/js/challenge.js?v=b68e970ddd",
   "/js/echo.js": "/js/echo.js?v=9b5740f850",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/live.js": "/js/live.js?v=6830f1988a",
@@ -549,7 +559,7 @@
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
   "/js/party.js": "/js/party.js?v=07be35b44b",
-  "/js/picker.js": "/js/picker.js?v=8bbe03701a",
+  "/js/picker.js": "/js/picker.js?v=c3ba122653",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
   "/js/profile.js": "/js/profile.js?v=69694b97f5",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
@@ -566,7 +576,7 @@
   "/js/tv.js": "/js/tv.js?v=8b2b9d4682",
   "/js/util.js": "/js/util.js?v=0bd3f762d7",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=474ec4d0a0"
+  "/js/youtube.js": "/js/youtube.js?v=73f7d6b761"
  }
 }</script>
 <script type="module" src="/js/main.js?v=4895c4b904"></script>

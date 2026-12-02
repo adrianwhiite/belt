@@ -7,6 +7,7 @@
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
 import {offerSave} from './save.js';
 import {streakNow,streakChip} from './profile.js';
+import {isChallenge,loadBoard,paintBoard,tookPart} from './challenge.js';
 import {liveFired,liveHide,liveMount} from './live.js';
 import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
@@ -625,7 +626,7 @@ function finish(){
         const row={song_id:'yt:'+Y.id,song_title:Y.name.slice(0,120),own:false,mode:party?'party':'youtube',score:null,singalong:sa.score,span_seconds:v?+Math.max(0,v.last-v.first).toFixed(1):0,cover:+h.cover.toFixed(3),
           sang_seconds:+h.sung.toFixed(1),finished:Y.ended,song_len:Y.dur?+Y.dur.toFixed(1):(+(Y.p&&Y.p.getDuration&&Y.p.getDuration())||null),
           low_midi:h.lo!=null?+h.lo.toFixed(1):null,high_midi:h.hi!=null?+h.hi.toFixed(1):null,key_shift:0,lines:[],sharp_flat:null,lag_ms:0,device:device()};
-        setPref('sung',String(+pref('sung','0')+1));
+        setPref('sung',String(+pref('sung','0')+1));if(isChallenge(Y.id))tookPart(); // the weekly challenge song: you took part
         recordPerformance(row).then(()=>pinsAfterSong(row)).catch(e=>console.warn('belt: performance',e));
       }
       if(party){partyEmit({t:'done',yt:true,song:Y.name,pts:0,score:h.quiet?0:sa.score,cover:h.quiet?0:h.cover});leave(true);backToParty();return;}
@@ -641,7 +642,9 @@ function paintDone(){
   const h=Y.take.h,crowd=CROWD.find(c=>h.crowd>=c[0])[1];
   $('ytVerdict').textContent=h.quiet?'That was a quiet one':crowd;
   $('ytSub').textContent=h.quiet?'Belt didn’t catch any singing, so there’s no score this time.':'Hit play to hear your take over the video.';
-  $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;streakChip($('ytStreak'),!h.quiet&&!Y.take.fromSaved);if(h.quiet)$('ytQuietCard').querySelector('.quiet-tip').textContent=quietTip(); // no blank boxes: a calm card with a tip and Sing again
+  $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;streakChip($('ytStreak'),!h.quiet&&!Y.take.fromSaved);
+  // the weekly challenge song: the board, then again a moment later once your score has reached it
+  {const el=$('ytBoard');el.hidden=true;if(isChallenge(Y.id)&&!h.quiet&&!Y.take.fromSaved){const me=Y;loadBoard().then(l=>{if(Y===me)paintBoard(el,l,{after:true});});setTimeout(()=>loadBoard(true).then(l=>{if(Y===me)paintBoard(el,l,{after:true});}),2500);}}if(h.quiet)$('ytQuietCard').querySelector('.quiet-tip').textContent=quietTip(); // no blank boxes: a calm card with a tip and Sing again
   $('ytHigh').textContent=h.hi!=null?noteName(h.hi):'–';
   $('ytHeld').textContent=h.held>=.3?h.held.toFixed(1)+'s':'–';
   $('ytTime').textContent=h.sung>=1?fmtLen(h.sung):'–';

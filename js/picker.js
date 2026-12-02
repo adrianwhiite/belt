@@ -5,6 +5,7 @@ import {SONGS} from './songs.js';
 import {PV_LEN,cache,ctx,ensureCtx,pv,show} from './audio.js';
 import {openSheet,tracksFor} from './stage.js';
 import {SONG_BY_ID,authFor,openMine} from './account.js';
+import {loadBoard,loadChallenge,paintBoard,paintChallengeCard} from './challenge.js';
 
 /* ---------- Belters: the singer avatars. Rounded shapes, genres, always on light paper ---------- */
 export const INK='#1d1631';
@@ -371,7 +372,7 @@ function toggleMute(){
 }
 $('preview').onclick=toggleMute;$('pvMute').onclick=toggleMute;
 $('pickGo').onclick=choose;
-export function openPicker(keep){ensureCtx();show('pick');renderChips();if(focusIdx<0||keep||!VIEW.length)renderWheel(keep||CATALOG.find(c=>c.song&&c.song.own)||CATALOG.find(c=>c.song&&c.song.id==='jingle'));else{paintWheel();if(VIEW[focusIdx])setFacts(VIEW[focusIdx]);} // back from a song: your new best shows
+export function openPicker(keep){ensureCtx();show('pick');renderChips();showChallenge();if(focusIdx<0||keep||!VIEW.length)renderWheel(keep||CATALOG.find(c=>c.song&&c.song.own)||CATALOG.find(c=>c.song&&c.song.id==='jingle'));else{paintWheel();if(VIEW[focusIdx])setFacts(VIEW[focusIdx]);} // back from a song: your new best shows
   paintMute();startPreviews();}
 // The next page washes over this one as a circle that grows out of whatever you tapped,
 // while the page underneath eases back and dims.
@@ -420,3 +421,14 @@ $('welcome').addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();closeWelcome();}
   else if(e.key==='Tab'){const f=[$('welGo'),$('welLater')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+2)%2].focus();}
 });
+
+/* The weekly challenge card at the top of the list: tap it for the board, and Sing it from there */
+function showChallenge(){loadChallenge().then(c=>{paintChallengeCard();if(c)loadBoard().then(paintChallengeCard);});}
+$('chal').onclick=async()=>{paintBoard($('boardBody'),[]);$('boardBody').innerHTML='<p class="bd-load">Loading the board…</p>';
+  $('scrim').classList.add('on');$('boardSheet').classList.add('on');paintBoard($('boardBody'),await loadBoard(true));paintChallengeCard();$('boardSing').focus();};
+const closeBoard=()=>{$('boardSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');};
+$('boardClose').onclick=closeBoard;$('scrim').addEventListener('click',closeBoard);
+$('boardSing').onclick=()=>{closeBoard();const id=S.challenge&&S.challenge.id;if(!id)return;
+  let i=VIEW.findIndex(c=>c.yt&&c.yt.id===id);if(i<0){S.filter='ready';renderChips();renderWheel();i=VIEW.findIndex(c=>c.yt&&c.yt.id===id);}if(i<0)return;
+  setFocus(i);wheel.scrollTop=i*IH;setTimeout(choose,isDesk()?0:250);};
+document.addEventListener('click',e=>{if(e.target.closest('[data-board-signin]')){closeBoard();authFor('hello');}});

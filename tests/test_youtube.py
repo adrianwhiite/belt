@@ -165,7 +165,7 @@ async def main():
         await pg.click('#ytDone');await pg.wait_for_function("document.getElementById('yt').dataset.mode==='done'",timeout=30000);await pg.wait_for_timeout(700)
         await shot(pg,'yt_done')
         v=await pg.inner_text('#ytVerdict');h=await pg.evaluate("belt.yt.session.take.h")
-        c.ok(v and v!='We couldn’t hear you' and h['sung']>2,f"the crowd reacts ({v}, {h['sung']:.1f}s sung)")
+        c.ok(v and v!='That was a quiet one' and h['sung']>2,f"the crowd reacts ({v}, {h['sung']:.1f}s sung)")
         c.ok((await pg.inner_text('#ytHigh'))!='–' and (await pg.inner_text('#ytTime'))!='–',f"highlights filled ({await pg.inner_text('#ytHigh')}, {await pg.inner_text('#ytHeld')}, {await pg.inner_text('#ytTime')})")
         tk=await pg.evaluate("(()=>{const t=belt.yt.session.take;return {first:t.first,last:t.last,len:t.voice.length/48000}})()")
         c.ok(0<=tk['first']<3 and 10<tk['last']<20,f"your voice sits on the video's timeline ({tk['first']:.2f}s to {tk['last']:.2f}s)")

@@ -19,6 +19,7 @@ function context(rows,builtIns){
   const hour=x=>new Date(x.created_at).getHours();
   return {
     songs:r.length,any:all.length,days:days.length,streak,best:Math.max(0,...r.map(x=>x.score!=null?x.score:x.singalong||0)), // any: every song you've sung, so your first one always earns a pin
+    challenges:(()=>{try{return (JSON.parse(pref('challengeWeeks','[]'))||[]).length;}catch(e){return 0;}})(), // weekly challenges you took part in
     starters:new Set(all.filter(x=>String(x.song_id).startsWith('yt:')&&builtIns.includes(String(x.song_id).slice(3))).map(x=>x.song_id)).size,
     flawless:r.some(x=>lines(x).some(l=>l.pct>=.98)),hot,
     highs:r.filter(x=>x.high_midi>=72).length,low:r.some(x=>x.low_midi!=null&&x.low_midi<=45),
@@ -44,6 +45,7 @@ export const PINS=[
   {id:'three_nights',name:'Three-night run',desc:'Sing on 3 different days.',shape:'hex',glyph:'3',c:['#3ddc97','#d4f7e7'],tier:'c',u:'days',got:x=>n(x.days,3)},
   {id:'on_a_roll',name:'On a roll',desc:'Keep a 3-day streak.',shape:'circle',glyph:'flame',c:['#ff8a3d','#ffe1cc'],tier:'r',u:'days in a row',got:x=>n(x.streak,3)},
   {id:'week_of_shows',name:'Week of shows',desc:'Keep a 7-day streak.',shape:'star',glyph:'7',c:['#ff5d3d','#ffd8cf'],tier:'l',u:'days in a row',got:x=>n(x.streak,7)},
+  {id:'weekly_contender',name:'Weekly contender',desc:'Sing the weekly challenge song.',shape:'rosette',glyph:'crown',c:['#ffb020','#fff0c9'],tier:'r',u:'challenge',got:x=>n(x.challenges,1)},
   {id:'two_week_tour',name:'Two-week tour',desc:'Keep a 14-day streak.',shape:'shield',glyph:'14',c:['#ff7a3d','#ffe0cf'],tier:'r',u:'days in a row',got:x=>n(x.streak,14)},
   {id:'headliner_month',name:'Headliner month',desc:'Keep a 30-day streak.',shape:'rosette',glyph:'30',c:['#e8452c','#ffd6cc'],tier:'l',u:'days in a row',got:x=>n(x.streak,30)},
   {id:'crowd_pleaser',name:'Crowd pleaser',desc:'Score 70% or more.',shape:'heart',glyph:'clap',c:['#ff5d8f','#ffe0ea'],tier:'c',u:'points',got:x=>n(x.best,70)},

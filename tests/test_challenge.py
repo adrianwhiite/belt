@@ -1,0 +1,34 @@
+"""The weekly challenge: the card at the top of the song list, the board (and its empty state), and the pin."""
+import asyncio,sys,os,json
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from common import *
+CH={'week':'2026-11-30','id':'FHO6JqggbXE','title':'Livin’ on a Prayer','artist':'Bon Jovi'}
+BOARD=[{'rank':1,'name':'Maya R.','belter':'moxie','score':91,'is_me':False,'singers':3},{'rank':2,'name':'Jordan T.','belter':'rio','score':87,'is_me':False,'singers':3},
+       {'rank':3,'name':'A singer','belter':None,'score':60,'is_me':False,'singers':3}]
+async def open_with(b,board):
+    pg=await page(b);await pg.goto(BASE+'/')
+    await pg.evaluate("([c,bd])=>{localStorage.clear();localStorage.setItem('belt.welcomed','1');localStorage.setItem('belt.testChallenge',JSON.stringify(c));localStorage.setItem('belt.testBoard',JSON.stringify(bd));}",[CH,board])
+    await pg.reload();await pg.wait_for_timeout(700);await pg.click('#go');await pg.wait_for_timeout(1200);return pg
+async def main():
+    srv=serve();c=Check('challenge')
+    async with async_playwright() as pw:
+        b=await browser(pw)
+        pg=await open_with(b,BOARD)
+        t=await pg.inner_text('#chal');c.ok('This week’s challenge' in t and 'Livin’ on a Prayer' in t and '91' in t,f'the card shows the song and the top score ({t!r})')
+        await pg.click('#chal');await pg.wait_for_timeout(500)
+        rows=await pg.evaluate("[...document.querySelectorAll('#boardBody .bd-r')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
+        c.ok(len(rows)==3 and 'Maya R.' in rows[0] and '91' in rows[0],f'the board lists the top singers {rows}')
+        c.ok(await pg.is_visible('[data-board-signin]'),'signed out: a way to get on the board')
+        c.ok(await pg.inner_text('#boardSing')=='Sing Livin’ on a Prayer','the sheet sings the challenge song')
+        await shot(pg,'challenge_board');await pg.close()
+        pg=await open_with(b,[])
+        t=await pg.inner_text('#chal');c.ok('Be the first' in t,f'an empty week invites you to be first ({t!r})')
+        await pg.click('#chal');await pg.wait_for_timeout(500)
+        c.ok('Nobody’s on the board yet' in await pg.inner_text('#boardBody'),'the empty board says so')
+        await pg.evaluate("localStorage.setItem('belt.challengeWeeks',JSON.stringify(['2026-11-30']))")
+        pins=await pg.evaluate("import('/js/badges.js').then(m=>m.pinState([{song_id:'yt:FHO6JqggbXE',cover:.5,singalong:70,created_at:new Date().toISOString()}],[]).filter(p=>p.earned).map(p=>p.id))")
+        c.ok('weekly_contender' in pins,f'taking part earns Weekly contender {pins}')
+        c.ok(not pg.errs,'no page errors '+str(pg.errs[:3]));await b.close()
+    if srv:srv.terminate()
+    c.done()
+if __name__=='__main__':asyncio.run(main())

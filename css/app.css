@@ -1359,14 +1359,15 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   .hb-tv{min-height:58px;font-size:18px;background:linear-gradient(180deg,#fff,#efe9ff);box-shadow:0 12px 34px -10px rgba(76,201,240,.7)}
 
   /* Pick a song: a list you can scan on the left, the record and the song on the right */
-  #pick.on{display:grid;align-items:stretch;grid-template-columns:minmax(0,680px) 360px;grid-template-rows:auto auto auto 318px auto auto auto minmax(0,1fr);column-gap:56px;justify-content:center;padding:28px 40px 30px}
+  #pick.on{display:grid;align-items:stretch;grid-template-columns:minmax(0,680px) 360px;grid-template-rows:auto auto auto auto 318px auto auto auto minmax(0,1fr);column-gap:56px;justify-content:center;padding:28px 40px 30px}
   #pick > *{max-width:none;margin-left:0;margin-right:0;grid-column:1}
   #pick > .beams,#pick > .yt-probe{grid-column:auto}
   #pick .pick-head{grid-column:1/-1;grid-row:1;margin-bottom:8px}
   #pick .pick-head h2{font-size:40px}
   #pick .search{grid-row:2;height:54px}
   #pick .chips{grid-row:3;width:100%!important;max-width:none!important;padding:2px 0;margin-top:12px!important;flex-wrap:wrap;gap:8px;overflow:visible}
-  #pick .wheel-wrap{grid-row:4/9;margin-top:12px}
+  #pick .wheel-wrap{grid-row:5/10;margin-top:12px}
+  #pick .chal{grid-column:1;grid-row:4;margin-top:12px}
   #pick .drum,#pick .wheel,#pick .band,#pick .spot{display:none}
   .dlist{position:absolute;inset:0 -8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;padding:0 8px 24px;scrollbar-width:thin;scrollbar-color:rgba(29,22,49,.25) transparent;outline:none}
   .dlist:focus-visible .dr[aria-selected=true]{box-shadow:0 0 0 3px var(--ink)}
@@ -1398,11 +1399,11 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   #pick .glow{right:auto;left:calc(100% + 56px - 20px);top:-50px;margin-top:0;width:400px;height:400px}
   #pick .disc .pp{width:76px;height:76px;margin:-38px 0 0 -38px}#pick .disc .pp svg{width:30px;height:30px}
   #pick .wheel-wrap .mute{right:auto;left:calc(100% + 56px + 360px - 44px);top:0}
-  .pick-now{display:grid;gap:4px;grid-column:2!important;grid-row:5;text-align:center;margin:8px 0 10px}
+  .pick-now{display:grid;gap:4px;grid-column:2!important;grid-row:6;text-align:center;margin:8px 0 10px}
   .pick-now b{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}
   .pick-now span{font-size:16px;font-weight:700;opacity:.7}
-  #pick .facts{grid-column:2;grid-row:6}
-  #pick .pick-foot{grid-column:2;grid-row:7}
+  #pick .facts{grid-column:2;grid-row:7}
+  #pick .pick-foot{grid-column:2;grid-row:8}
 
   /* Results: the score on the left, your take and the breakdown on the right */
   #result.on{display:grid;grid-template-columns:500px 460px;grid-template-rows:auto minmax(0,1fr);column-gap:56px;row-gap:18px;justify-content:center;align-items:start;padding:28px 40px 30px}
@@ -1622,3 +1623,51 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   #mine .streak-pill{align-self:center;margin-top:16px;padding-right:12px}
   #mine .streak-pill small{flex:none;margin-right:4px}
 }
+
+/* The weekly challenge: a card at the top of the song list, and the board (on results and in its own sheet) */
+.chal{display:flex;align-items:center;gap:12px;width:100%;max-width:520px;margin:10px auto 0;padding:10px 14px 10px 10px;border-radius:20px;text-align:left;color:var(--paper);flex-shrink:0;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(255,176,32,.32),transparent 60%),linear-gradient(100deg,#2d2150,#1d1631);box-shadow:0 12px 26px -16px rgba(29,22,49,.9),inset 0 0 0 1px rgba(255,210,122,.35)}
+.chal[hidden]{display:none}
+.ch-ic,.bd-ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:13px;color:#1d1631;background:linear-gradient(150deg,#ffe08a,var(--gold));box-shadow:0 0 18px -2px rgba(255,176,32,.7)}
+.ch-ic svg,.bd-ic svg{width:24px;height:24px}
+.ch-t{flex:1;min-width:0;display:grid}
+.ch-t small,.ch-s small,.bd-h small{font-size:12.5px;font-weight:700;color:#ffd27a}
+.ch-t b{font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-s{display:grid;justify-items:end;flex:none}
+.ch-s b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.bd{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:22px;color:var(--paper);
+  background:radial-gradient(120% 80% at 0% 0%,rgba(255,176,32,.22),transparent 60%),linear-gradient(170deg,#2d2150,#1d1631);box-shadow:inset 0 0 0 1px rgba(255,210,122,.28)}
+.bd[hidden]{display:none}
+.bd-h{display:flex;align-items:center;gap:12px}
+.bd-h > span:last-child{display:grid}
+.bd-h b{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.bd-list{list-style:none;display:grid;gap:6px}
+.bd-r{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px;border-radius:14px;background:rgba(251,249,255,.06)}
+.bd-r.first{background:linear-gradient(90deg,rgba(255,176,32,.22),rgba(255,93,143,.08))}
+.bd-r.me{box-shadow:inset 0 0 0 1.5px var(--mint);background:rgba(61,220,151,.12)}
+.bd-n{width:20px;text-align:center;font-size:14px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.bd-r.first .bd-n{color:var(--gold)}
+.bd-av{width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,#e9e3ff)}
+.bd-av svg{width:34px;height:34px;display:block}
+.bd-r b{flex:1;min-width:0;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-r em{font-style:normal;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.bd-gap{text-align:center;color:var(--muted);font-weight:800;line-height:.6}
+.bd-empty p{font-size:15px;font-weight:600;line-height:1.45;color:#d9d3f0}
+.bd-empty b{color:var(--paper)}
+.bd-foot{font-size:14px;font-weight:700;color:#d9d3f0}
+.bd-in{min-height:46px;font-size:15px}
+.bd-load{font-size:15px;font-weight:600;color:var(--muted);padding:12px 4px}
+.board-sheet .bd{margin-bottom:4px}
+.sw-row{display:flex;align-items:center;gap:14px;padding:14px 4px 2px;border-top:1px solid rgba(29,22,49,.1);cursor:pointer}
+.sw-row[hidden]{display:none}
+.sw-row > span{flex:1;display:grid;gap:2px}
+.sw-row b{font-size:16px;font-weight:800}.sw-row small{font-size:13.5px;font-weight:600;color:rgba(29,22,49,.65)}
+.sw-row input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:99px;background:rgba(29,22,49,.2);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.sw-row input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
+.sw-row input:checked{background:var(--mint)}.sw-row input:checked::after{transform:translateX(20px)}
+.sw-row input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (min-width:1100px) and (min-height:620px) and (orientation:landscape){
+  #pick .chal{max-width:none;margin:12px 0 0;padding:12px 18px 12px 12px}
+  .chal .ch-t b{font-size:19px}
+}
+#yt .yt-res > *{flex-shrink:0} /* a long results column scrolls; nothing in it gets squashed */
