@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=ccd68ea9a0">
+<link rel="stylesheet" href="/css/app.css?v=8d1677136c">
 </head>
 <body>
 
@@ -136,7 +136,7 @@
   </div>
   <div class="pick-foot">
     <button class="btn ink" id="pickGo">Sing it</button>
-    <div class="alt-row"><button class="own-btn" id="ownBtn">Use your own song</button><button class="own-btn tv-pill" id="tvBtn" aria-label="Sing on your TV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5"/><path d="M8 20.5h8"/></svg><span id="tvBtnT">Sing on your TV</span></button></div>
+    <div class="alt-row"><button class="own-btn add-pill" id="ownBtn"><svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>Add your own song</button><button class="own-btn tv-pill" id="tvBtn" aria-label="Sing on your TV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5"/><path d="M8 20.5h8"/></svg><span id="tvBtnT">Sing on your TV</span></button></div>
     <input type="file" id="ownFile" accept="audio/*,video/mp4,video/quicktime,video/x-m4v,.mp3,.m4a,.aac,.wav,.flac,.ogg,.mp4,.m4v,.mov" hidden>
     <input type="file" id="vocalFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg" hidden>
   </div>
@@ -228,8 +228,6 @@
       <button class="btn" id="ytQuietAgain">Sing again</button>
     </div>
     <div class="reveal" id="ytReveal"></div>
-    <p class="yt-why" id="ytScoreWhy"></p>
-    <p class="yt-score-note" id="ytScoreNote" hidden></p>
     <div class="bd" id="ytBoard" hidden></div>
     <div class="save" id="ytSaveBox" hidden></div>
     <div class="yt-stats" id="ytStats">
@@ -548,7 +546,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1"></script>
 <script type="importmap">{
  "imports": {
-  "/js/account.js": "/js/account.js?v=2f46a72c67",
+  "/js/account.js": "/js/account.js?v=ae5248ff1f",
   "/js/ai.js": "/js/ai.js?v=77212293d0",
   "/js/art.js": "/js/art.js?v=06a113c1a5",
   "/js/audio.js": "/js/audio.js?v=749ec42b51",
@@ -556,18 +554,19 @@
   "/js/challenge.js": "/js/challenge.js?v=c958e444a6",
   "/js/echo.js": "/js/echo.js?v=9b5740f850",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
+  "/js/install.js": "/js/install.js?v=b230c7fc05",
   "/js/live.js": "/js/live.js?v=6830f1988a",
   "/js/modes.js": "/js/modes.js?v=61fb878385",
   "/js/nav.js": "/js/nav.js?v=137d41ec1f",
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
   "/js/party.js": "/js/party.js?v=07be35b44b",
-  "/js/picker.js": "/js/picker.js?v=e39b49a5b0",
+  "/js/picker.js": "/js/picker.js?v=8caff01033",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
   "/js/profile.js": "/js/profile.js?v=69694b97f5",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=44dd5238b4",
-  "/js/reveal.js": "/js/reveal.js?v=b3c4a83d57",
+  "/js/results.js": "/js/results.js?v=8a7f5d78b6",
+  "/js/reveal.js": "/js/reveal.js?v=5ae3d2efb1",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
   "/js/stage.js": "/js/stage.js?v=89570f2c60",
@@ -579,9 +578,9 @@
   "/js/tv.js": "/js/tv.js?v=8b2b9d4682",
   "/js/util.js": "/js/util.js?v=bcb2afc34b",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=c5a88ad406"
+  "/js/youtube.js": "/js/youtube.js?v=5ba5e3fa95"
  }
 }</script>
-<script type="module" src="/js/main.js?v=4895c4b904"></script>
+<script type="module" src="/js/main.js?v=892d0652f2"></script>
 </body>
 </html>

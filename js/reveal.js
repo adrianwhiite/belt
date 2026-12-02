@@ -44,7 +44,6 @@ export async function reveal(box,{score,unit,label,quiet,onShareLevel}){
         <div class="rv-lvl"><span class="rv-badge" aria-hidden="true"><b></b></span><div class="rv-lvl-t"><small class="rv-kicker">Level</small><b class="rv-name"></b></div><em class="rv-gain"></em></div>
         <div class="rv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
         <p class="rv-next"></p>
-        <p class="rv-lines"></p>
         <button class="btn paper rv-share" hidden>Share my level</button>
       </div>`;
     box.classList.remove('pop','up');
@@ -58,7 +57,6 @@ export async function reveal(box,{score,unit,label,quiet,onShareLevel}){
     const paint=L=>{badge.textContent=L.n;name.textContent=L.name;next.textContent=L.next?`${(L.next-L.xp).toLocaleString()} XP to ${L.nextName}`:'Top of the ladder. Legend.';};
     const to=(f,ms)=>{fill.style.transition=reduce()?'none':`width ${ms}ms cubic-bezier(.2,.8,.2,1)`;fill.style.width=(f*100).toFixed(1)+'%';bar.setAttribute('aria-valuenow',String(Math.round(f*100)));return wait(ms);};
     paint(xp.before);fill.style.transition='none';fill.style.width=(xp.before.frac*100)+'%';X.hidden=false;
-    X.querySelector('.rv-lines').textContent=xp.lines.map(([t,v])=>`${t} +${v}`).join(' · ')+(xp.short?' · Longer songs earn more':'');
     await wait(250);
     const gain=X.querySelector('.rv-gain');countUp(gain,0,xp.gained,900,v=>`+${v} XP`);
     if(xp.after.n>xp.before.n){

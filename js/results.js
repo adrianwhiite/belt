@@ -1,4 +1,5 @@
 import {S} from './state.js';
+import {offerInstall} from './install.js';
 import {offerSave} from './save.js';
 import {liveFired} from './live.js';
 import {streakChip,streakNow} from './profile.js';
@@ -45,7 +46,7 @@ export function showResults(){
   show('result');setCoach(coachPref()&&!quiet,false);cheer(!quiet);paintStats(quiet);
   $('resSave').hidden=true;
   reveal($('resReveal'),{score:Math.round(sc.acc*100),unit:'%',label:inKeyMode(song)?'In tune':'On pitch',quiet,onShareLevel:L=>shareLevel(L,{song:song.title,score:Math.round(sc.acc*100),unit:'%'})})
-    .then(xp=>{if(S.last&&S.last.song===song)offerSave($('resSave'),{xp,quiet,score:Math.round(sc.acc*100),unit:'%',song:song.title,fire:liveFired($('singLive')),streak:streakNow()});});
+    .then(xp=>{if(S.last&&S.last.song===song){offerSave($('resSave'),{xp,quiet,score:Math.round(sc.acc*100),unit:'%',song:song.title,fire:liveFired($('singLive')),streak:streakNow()});offerInstall($('resSave'),{quiet});}});
 }
 // The mic was blocked, so Belt heard nothing: instead of a pretend score, one clear card that turns the mic on
 // and starts the song again. If the browser has it blocked for good, it says where to change that.

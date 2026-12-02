@@ -5,6 +5,7 @@
 // clock, so replay lines your voice up with the video again. There's no melody to score against, so a
 // YouTube song gets the crowd's reaction and your highlights (highest note, longest note, time singing)
 // instead of a percentage. Karaoke versions work best: the singer is gone and the words are on screen.
+import {offerInstall} from './install.js';
 import {offerSave} from './save.js';
 import {streakNow,streakChip} from './profile.js';
 import {isChallenge,loadBoard,paintBoard,rankLine,tookPart} from './challenge.js';
@@ -657,20 +658,16 @@ function paintDone(){
   $('ytStats').classList.remove('go');void $('ytStats').offsetWidth;$('ytStats').classList.add('go');
   // the sing-along score: counts up, with what it's made of underneath
   const sa=Y.take.sa||{score:0,parts:{words:0,holds:0,clear:0},light:true};
-  $('ytShare').hidden=h.quiet;$('ytScoreWhy').hidden=h.quiet;
+  $('ytShare').hidden=h.quiet;
   // the results moment: a fresh take gets the full reveal; opening a saved take just shows where it landed
   if(!Y.take.revealed){Y.take.revealed=true;$('ytSaveBox').hidden=true;const me=Y.take;
     reveal($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet,onShareLevel:L=>shareLevel(L,{song:Y.name,score:sa.score,unit:'/100'})})
-      .then(xp=>{if(Y&&Y.take===me)offerSave($('ytSaveBox'),{xp,quiet:h.quiet,score:sa.score,unit:'/100',song:Y.name,fire:liveFired($('ytLive')),streak:streakNow()});});}
+      .then(xp=>{if(Y&&Y.take===me){offerSave($('ytSaveBox'),{xp,quiet:h.quiet,score:sa.score,unit:'/100',song:Y.name,fire:liveFired($('ytLive')),streak:streakNow()});offerInstall($('ytSaveBox'),{quiet:h.quiet});}});}
   else if(Y.take.fromSaved)revealStatic($('ytReveal'),{score:sa.score,unit:'/100',label:'Sing-along score',quiet:h.quiet||!Y.take.sa});
   if(!h.quiet){
-    $('ytScoreWhy').textContent=`Words on time ${sa.parts.words}/60 · Held notes ${sa.parts.holds}/20 · Clear singing ${sa.parts.clear}/20`;
-    const notes=[];if(sa.light)notes.push('Lighter score: Belt couldn’t find timed lyrics for this video, so it counted how much you sang instead.');
-    if(!Y.kara)notes.push('This video has the singer in it, so on a speaker Belt hears them too. Most accurate with earphones.');
-    $('ytScoreNote').textContent=notes.join(' ');$('ytScoreNote').hidden=!notes.length;
     Y.take.card=null;const me=Y.take;
     drawCard({score:sa.score,pct:false,label:'sing-along score on',title:Y.name,artist:Y.artist,color:colorOf(Y.id),cta:'Beat me at letsbelt.com'}).then(b=>{me.card=b;}).catch(()=>{});
-  }else $('ytScoreNote').hidden=true;
+  }
   $('ytTake').hidden=h.quiet;$('ytPlayIcon').innerHTML=PLAY;
   const sv=$('ytSave');sv.hidden=!S.sb||h.quiet;sv.disabled=!!Y.take.saved;sv.textContent=Y.take.saved?'Saved to My songs':'Save this take';
   const b=$('ytCheer')._b;if(b)poseBelter(b,0,0,performance.now());

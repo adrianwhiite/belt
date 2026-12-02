@@ -246,9 +246,11 @@ function rowOf(c,i){
     <span class="dr-art">${mark}</span><span class="dr-t"><b>${esc(c.title)}${yt&&yt.explicit?'<span class="tag-x">Explicit</span>':''}</b><small>${esc(by)}${tag}</small></span>
     <span class="dr-l">${bars}${esc(lvl)}</span><span class="dr-b">${best!=null?best+(yt?'':'%'):'–'}</span></div>`;
 }
-function drawList(){dlist.hidden=!VIEW.length;dlist.innerHTML=VIEW.length?`<div class="dr-h" aria-hidden="true"><span></span><span>Song</span><span>Difficulty</span><span>Best</span></div>`+VIEW.map(rowOf).join(''):'';}
-dlist.onclick=e=>{const r=e.target.closest('.dr');if(!r)return;const i=+r.dataset.i;if(i===focusIdx)choose();else{setFocus(i);wheel.scrollTop=i*IH;}};
-dlist.ondblclick=e=>{if(e.target.closest('.dr'))choose();};
+function drawList(){dlist.hidden=!VIEW.length;dlist.innerHTML=VIEW.length?`<div class="dr-h" aria-hidden="true"><span></span><span>Song</span><span>Difficulty</span><span>Best</span></div>`+VIEW.map(rowOf).join('')+ADD_ROW:'';}
+// the last row of the list: add a song of your own, from YouTube or your files
+const ADD_ROW=`<button class="dr dr-add" type="button" data-add="1"><span class="dr-art add-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span><span class="dr-t"><b>Add a song</b><small>From YouTube or your files</small></span></button>`;
+dlist.onclick=e=>{const r=e.target.closest('.dr');if(!r)return;if(r.dataset.add){$('ownBtn').click();return;}const i=+r.dataset.i;if(i===focusIdx)choose();else{setFocus(i);wheel.scrollTop=i*IH;}};
+dlist.ondblclick=e=>{const r=e.target.closest('.dr');if(r&&!r.dataset.add)choose();};
 dlist.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const i=Math.max(0,Math.min(VIEW.length-1,focusIdx+(e.key==='ArrowDown'?1:-1)));setFocus(i);wheel.scrollTop=i*IH;}else if(e.key==='Enter')choose();};
 // Long titles shrink to fit on one line when they're in focus, so nothing gets cut off.
 const FOCUS_PX=40,REST_PX=27;

@@ -101,7 +101,7 @@ export async function googleInto(box,fallback,onStart,theme='outline',w=300){
     box.hidden=false;fallback.hidden=true;
   }catch(e){console.warn('google button',e);box.hidden=true;fallback.hidden=false;}
 }
-$('authGuest').onclick=async()=>{if(await guestSignIn()){closeAuth();setPref('tester','1');toast('Signed in as a guest. Tap Use your own song again.');}};
+$('authGuest').onclick=async()=>{if(await guestSignIn()){closeAuth();setPref('tester','1');toast('Signed in as a guest. Tap Add your own song again.');}};
 export function closeAuth(){$('authSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');}
 async function signIn(){
   if(!S.sb){toast('Sign-in isn’t available here.');return;}

@@ -32,6 +32,7 @@ import './modes.js';
 import './party.js';
 import './youtube.js';
 import './tv.js';
+import {registerSW} from './install.js';
 import {S} from './state.js';
 import {$} from './util.js';
 import {SONGS} from './songs.js';
@@ -47,3 +48,5 @@ window.belt={
   get user(){return S.user},set user(v){S.user=v},get sb(){return S.sb},set sb(v){S.sb=v},
   $,SONGS,CATALOG,ensureCtx,songTime,tracksFor,fakeVoice,voiceLag,showResults,openMine,
 };
+
+registerSW();
