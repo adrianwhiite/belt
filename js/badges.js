@@ -158,6 +158,8 @@ function chime(){
       g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.12,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.9);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+1);});}catch(e){}
 }
 let extra=0;
+// what a locked pin's card can lead to ("Sing a song", "Pick a starter song"); the profile sets this, so pins stay independent
+let actionFor=null;export const pinActions=f=>{actionFor=f;};
 export function celebrate(pins,{view=false}={}){
   // a big night can earn several at once: show the three rarest, and say how many more are waiting on the jacket
   let list=pins;if(!view&&pins.length>3){const rank={l:0,r:1,c:2};list=pins.slice().sort((a,b)=>rank[a.tier]-rank[b.tier]).slice(0,3);extra+=pins.length-3;}
@@ -167,7 +169,7 @@ function next(){
   const box=document.getElementById('unlock');const item=queue.shift();
   if(!item){showing=false;box.classList.remove('on');box.setAttribute('aria-hidden','true');
     if(extra){const t=document.getElementById('toast');t.textContent=`+${extra} more ${extra===1?'pin':'pins'} on your profile`;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200);extra=0;}return;}
-  showing=true;const {p,view}=item,locked=view&&!p.earned,left=queue.filter(q=>!q.view).length;
+  showing=true;const {p,view}=item,locked=view&&!p.earned,left=queue.filter(q=>!q.view).length,act=locked&&actionFor?actionFor(p):null;
   box.className='unlock on t-'+p.tier+(view?' view':'')+(locked?' locked':'');box.setAttribute('aria-hidden','false');
   box.innerHTML=`<div class="u-rays" aria-hidden="true"></div><div class="u-spot" aria-hidden="true"></div><div class="u-sparks" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--d:${90+(i%3)*40}px;--s:${.6+(i%4)*.2}"></i>`).join('')}</div>
     <div class="u-card" role="dialog" aria-modal="true" aria-labelledby="uName">
@@ -175,8 +177,9 @@ function next(){
       <div class="u-pin">${pinSVG(p,{locked,size:180})}</div>
       <h2 id="uName">${esc(p.name)}</h2>${view?`<p class="u-how">${locked?'How to earn it':'Earned'}</p>`:''}<p class="u-desc">${esc(p.desc)}</p>
       ${locked&&p.need>1?`<div class="u-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${p.need}" aria-valuenow="${p.have}"><i style="width:${Math.round(p.have/p.need*100)}%"></i></div><p class="u-count">${p.have} of ${p.need}${p.u?' '+esc(p.u):''}</p>`:''}
-      <button class="btn" id="uOk">${view?'Close':left?`Next pin (${left} more)`:'Pin it to your jacket'}</button></div>`;
-  const ok=document.getElementById('uOk');ok.onclick=next;ok.focus();
+      ${act?`<button class="btn" id="uGo">${esc(act.label)}</button>`:''}<button class="btn${act?' ghost':''}" id="uOk">${view?'Close':left?`Next pin (${left} more)`:'Pin it to your jacket'}</button></div>`;
+  const ok=document.getElementById('uOk');ok.onclick=next;
+  const go=document.getElementById('uGo');if(go){go.onclick=()=>{queue.length=0;next();act.go();};go.focus();}else ok.focus();
   box.onclick=e=>{if(e.target===box)next();};
   if(!view)chime();
 }

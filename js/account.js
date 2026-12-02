@@ -3,7 +3,7 @@ import {levelOf,xpFrom} from './xp.js';
 import {pendingMoment,takeMoment,welcomeMoment} from './save.js';
 import {track} from './track.js';
 import {bestPerSong,flushPerformances,loadPerformances,nights,rangeOf,scoreTrend,voiceLabel,voiceTraits,checkPins} from './profile.js';
-import {TIER,celebrate,pinSVG} from './badges.js';
+import {TIER,celebrate,pinActions,pinSVG} from './badges.js';
 import {$,esc,pref,reduceMotion,setPref} from './util.js';
 import {songTitle} from './titles.js';
 import {SONGS} from './songs.js';
@@ -197,6 +197,13 @@ document.querySelector('.ptabs').addEventListener('keydown',e=>{if(!/Arrow(Left|
 pickTab(TABS[pref('meTab','Voice')]?pref('meTab','Voice'):'Voice');
 $('pinGrid').onclick=e=>{const b=e.target.closest('.pinb');if(b)celebrate([pinCache[+b.dataset.i]],{view:true});};
 $('pinAll').onclick=()=>{pinsOpen=!pinsOpen;paintPins();};
+// a locked pin leads somewhere: most need singing; a few have their own place to start
+pinActions(p=>{
+  if(p.id==='songbook')return {label:'Pick a starter song',go:()=>{S.filter='Starter';openPicker();}};
+  if(p.id==='bring_your_own'||p.id==='crate_digger')return {label:'Add your own song',go:()=>{openPicker();setTimeout(()=>S.yt&&S.yt.openAdd(),350);}};
+  if(p.id==='party_starter'||p.id==='crowned')return {label:'Start a party',go:()=>{const m=document.querySelector('#modes [data-mode=party]');show('home');if(m)m.click();}};
+  return {label:'Sing a song',go:()=>openPicker()};
+});
 export async function openMine(){
   stopMix();show('mine');
   const name=S.user?(S.user.user_metadata&&(S.user.user_metadata.full_name||S.user.user_metadata.name)||String(S.user.email||'You').split('@')[0]):'You';

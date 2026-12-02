@@ -1589,3 +1589,13 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .pinb.off small{color:rgba(251,249,255,.5)}
 .u-how{font-size:13px;font-weight:800;color:#ffd27a;margin-bottom:-6px;animation:uUp .4s ease .05s both}
 .unlock.view:not(.locked) .u-how{color:var(--mint)}
+.u-card .btn.ghost{background:transparent;color:var(--paper);margin-top:8px;box-shadow:inset 0 0 0 1.5px rgba(251,249,255,.3)}
+@media (min-width:1100px) and (min-height:620px) and (orientation:landscape){
+  /* tapping a pin on a laptop: a dialog over your profile, like the other sheets (a new pin still gets the full stage) */
+  .unlock.on.view{background:rgba(10,6,22,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .unlock.view .u-rays,.unlock.view .u-spot{display:none}
+  .unlock.view .u-card{max-width:460px;padding:34px 34px 30px;border-radius:32px;background:radial-gradient(80% 50% at 50% 0%,rgba(155,138,255,.28),transparent 70%),linear-gradient(170deg,#2f2458,#1d1631);
+    box-shadow:0 50px 120px -30px rgba(10,6,22,.8),inset 0 0 0 1px rgba(255,255,255,.12)}
+  .unlock.view.t-r .u-card{background:radial-gradient(80% 50% at 50% 0%,rgba(255,176,32,.25),transparent 70%),linear-gradient(170deg,#3a2a14,#1d1631)}
+  .unlock.view.t-l .u-card{background:radial-gradient(80% 50% at 50% 0%,rgba(200,107,255,.3),transparent 70%),linear-gradient(170deg,#3a2466,#1d1631)}
+}
