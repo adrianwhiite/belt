@@ -1,6 +1,6 @@
 import {S} from './state.js';
 import {CHARS,buildChar,poseChar} from './toons.js';
-import {$,esc,pref,reduceMotion,setPref} from './util.js';
+import {$,esc,isDesk,pref,reduceMotion,setPref} from './util.js';
 import {SONGS} from './songs.js';
 import {PV_LEN,cache,ctx,ensureCtx,pv,show} from './audio.js';
 import {openSheet,tracksFor} from './stage.js';
@@ -222,8 +222,25 @@ export function renderWheel(keep){
   drum.innerHTML=VIEW.map(c=>`<div class="wi${c.yt?' yt':c.song?'':' wide'}"><b>${esc(c.title)}</b><small>${metaOf(c)}</small></div>`).join('');
   wheel.innerHTML='<div class="pad"></div>'+VIEW.map((c,i)=>`<div class="slot" role="option" id="opt${i}" data-i="${i}" aria-label="${esc(c.title+(c.artist?', '+c.artist:''))}"></div>`).join('')+'<div class="pad"></div>';
   rows=[...drum.children];fitTitles();focusIdx=-1;
-  const i=Math.max(0,VIEW.indexOf(keep));wheel.scrollTop=i*IH;paintWheel();
+  const i=Math.max(0,VIEW.indexOf(keep));drawList();wheel.scrollTop=i*IH;paintWheel();if(isDesk())setFocus(i);
 }
+/* On a laptop the songs are a list you can scan, like a music app: a colour tile, the title and artist, how hard it is, and your best. */
+const dlist=$('dlist');
+function rowOf(c,i){
+  const s=c.song,yt=c.yt,b=bests(),best=yt?b['yt:'+yt.id]:s?b[s.id]:null;
+  const len=yt?(yt.dur?fmtLen(yt.dur):''):s?fmtLen(lenOf(s)):'';
+  const by=[c.artist||(yt?'YouTube':s&&s.own?'Your song':''),len].filter(Boolean).join(' · ');
+  const L=s?levelOf(s):0,lvl=yt?(c.lvl||'YouTube'):s?LEVELS[L-1]:'Locked';
+  const bars=s?`<span class="lvl">${[1,2,3,4,5].map(j=>`<i class="${j<=L?'on':''}"></i>`).join('')}</span>`:'';
+  const mark=yt?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7.5-4.5z" fill="currentColor"/></svg>':`<b>${esc((c.title||'?').trim()[0]||'?')}</b>`;
+  return `<div class="dr${!s&&!(yt&&yt.ok)?' off':''}" role="option" id="dopt${i}" data-i="${i}" aria-selected="false" style="--c:${c.color}">
+    <span class="dr-art">${mark}</span><span class="dr-t"><b>${esc(c.title)}${yt&&yt.explicit?'<span class="tag-x">Explicit</span>':''}</b><small>${esc(by)}</small></span>
+    <span class="dr-l">${bars}${esc(lvl)}</span><span class="dr-b">${best!=null?best+(yt?'':'%'):'–'}</span></div>`;
+}
+function drawList(){dlist.hidden=!VIEW.length;dlist.innerHTML=VIEW.length?`<div class="dr-h" aria-hidden="true"><span></span><span>Song</span><span>Level</span><span>Best</span></div>`+VIEW.map(rowOf).join(''):'';}
+dlist.onclick=e=>{const r=e.target.closest('.dr');if(!r)return;const i=+r.dataset.i;if(i===focusIdx)choose();else{setFocus(i);wheel.scrollTop=i*IH;}};
+dlist.ondblclick=e=>{if(e.target.closest('.dr'))choose();};
+dlist.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const i=Math.max(0,Math.min(VIEW.length-1,focusIdx+(e.key==='ArrowDown'?1:-1)));setFocus(i);wheel.scrollTop=i*IH;}else if(e.key==='Enter')choose();};
 // Long titles shrink to fit on one line when they're in focus, so nothing gets cut off.
 const FOCUS_PX=40,REST_PX=27;
 function fitTitles(){rows.forEach(el=>{const b=el.firstChild;b.style.fontSize=FOCUS_PX+'px';b.style.fontVariationSettings='"wght" 800, "opsz" 96';
@@ -247,16 +264,20 @@ function paintWheel(){
     const fit=el._fit||FOCUS_PX,lo=Math.min(REST_PX,fit);b.style.fontSize=(lo+Math.max(0,1-a)*(fit-lo)).toFixed(1)+'px';
     b.style.fontVariationSettings=`"wght" ${Math.round(800-Math.min(1,a)*520)}, "opsz" 96`;
   });
-  const idx=Math.max(0,Math.min(VIEW.length-1,Math.round(pos)));
-  if(idx!==focusIdx&&VIEW.length){
+  if(!isDesk())setFocus(Math.max(0,Math.min(VIEW.length-1,Math.round(pos))));
+}
+function setFocus(idx){
+  if(idx!==focusIdx&&VIEW.length&&VIEW[idx]){
     focusIdx=idx;const c=VIEW[idx];
+    dlist.querySelectorAll('.dr[aria-selected=true]').forEach(x=>x.setAttribute('aria-selected','false'));
+    const r=$('dopt'+idx);if(r){r.setAttribute('aria-selected','true');dlist.setAttribute('aria-activedescendant','dopt'+idx);if(isDesk())r.scrollIntoView({block:'nearest'});}
     $('pick').style.setProperty('--focus',c.color);
     wheel.setAttribute('aria-activedescendant','opt'+idx);
     setFacts(c);
     const go=$('pickGo');go.disabled=c.yt?!!c.goOff:!c.song;go.textContent=c.yt?c.go:c.song?`Sing ${c.title}`:'Coming with the licensed catalog';
     paintPreview(c);
     if(pv.on)followPreview();else warmPreview(c);
-    if(navigator.vibrate)try{navigator.vibrate(6);}catch(e){}
+    if(navigator.vibrate&&!isDesk())try{navigator.vibrate(6);}catch(e){}
   }
 }
 const scheduleWheel=()=>{if(!wheelRaf)wheelRaf=requestAnimationFrame(paintWheel);};

@@ -130,11 +130,16 @@ function webSVG(tr){
 }
 function paintVoice(rows){
   const rg=rangeOf(rows),card=$('voiceCard');
-  if(!rg){card.classList.remove('has-chart');
-    card.innerHTML=`<p class="v-kicker">Your voice</p><h4>Sing one song and Belt maps your voice</h4>
+  if(!rg){card.classList.remove('has-chart');card.classList.add('is-empty');
+    // a preview of what's coming: a faint voice map with your Belter in the middle (shown on bigger screens)
+    const ghost=webSVG([{k:'On key',v:.78},{k:'Range',v:.6},{k:'Stamina',v:.7},{k:'Steady',v:.5},{k:'High notes',v:.66}]).replace('class="web"','class="web ghost"').replace(/role="img" aria-label="[^"]*"/,'aria-hidden="true"');
+    card.innerHTML=`<div class="v-empty-art" aria-hidden="true">${ghost}<span class="av"><svg class="belter" data-genre="${myGenre()}" data-bust="head" viewBox="4 -2 112 112"></svg></span></div>
+      <p class="v-kicker">Your voice</p><h4>Sing one song and Belt maps your voice</h4>
       <p class="v-sub">Your range, the kind of voice you have and how it grows. Just the notes, never a recording.</p>
       <button class="btn paper" id="firstSong">Pick your first song</button>`;
+    card.querySelectorAll('svg.belter').forEach(buildBelter);
     $('firstSong').onclick=()=>openPicker();return;}
+  card.classList.remove('is-empty');
   const v=voiceLabel(rg),tr=scoreTrend(rows,10);let trend='';
   if(tr.length>=4){const h=Math.floor(tr.length/2),a=tr.slice(0,h),b=tr.slice(h),avg=x=>x.reduce((s,y)=>s+y.score,0)/x.length,d=Math.round(avg(b)-avg(a));
     trend=d>=3?` Up ${d} points lately.`:d<=-3?' A few off nights lately. It happens.':' Holding steady.';}

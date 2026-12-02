@@ -1300,7 +1300,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
    At laptop size and up the app is laid out for 1440x900 and scaled up to fill bigger screens (see util.js), so
    lengths here are in that space; --lw/--lh stand in for vw/vh, which grow with the zoom. */
 :root{--z:1;--lw:100vw;--lh:100vh}
-.home-big,.home-line,.pick-now{display:none}
+.home-big,.home-line,.pick-now,.dlist,.v-empty-art{display:none}
 /* column wrappers for desktop; on a phone they disappear and their contents sit in the screen as before */
 .res-a,.res-b,.mine-b{display:contents}
 .res-a > *,.res-b > *,.mine-b > *{width:100%;max-width:520px;margin-left:auto;margin-right:auto;flex-shrink:0}
@@ -1351,6 +1351,52 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   @keyframes hbPh{to{transform:translateY(-8px)}}
   .hb-tv{min-height:58px;font-size:18px;background:linear-gradient(180deg,#fff,#efe9ff);box-shadow:0 12px 34px -10px rgba(76,201,240,.7)}
 
+  /* Pick a song: a list you can scan on the left, the record and the song on the right */
+  #pick.on{display:grid;align-items:stretch;grid-template-columns:minmax(0,680px) 360px;grid-template-rows:auto auto auto 318px auto auto auto minmax(0,1fr);column-gap:56px;justify-content:center;padding:28px 40px 30px}
+  #pick > *{max-width:none;margin-left:0;margin-right:0;grid-column:1}
+  #pick > .beams,#pick > .yt-probe{grid-column:auto}
+  #pick .pick-head{grid-column:1/-1;grid-row:1;margin-bottom:8px}
+  #pick .pick-head h2{font-size:40px}
+  #pick .search{grid-row:2;height:54px}
+  #pick .chips{grid-row:3;width:100%!important;max-width:none!important;padding:2px 0;margin-top:12px!important;flex-wrap:wrap;gap:8px;overflow:visible}
+  #pick .wheel-wrap{grid-row:4/9;margin-top:12px}
+  #pick .drum,#pick .wheel,#pick .band,#pick .spot{display:none}
+  .dlist{position:absolute;inset:0 -8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;padding:0 8px 24px;scrollbar-width:thin;scrollbar-color:rgba(29,22,49,.25) transparent;outline:none}
+  .dlist:focus-visible .dr[aria-selected=true]{box-shadow:0 0 0 3px var(--ink)}
+  .dr-h,.dr{display:grid;grid-template-columns:56px minmax(0,1fr) 150px 56px;align-items:center;gap:16px}
+  .dr-h{position:sticky;top:0;z-index:1;padding:4px 14px 8px 8px;font-size:13px;font-weight:800;color:rgba(29,22,49,.6)}
+  .dr-h span:last-child{text-align:right}
+  .dr{padding:8px 14px 8px 8px;border-radius:18px;cursor:pointer;transition:background .15s ease,box-shadow .15s ease}
+  .dr:hover{background:rgba(29,22,49,.08)}
+  .dr[aria-selected=true]{background:rgba(251,249,255,.6);box-shadow:0 12px 28px -16px rgba(29,22,49,.55),inset 0 0 0 1px rgba(255,255,255,.7)}
+  .dr-art{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;color:#1d1631;
+    background:radial-gradient(120% 90% at 20% 10%,rgba(255,255,255,.55),transparent 55%),linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 62%,#1d1631));
+    box-shadow:0 8px 16px -10px rgba(29,22,49,.7),inset 0 0 0 1px rgba(255,255,255,.3)}
+  .dr-art b{font-size:26px;font-weight:800;letter-spacing:-.04em;color:rgba(29,22,49,.82)}
+  .dr-art svg{width:26px;height:26px;color:rgba(29,22,49,.82)}
+  .dr-t{min-width:0}
+  .dr-t b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dr-t small{display:block;font-size:14.5px;font-weight:600;opacity:.72;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dr-t .tag-x{margin-left:8px;vertical-align:3px}
+  .dr-l{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;opacity:.85}
+  .dr-l .lvl{display:flex;align-items:flex-end;gap:2px;height:14px}
+  .dr-l .lvl i{width:4px;border-radius:2px;background:rgba(29,22,49,.2)}
+  .dr-l .lvl i:nth-child(1){height:5px}.dr-l .lvl i:nth-child(2){height:7px}.dr-l .lvl i:nth-child(3){height:9px}.dr-l .lvl i:nth-child(4){height:11px}.dr-l .lvl i:nth-child(5){height:14px}
+  .dr-l .lvl i.on{background:var(--ink)}
+  .dr-b{font-size:17px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+  .dr.off{opacity:.5}
+  #pick .disc{right:auto;left:calc(100% + 56px + 35px);top:0;margin-top:0;width:290px;height:290px}
+  #pick .disc.on{transform:none}
+  #pick .disc[aria-disabled=true]{transform:translateY(40px) rotate(40deg)}
+  #pick .glow{right:auto;left:calc(100% + 56px - 20px);top:-50px;margin-top:0;width:400px;height:400px}
+  #pick .disc .pp{width:76px;height:76px;margin:-38px 0 0 -38px}#pick .disc .pp svg{width:30px;height:30px}
+  #pick .wheel-wrap .mute{right:auto;left:calc(100% + 56px + 360px - 44px);top:0}
+  .pick-now{display:grid;gap:4px;grid-column:2!important;grid-row:5;text-align:center;margin:8px 0 10px}
+  .pick-now b{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}
+  .pick-now span{font-size:16px;font-weight:700;opacity:.7}
+  #pick .facts{grid-column:2;grid-row:6}
+  #pick .pick-foot{grid-column:2;grid-row:7}
+
   /* Results: the score on the left, your take and the breakdown on the right */
   #result.on{display:grid;grid-template-columns:500px 460px;grid-template-rows:auto minmax(0,1fr);column-gap:56px;row-gap:18px;justify-content:center;align-items:start;padding:28px 40px 30px}
   #result > *{max-width:none;margin:0}
@@ -1361,6 +1407,49 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   .res-b{grid-column:2}
   #result .cheer .av{width:104px;height:104px}
   #result .verdict{font-size:48px}
+
+  /* Profile: a tall card for you and your level on the left; voice, pins and shows filling the right */
+  #mine.on{display:grid;grid-template-columns:440px minmax(0,600px);grid-template-rows:auto minmax(0,1fr);column-gap:48px;row-gap:10px;justify-content:center;align-items:stretch;padding:28px 40px 30px;overflow:hidden}
+  #mine > *{max-width:none;margin:0}
+  #mine .prof-top{grid-column:1/-1}
+  #mine .hero{grid-column:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0;overflow-y:auto;padding:0 28px 26px;text-align:center}
+  #mine .hero-banner{height:130px;margin:0 -28px;flex:none}
+  #mine .hero .who{margin-top:-96px;flex-direction:column;align-items:center;gap:14px}
+  #mine .hero .av{width:190px;height:190px}#mine .hero .av svg{width:170px;height:198px}
+  #mine .hero .who b{font-size:44px}
+  #mine .hero .who small{font-size:16px}
+  #mine .hero .lvl{margin-top:22px}
+  #mine .hero .lvl-row{justify-content:center;text-align:left}#mine .hero .lvl-t{flex:none}
+  #mine .showcase{justify-content:center;gap:18px}
+  #mine .lvl-row .lvl-badge{width:52px;height:52px;border-radius:16px}#mine .lvl-row .lvl-badge b{font-size:24px}
+  #mine .lvl-t b{font-size:22px}#mine .lvl-t small{font-size:13px}
+  #mine .lvl-bar{height:12px}
+  #mine .lvl-next{font-size:15px}
+  #mine .hero .stats{margin-top:22px;padding-top:20px}
+  #mine .hero .stats b{font-size:34px}#mine .hero .stats span{font-size:14px}
+  #mine .showcase{margin-top:18px;padding-top:16px}
+  #mine .showcase button{width:56px;height:56px}
+  .mine-b{display:flex;flex-direction:column;grid-column:2;min-height:0}
+  .mine-b > *{max-width:none;margin:0}
+  #mine .ptabs{margin:0 0 12px}
+  #mine .ptabs button{min-height:48px;font-size:16px}
+  #mine .mine-b > .panel:not([hidden]){flex:1;min-height:0;overflow-y:auto;padding:24px 24px 22px}
+  #mine .prof-foot{flex:none;margin-top:10px}
+  #mine .voice h4{font-size:30px}
+  #mine .voice .v-sub{font-size:16px}
+  #mine .voice .web{max-width:380px}
+  /* the empty Voice tab: an invitation, with a faint voice map and your Belter in the middle */
+  #mine .voice.is-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
+  #mine .voice.is-empty h4{font-size:34px;max-width:440px}
+  #mine .voice.is-empty .v-sub{max-width:420px;margin-bottom:10px}
+  #mine .voice.is-empty .btn{max-width:340px}
+  .v-empty-art{display:block!important;position:relative;width:420px;margin-bottom:4px}
+  .v-empty-art .web{max-width:none!important;width:100%;margin:0}
+  .v-empty-art .web .you polygon{fill:rgba(61,220,151,.14);stroke:rgba(61,220,151,.55);stroke-dasharray:5 5}
+  .v-empty-art .web .you circle{fill:rgba(61,220,151,.6)}
+  .v-empty-art .web text{fill:rgba(217,211,240,.65)}
+  .v-empty-art .av{position:absolute;left:50%;top:50.5%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#e9e3ff);overflow:hidden;box-shadow:0 0 0 3px var(--mint),0 0 34px -2px rgba(61,220,151,.7);display:grid;place-items:end center}
+  .v-empty-art .av svg{width:64px;height:64px}
 
   /* Singing a built-in song: wide, centred, words you can read from the sofa */
   #sing > *{max-width:1120px}
