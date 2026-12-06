@@ -1,69 +1,130 @@
-// The home demo: what Belt does, in six silent seconds. A score counts up as the bars rise, the bars burst,
-// and the moment turns into the share card you'd send a friend (drawn by the same code as the real one).
-// On phones and laptops; very short screens keep the bars. Reduced motion gets one still frame: the share card.
-import {$,reduceMotion} from './util.js';
+// The home stage. Belt's first impression is its own cast, not a song list or a pretend score.
+//
+// First visit, the lineup: a spotlight finds each Belter in turn. They step in, sing, and the crowd answers in
+// big type ("Standing ovation"), with confetti on the best nights. Six Belters and four reactions, so the
+// pairings keep changing. Under it: "Pick your Belter. Sing anything. Hear the crowd."
+//
+// Coming back, your stage: your own Belter in the spotlight, your streak, your level, and what's next (this
+// week's challenge, or a best score to beat). Tapping what's next goes straight to it.
+//
+// Reduced motion gets one still frame. Very short screens keep the bars.
+import {$,esc,reduceMotion} from './util.js';
+import {S} from './state.js';
+import {CAST_KEYS,GENRES,buildBelter,myGenre,openBoardSheet,openPicker,poseBelter} from './picker.js';
+import {CHARS} from './toons.js';
+import {checkPins,loadPerformances} from './profile.js';
+import {streakOf,FLAME,SHIELD,shieldLabel} from './streak.js';
+import {levelOf,xpFrom,scoreOf} from './xp.js';
+import {endsIn,loadBoard,loadChallenge} from './challenge.js';
+import {tileSVG} from './art.js';
 
-const LOOP=6,SCORE=87,H=[.62,.42,.96,.56,.74],COLS=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'];
-const SONG={title:'Livin’ on a Prayer',artist:'Bon Jovi'};
 const el=$('hdemo');
+const REACT=['Standing ovation','Lighters up','Big cheers','Warm applause'],BEAT=3.6;
+const COLS=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'];
+const glowOf=k=>(CHARS[(GENRES[k]||{}).char]||CHARS.vex).glow;
+const fits=()=>innerHeight>600; // very short screens keep the bars
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>clamp((t-a)/(b-a));
-const out3=p=>1-Math.pow(1-p,3),back=p=>{const c=1.6;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2);},inout=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-// sparks: three per bar, each with its own angle and reach (fixed, so every loop looks the same)
-const SPARKS=[...Array(15)].map((_,k)=>{const i=k%5,a=-Math.PI/2+((k*137.5)%120-60)*Math.PI/180;return {i,dx:Math.cos(a),dy:Math.sin(a),r:56+(k*53)%64,s:5+(k*7)%6};});
+const back=p=>{const c=1.7;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2);};
+let mode='',bel=[],t0=0,still=false,me=null;
+const CONF=[...Array(18)].map((_,i)=>({x:((i*37)%100)/100,dx:((i*53)%60-30),r:(i*97)%360,d:.55+((i*29)%40)/100}));
 
-if(el){
-  el.innerHTML=`<div class="hd-glow"></div>
-    <div class="hd-score"><span class="hd-song">${SONG.title} · ${SONG.artist}</span><div class="hd-num"><b>0</b><small>/100</small></div><span class="hd-label">Sing-along score</span></div>
-    <div class="hd-bars">${COLS.map(c=>`<i style="background-color:${c}"></i>`).join('')}</div>
-    <div class="hd-sparks">${SPARKS.map(s=>`<i style="background:${COLS[s.i]};width:${s.s}px;height:${s.s}px"></i>`).join('')}</div>
-    <img class="hd-card" alt="" hidden>`;
+/* ---------- First visit: the lineup ---------- */
+function lineup(){
+  mode='lineup';el.dataset.mode='lineup';el.setAttribute('role','img');
+  el.setAttribute('aria-label','Belt’s singers take the stage one by one, and the crowd cheers each of them');
+  el.innerHTML=`<div class="hs-beam"></div><div class="hs-floor"></div>
+    <p class="hs-react" aria-hidden="true"></p>
+    <div class="hs-cast">${CAST_KEYS.map(k=>`<div class="hs-b" data-k="${k}"><svg class="belter" data-genre="${k}" viewBox="0 -4 120 140"></svg></div>`).join('')}</div>
+    <p class="hs-name" aria-hidden="true"></p>
+    <div class="hs-conf" aria-hidden="true">${CONF.map((_,i)=>`<i style="background:${COLS[i%5]}"></i>`).join('')}</div>`;
+  bel=[...el.querySelectorAll('.hs-b')].map(d=>({d,k:d.dataset.k,b:buildBelter(d.querySelector('svg'))}));
+  const tag=document.querySelector('#home .tag');if(tag)tag.textContent='Pick your Belter. Sing anything. Hear the crowd.';
 }
-const num=el&&el.querySelector('.hd-num b'),score=el&&el.querySelector('.hd-score'),bars=el?[...el.querySelectorAll('.hd-bars i')]:[],
-  sparks=el?[...el.querySelectorAll('.hd-sparks i')]:[],card=el&&el.querySelector('.hd-card'),glow=el&&el.querySelector('.hd-glow');
-let cardReady=false;
+function lineupAt(t){
+  const n=bel.length,i=Math.floor(t/BEAT)%n,lap=Math.floor(t/BEAT/n),u=t%BEAT,cur=bel[i];
+  const react=REACT[(i+lap)%REACT.length],big=react===REACT[0]||react===REACT[1],g=glowOf(cur.k);
+  el.style.setProperty('--c1',g[0]);el.style.setProperty('--c2',g[1]);
+  // the spotlight: brightens as they arrive, dims as they go
+  const out=seg(u,BEAT-.5,BEAT);el.style.setProperty('--lit',(seg(u,0,.5)*(1-out)).toFixed(3));
+  bel.forEach((x,j)=>{if(j!==i){x.d.style.opacity='0';return;}
+    const a=back(seg(u,.05,.6)),bob=u>.6&&u<BEAT-.5?Math.sin(u*5.2)*3:0;
+    x.d.style.opacity=(seg(u,.05,.35)*(1-out)).toFixed(3);
+    x.d.style.transform=`translate(${((1-a)*46-out*46).toFixed(1)}px,${(bob+(1-a)*10).toFixed(1)}px) scale(${(.9+.1*a).toFixed(3)})`;
+    const singing=u>.5&&u<BEAT-.4;poseBelter(x.b,singing?.35+.45*Math.abs(Math.sin(u*4.1+i)):0,singing&&u>1.1?.7:0,t*1000);});
+  // the crowd answers
+  const r=el.querySelector('.hs-react'),ra=seg(u,1,1.45),rz=seg(u,BEAT-.6,BEAT-.2);
+  if(r.textContent!==react)r.textContent=react;
+  r.style.opacity=(ra*(1-rz)).toFixed(3);r.style.transform=`scale(${(1.25-.25*back(ra)).toFixed(3)}) translateY(${(-6*rz).toFixed(1)}px)`;
+  const nm=el.querySelector('.hs-name'),G=GENRES[cur.k],tx=`<b>${esc(G.name)}</b> · ${esc(G.label)}`;
+  if(nm.innerHTML!==tx)nm.innerHTML=tx;nm.style.opacity=(seg(u,.35,.7)*(1-out)).toFixed(3);
+  // confetti on the best nights
+  const q=seg(u,1.05,2.9),w=el.clientWidth,h=el.clientHeight;
+  el.querySelectorAll('.hs-conf i').forEach((p,k)=>{const c=CONF[k],on=big&&q>0&&q<1;
+    p.style.opacity=on?(1-q*q).toFixed(3):'0';if(!on)return;
+    p.style.transform=`translate(${(c.x*w+c.dx*q).toFixed(1)}px,${(-10+q*h*c.d).toFixed(1)}px) rotate(${(c.r+q*360).toFixed(0)}deg)`;});
+}
 
-// one frame of the loop, at t seconds (0 to 6)
-export function demoAt(t){
-  if(!el)return;
-  // the score: fades in, counts up, holds through the burst, then steps aside for the card
-  const n=Math.round(SCORE*out3(seg(t,.35,2.05)));num.textContent=n;
-  score.style.opacity=(seg(t,0,.35)*(1-seg(t,2.55,2.95))).toFixed(3);
-  score.style.transform=`translateY(${(-10*seg(t,2.55,2.95)).toFixed(1)}px)`;
-  // the bars: rise with the count, punch up on the burst, then settle low under the card
-  const p=out3(seg(t,.35,2.05)),punch=Math.sin(Math.PI*seg(t,2.05,2.45)),sink=inout(seg(t,2.6,3.1)),back2=inout(seg(t,5.35,6));
-  bars.forEach((b,i)=>{
-    let h=.12+p*(H[i]-.12)+.05*Math.sin(t*9+i*2.1)*(1-p)*(t<2.05?1:0);
-    h=h*(1+.22*punch);h=h+(.16-h)*sink;if(t>=5.35)h=.16+(.12-.16)*back2;
-    b.style.transform=`scaleY(${clamp(h,.06,1).toFixed(4)})`;b.style.setProperty('--s',clamp(h,.06,1).toFixed(4));
-  });
-  // the burst: sparks fly off the top of each bar, and a flash of light behind
-  const q=seg(t,2.05,2.95),w=el.clientWidth,bw=w/5;
-  sparks.forEach((s,k)=>{const sp=SPARKS[k],e=out3(q),x=bw*(sp.i+.5)+sp.dx*sp.r*e,y=-(H[sp.i]*1.22)*el.querySelector('.hd-bars').clientHeight+sp.dy*sp.r*e;
-    s.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(1-.5*q).toFixed(3)})`;s.style.opacity=q>0&&q<1?(1-q).toFixed(3):'0';});
-  glow.style.opacity=(Math.sin(Math.PI*seg(t,1.9,2.9))*.9).toFixed(3);
-  // the share card: flies up off the stage, tilts into place, floats, then fades for the next loop
-  if(cardReady){
-    const a=seg(t,2.55,3.2),z=seg(t,5.3,5.8),k=back(a);
-    const y=(1-k)*70+Math.sin(t*1.7)*3*(t>3.2?1:0)-8*z,s=.72+.28*k-.04*z,r=10-14*k;
-    card.style.opacity=(clamp(a*1.6)*(1-z)).toFixed(3);card.style.transform=`translate(-50%,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
+/* ---------- Coming back: your stage ---------- */
+async function yourStage(rows){
+  mode='mine';el.dataset.mode='mine';
+  let pins=0;try{const r=await checkPins();pins=r.state.filter(p=>p.earned).length;}catch(e){}
+  const k=myGenre(),G=GENRES[k]||GENRES.vex,g=glowOf(k);el.style.setProperty('--c1',g[0]);el.style.setProperty('--c2',g[1]);el.style.setProperty('--lit','1');
+  const s=streakOf(rows),L=levelOf(xpFrom(rows,pins).total);
+  const day=s.days?(s.today?`Sing tomorrow for day ${s.days+1}`:`Sing today for day ${s.days+1}`):'Sing today to start one';
+  el.removeAttribute('role'); // it has a button in it now, so it's a group, not a picture
+  el.setAttribute('role','group');el.setAttribute('aria-label',`${G.name}, your Belter. ${s.days?`Day ${s.days} of your streak.`:'No streak yet.'} Level ${L.n}, ${L.name}.`);
+  el.innerHTML=`<div class="hs-beam"></div><div class="hs-floor"></div>
+    <div class="hs-me"><svg class="belter" data-genre="${k}" viewBox="0 -4 120 140"></svg></div>
+    <div class="hs-side">
+      <div class="hs-streak${s.days?'':' off'}"><span class="st-fl${s.days?'':' off'}">${FLAME}</span><span class="hs-st"><b>${s.days?`Day ${s.days}`:'No streak yet'}</b><small>${day}</small></span>${s.days&&s.shield?`<button class="st-sh" aria-label="${shieldLabel(s)}" title="${shieldLabel(s)}">${SHIELD}</button>`:''}</div>
+      <div class="hs-lvl"><span class="hs-lvn">${L.n}</span><span class="hs-lt"><b>${esc(L.name)}</b><small>${L.next?`${(L.next-L.xp).toLocaleString()} XP to ${esc(L.nextName)}`:`${L.xp.toLocaleString()} XP`}</small></span>
+        <i class="hs-bar"><i style="width:${Math.max(4,Math.round(L.frac*100))}%"></i></i></div>
+    </div>
+    <button class="hs-next" type="button" hidden></button>`;
+  me=buildBelter(el.querySelector('.hs-me svg'));
+  const tag=document.querySelector('#home .tag');if(tag)tag.textContent='Pick a song. Sing it loud.';
+  paintNext(rows);
+}
+// what's next: this week's challenge if there is one, otherwise your best to beat
+async function paintNext(rows){
+  const btn=el.querySelector('.hs-next');if(!btn)return;
+  let c=S.weekly;for(let i=0;!c&&i<6;i++){c=await loadChallenge();if(!c)await new Promise(r=>setTimeout(r,700));}
+  if(mode!=='mine'||!btn.isConnected)return;
+  if(c){
+    const list=await loadBoard().catch(()=>[]),top=(list||[]).find(r=>r.rank===1),mine=(list||[]).find(r=>r.is_me);
+    const line=[mine?`You’re #${mine.rank}`:top?`Top score ${top.score}`:'Be the first on the board',endsIn()].filter(Boolean).join(' · ');
+    btn.innerHTML=`<span class="hs-art">${tileSVG({title:c.title,artist:c.artist})}</span><span class="hs-nt"><small>This week’s challenge</small><b>${esc(c.title)}</b><em>${esc(line)}</em></span><span class="hs-go" aria-hidden="true">›</span>`;
+    btn.onclick=()=>openBoardSheet();btn.hidden=false;return;
   }
+  const best=rows.filter(r=>r.song_title&&scoreOf(r)>0).sort((a,b)=>scoreOf(b)-scoreOf(a))[0];
+  if(best){const unit=best.score!=null?'%':'/100';
+    btn.innerHTML=`<span class="hs-art">${tileSVG({title:best.song_title})}</span><span class="hs-nt"><small>Beat your best</small><b>${esc(best.song_title)}</b><em>${scoreOf(best)}${unit} to beat</em></span><span class="hs-go" aria-hidden="true">›</span>`;
+    btn.onclick=()=>openPicker();btn.hidden=false;}
 }
-// The card is the real share card for a sample score, drawn once the home screen has settled.
-async function makeCard(){
-  try{const {drawCard}=await import('./results.js');
-    const b=await drawCard({score:SCORE,pct:false,label:'sing-along score on',title:SONG.title,artist:SONG.artist,color:'#9b8aff',cta:'Beat me at letsbelt.com'});
-    card.src=URL.createObjectURL(b);await card.decode().catch(()=>{});card.hidden=false;cardReady=true;if(reduceMotion||still)demoAt(4.2);}catch(e){console.warn('belt: demo card',e);}
+function mineAt(t){
+  if(!me)return;const sv=el.querySelector('.hs-me');if(!sv)return;
+  sv.style.transform=`translateY(${(Math.sin(t*2.2)*3).toFixed(1)}px)`;
+  poseBelter(me,Math.max(0,Math.sin(t*1.7))*.5,Math.max(0,Math.sin(t*.6))*.5,t*1000);
 }
-const phone=()=>innerHeight>600; // very short screens keep the bars
-let t0=0,still=false;
+
+/* ---------- Running it ---------- */
+export function demoAt(t){if(mode==='lineup')lineupAt(t);else if(mode==='mine')mineAt(t);}
 function frame(now){
   requestAnimationFrame(frame);
-  if(still||!$('home').classList.contains('on')||document.hidden||!phone())return;
-  if(!t0)t0=now;demoAt(((now-t0)/1000)%LOOP);
+  if(still||!$('home').classList.contains('on')||document.hidden||!fits())return;
+  if(!t0)t0=now;demoAt((now-t0)/1000);
+}
+// call again after a song, so coming home shows your stage
+export async function paintStage(){
+  if(!el)return;
+  let rows=[];try{rows=await loadPerformances(1000);}catch(e){}
+  if(rows.length)await yourStage(rows);else lineup();
+  if(reduceMotion){still=true;demoAt(mode==='lineup'?1.8:0);}
 }
 if(el){
-  // reduced motion: the score, full, until the card is ready; then the card
-  if(reduceMotion){still=true;demoAt(2.5);}else requestAnimationFrame(frame);
-  const go=()=>phone()&&makeCard();(window.requestIdleCallback||setTimeout)(go,{timeout:2500});
-  if(window.belt)window.belt.demoAt=t=>{still=true;demoAt(t);};else addEventListener('load',()=>{if(window.belt)window.belt.demoAt=t=>{still=true;demoAt(t);};});
+  paintStage();
+  // back home after a song: your stage (or the lineup turning into it after your first)
+  addEventListener('belt:screen',e=>{if(e.detail==='home')paintStage();});
+  if(!reduceMotion)requestAnimationFrame(frame);
+  const hook=()=>{if(window.belt){window.belt.demoAt=t=>{still=true;demoAt(t);};window.belt.paintStage=paintStage;}};hook();addEventListener('load',hook);
 }

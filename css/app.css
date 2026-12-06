@@ -1725,35 +1725,15 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .inst-no:hover{opacity:1}
 .alt-row .own-btn{padding-left:8px;padding-right:8px}
 
-/* The home demo (phones): a score counts up as the bars rise, the bars burst, and it becomes a share card.
-   It takes the big bars' place and keeps their stage floor, so the home screen still feels the same. */
+/* The home stage (js/demo.js) takes the big bars' place: the lineup on a first visit, your stage after that */
 .hdemo{display:none}
 @media not all and (min-width:1100px) and (min-height:620px) and (orientation:landscape){
   #home .meter{display:none}
   .hdemo{display:block;position:relative;flex:1;min-height:clamp(170px,27vh,250px);margin:22px 0 20px;pointer-events:none}
 }
-/* very short screens keep the old bars: there's no room for a score and a card */
+/* very short screens keep the old bars: there's no room for a stage */
 @media (max-height:600px){#home .meter{display:flex}#home .hdemo{display:none}}
-.hd-glow{position:absolute;left:-10%;right:-10%;bottom:-10%;height:90%;opacity:0;
-  background:radial-gradient(50% 60% at 50% 70%,rgba(255,176,32,.55),rgba(255,93,143,.25) 45%,transparent 72%)}
-.hd-score{position:absolute;left:0;top:0;will-change:opacity,transform}
-.hd-song{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:2px}
-.hd-num{display:flex;align-items:baseline;line-height:.86}
-.hdemo{container-type:size}
-.hd-num b{font-size:clamp(44px,28cqh,92px);font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums;font-variation-settings:"opsz" 96;
-  background:linear-gradient(180deg,#fff3d6,#ffb020 55%,#ff5d8f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(255,93,143,.45))}
-.hd-num small{font-size:26px;font-weight:800;letter-spacing:-.03em;margin-left:4px;opacity:.9}
-.hd-label{display:block;font-size:15px;font-weight:700;color:var(--muted);margin-top:6px}
-.hd-bars{position:absolute;left:0;right:0;bottom:0;height:62%;display:flex;align-items:flex-end;gap:10px}
-.hd-bars::after{content:"";position:absolute;left:-20px;right:-20px;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(251,249,255,.28) 18%,rgba(251,249,255,.28) 82%,transparent)}
-.hd-bars i{position:relative;flex:1;height:100%;border-radius:18px 18px 6px 6px;transform-origin:bottom;transform:scaleY(.12);will-change:transform;
-  background-image:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%,rgba(29,22,49,0) 70%,rgba(29,22,49,.14))}
-.hd-bars i::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-26px;height:26px;border-radius:50%;background-color:inherit;filter:blur(14px);opacity:.55;transform:scaleY(calc(1/var(--s,.5)));transform-origin:top}
-.hd-sparks{position:absolute;left:0;right:0;bottom:0;height:0}
-.hd-sparks i{position:absolute;left:0;top:0;margin:-4px 0 0 -4px;border-radius:50%;opacity:0;box-shadow:0 0 10px currentColor}
-.hd-card{position:absolute;left:50%;bottom:6px;height:calc(100% - 6px);max-height:330px;width:auto;aspect-ratio:9/16;border-radius:16px;opacity:0;
-  transform-origin:50% 100%;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.14),0 0 60px -10px rgba(155,138,255,.6);will-change:transform,opacity}
-/* shorter laptops (720 to 820 tall): a smaller name and tighter gaps, so the demo stays a comfortable size */
+/* shorter laptops (720 to 820 tall): a smaller name and tighter gaps, so the stage stays a comfortable size */
 @media (min-width:1100px) and (min-height:620px) and (max-height:820px) and (orientation:landscape){
   #home .mark{font-size:140px}
   #home .home-line{font-size:38px;margin-top:12px}
@@ -1849,3 +1829,50 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .yt-crowd b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;color:#ffd27a}
 .yt-crowd span{display:block;font-size:13px;font-weight:700;opacity:.75;margin-top:2px}
 .res-more + .res-more{margin-top:10px}
+
+/* ---------- The home stage (js/demo.js): the lineup on a first visit, your stage after that ---------- */
+.hdemo{container-type:size;--c1:#9b8aff;--c2:#ff5d8f;--lit:0}
+.hdemo .hs-next,.hdemo .st-sh{pointer-events:auto}
+.hs-beam{position:absolute;left:50%;top:-34px;bottom:8%;width:118%;transform:translateX(-50%);pointer-events:none;opacity:calc(var(--lit)*.75);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c1) 70%,#fff) 0%,color-mix(in srgb,var(--c1) 40%,transparent) 35%,transparent 92%);
+  clip-path:polygon(43% 0,57% 0,90% 100%,10% 100%);filter:blur(8px);mix-blend-mode:screen}
+.hs-floor{position:absolute;left:6%;right:6%;bottom:8%;height:18%;border-radius:50%;opacity:calc(.25 + var(--lit)*.6);pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--c1) 75%,transparent),color-mix(in srgb,var(--c2) 30%,transparent) 60%,transparent)}
+.hs-react{position:absolute;left:0;right:0;top:2%;margin:0;text-align:center;font-size:clamp(26px,min(11cqw,15cqh),46px);font-weight:800;letter-spacing:-.04em;line-height:1;
+  background:linear-gradient(180deg,#fff,#ffe3a3 55%,#ffb020);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;
+  filter:drop-shadow(0 4px 18px color-mix(in srgb,var(--c2) 70%,transparent));will-change:transform,opacity}
+.hs-cast{position:absolute;left:0;right:0;bottom:10%;height:66%}
+.hs-b{position:absolute;inset:0;display:flex;justify-content:center;opacity:0;will-change:transform,opacity}
+.hs-b svg,.hs-me svg{height:100%;width:auto;overflow:visible;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
+.hs-name{position:absolute;left:0;right:0;bottom:0;margin:0;text-align:center;font-size:15px;font-weight:600;color:var(--muted);opacity:0}
+.hs-name b{color:var(--paper);font-weight:800}
+.hs-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hs-conf i{position:absolute;left:0;top:0;width:7px;height:11px;border-radius:2px;opacity:0}
+/* your stage */
+.hdemo[data-mode=mine] .hs-beam{left:24%;width:70%}
+.hdemo[data-mode=mine] .hs-floor{left:-4%;right:52%;bottom:30%}
+.hs-me{position:absolute;left:-2%;width:42%;top:0;bottom:31%;display:flex;justify-content:center}
+.hs-side{position:absolute;right:0;width:59%;top:4%;display:flex;flex-direction:column;gap:10px}
+.hs-streak,.hs-lvl{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;background:rgba(251,249,255,.07);box-shadow:inset 0 0 0 1px rgba(251,249,255,.12);backdrop-filter:blur(6px)}
+.hs-streak{background:linear-gradient(100deg,rgba(255,93,143,.2),rgba(255,176,32,.14));box-shadow:inset 0 0 0 1px rgba(255,176,32,.3)}
+.hs-streak.off{background:rgba(251,249,255,.07);box-shadow:inset 0 0 0 1px rgba(251,249,255,.12)}
+.hs-st,.hs-lt{flex:1;min-width:0;display:grid;gap:1px}
+.hs-st b,.hs-lt b{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.hs-st b{color:#ffd27a}.hs-streak.off .hs-st b{color:var(--paper)}
+.hs-st small,.hs-lt small{font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.25}
+.hs-lvl{flex-wrap:wrap;row-gap:8px}
+.hs-lvn{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff5d8f,#9b8aff);box-shadow:0 6px 16px -6px rgba(255,93,143,.8)}
+.hs-bar{flex-basis:100%;height:7px;border-radius:9px;background:rgba(251,249,255,.14);overflow:hidden;display:block}
+.hs-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff5d8f,#ffb020 50%,#3ddc97)}
+.hs-next{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:20px;text-align:left;color:var(--paper);
+  background:linear-gradient(100deg,rgba(255,176,32,.2),rgba(155,138,255,.16));box-shadow:inset 0 0 0 1.5px rgba(255,210,122,.4),0 14px 30px -18px rgba(255,176,32,.8)}
+.hs-next[hidden]{display:none}
+.hs-art{flex:none;width:52px;height:52px}.hs-art svg{width:100%;height:100%;display:block}
+.hs-nt{flex:1;min-width:0;display:grid}
+.hs-nt small{font-size:12.5px;font-weight:700;color:#ffd27a}
+.hs-nt b{font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-nt em{font-style:normal;font-size:13px;font-weight:600;color:var(--muted)}
+.hs-go{font-size:24px;font-weight:700;color:#ffd27a}
+@media (min-width:1100px) and (min-height:620px) and (orientation:landscape){
+  .hdemo[data-mode=mine] .hs-me{width:38%}.hdemo[data-mode=mine] .hs-side{width:60%}
+}
