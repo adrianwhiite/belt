@@ -2,7 +2,10 @@
 import asyncio,sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
-CH={'week':'2026-11-30','id':'FHO6JqggbXE','title':'Livin’ on a Prayer','artist':'Bon Jovi'}
+import datetime as _dt
+# this week's Monday (UTC), so the countdown never runs out under the test
+WEEK=(_dt.datetime.utcnow().date()-_dt.timedelta(days=_dt.datetime.utcnow().weekday())).isoformat()
+CH={'week':WEEK,'id':'FHO6JqggbXE','title':'Livin’ on a Prayer','artist':'Bon Jovi'}
 BOARD=[{'rank':1,'name':'Maya R.','belter':'moxie','score':91,'is_me':False,'singers':3},{'rank':2,'name':'Jordan T.','belter':'rio','score':87,'is_me':False,'singers':3},
        {'rank':3,'name':'A singer','belter':None,'score':60,'is_me':False,'singers':3}]
 async def open_with(b,board):
@@ -20,14 +23,14 @@ async def main():
         c.ok(len(rows)==3 and 'Maya R.' in rows[0] and '91' in rows[0],f'the board lists the top singers {rows}')
         c.ok(await pg.is_visible('[data-board-signin]'),'signed out: a way to get on the board')
         c.ok(await pg.inner_text('#boardSing')=='Sing Livin’ on a Prayer','the sheet sings the challenge song')
-        ends=await pg.evaluate("import('/js/challenge.js').then(m=>[m.endsIn(Date.UTC(2026,10,30,12)),m.endsIn(Date.UTC(2026,11,6,10)),m.endsIn(Date.UTC(2026,11,6,23,30)),m.endsIn(Date.UTC(2026,11,7,1))])")
+        ends=await pg.evaluate("w=>import('/js/challenge.js').then(m=>{const [y,mo,d]=w.split('-').map(Number),at=(dd,h,mi=0)=>Date.UTC(y,mo-1,d+dd,h,mi);return [m.endsIn(at(0,12)),m.endsIn(at(6,10)),m.endsIn(at(6,23,30)),m.endsIn(at(7,1))]})",WEEK)
         c.ok(ends==['Ends in 6 days','Ends in 14 hours','Ends in under an hour','Ending now'],f'the countdown: days, then hours on the last day {ends}')
         await shot(pg,'challenge_board');await pg.close()
         pg=await open_with(b,[])
         t=await pg.inner_text('#chal');c.ok('Be the first' in t,f'an empty week invites you to be first ({t!r})')
         await pg.click('#chal');await pg.wait_for_timeout(500)
         c.ok('Nobody’s on the board yet' in await pg.inner_text('#boardBody'),'the empty board says so')
-        await pg.evaluate("localStorage.setItem('belt.challengeWeeks',JSON.stringify(['2026-11-30']))")
+        await pg.evaluate("w=>localStorage.setItem('belt.challengeWeeks',JSON.stringify([w]))",WEEK)
         pins=await pg.evaluate("import('/js/badges.js').then(m=>m.pinState([{song_id:'yt:FHO6JqggbXE',cover:.5,singalong:70,created_at:new Date().toISOString()}],[]).filter(p=>p.earned).map(p=>p.id))")
         c.ok('weekly_contender' in pins,f'taking part earns Weekly contender {pins}')
         c.ok(not pg.errs,'no page errors '+str(pg.errs[:3]));await b.close()

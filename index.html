@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=dec6199ca1">
+<link rel="stylesheet" href="/css/app.css?v=865304cf3f">
 </head>
 <body>
 
@@ -42,8 +42,9 @@
   <h1 class="mark">belt</h1>
   <p class="home-line">Karaoke anywhere</p>
   <div class="meter" id="meter" aria-hidden="true" title="Tap the bars"><i style="background-color:var(--pink)"></i><i style="background-color:var(--mint)"></i><i style="background-color:var(--gold)"></i><i style="background-color:var(--violet)"></i><i style="background-color:var(--sky)"></i></div>
-  <div class="hdemo" id="hdemo" role="img" aria-label="Belt’s singers take the stage one by one, and the crowd cheers each of them"></div>
-  <p class="tag">Pick a song. Sing it loud.</p>
+  <div class="hdemo" id="hdemo" aria-hidden="true"></div>
+  <p class="tag" id="homeHead">Sing any song. Get scored. Beat your friends.</p>
+  <div class="home-strip" id="homeStrip" hidden></div>
   <button class="tonight" id="tonight" hidden><i id="tonightDot"></i><span><small id="tonightLabel">Tonight’s pick</small><b id="tonightTitle"></b></span><em>Sing it</em></button>
   <div class="modes one" id="modes"><button class="btn" id="go" data-mode="karaoke">Start singing</button></div>
   <button class="home-tv" id="homeTV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5"/><path d="M8 20.5h8"/></svg>Use this screen as the TV</button>
@@ -593,20 +594,21 @@
   "/js/art.js": "/js/art.js?v=06a113c1a5",
   "/js/audio.js": "/js/audio.js?v=2029495fb1",
   "/js/badges.js": "/js/badges.js?v=0566e32d5d",
+  "/js/bars.js": "/js/bars.js?v=8b9799de30",
   "/js/challenge.js": "/js/challenge.js?v=c958e444a6",
-  "/js/demo.js": "/js/demo.js?v=af706fdb00",
+  "/js/demo.js": "/js/demo.js?v=ebbb788d46",
   "/js/echo.js": "/js/echo.js?v=3b496985a0",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/hilite.js": "/js/hilite.js?v=cda2726c64",
   "/js/install.js": "/js/install.js?v=b230c7fc05",
   "/js/listen.js": "/js/listen.js?v=9c692c4b3d",
   "/js/live.js": "/js/live.js?v=6830f1988a",
-  "/js/modes.js": "/js/modes.js?v=61fb878385",
+  "/js/modes.js": "/js/modes.js?v=27adf612b2",
   "/js/nav.js": "/js/nav.js?v=137d41ec1f",
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
   "/js/party.js": "/js/party.js?v=543ddf4fbd",
-  "/js/picker.js": "/js/picker.js?v=8caff01033",
+  "/js/picker.js": "/js/picker.js?v=fe6267f15f",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
   "/js/profile.js": "/js/profile.js?v=0c4c565d0f",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",

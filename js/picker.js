@@ -405,7 +405,7 @@ export function paintTonight(){$('tonight').hidden=!S.challenge;const s=tonightS
 $('tonight').onclick=e=>{const s=tonightSong();wash(e.currentTarget,()=>openPicker(CATALOG.find(c=>c.song===s)));setTimeout(()=>openSheet(s),reduceMotion?0:420);};
 $('homeMe').onclick=()=>openMine();
 $('homeSignIn').onclick=()=>authFor('hello');
-export function paintAuth(){const inn=!!S.user;$('homeMe').hidden=!inn;$('homeSignIn').hidden=inn||!S.sb;}
+export function paintAuth(){const inn=!!S.user;$('homeMe').hidden=!inn;$('homeSignIn').hidden=inn||!S.sb;try{dispatchEvent(new Event('belt:auth'));}catch(e){}}
 
 
 // the record and its glow hang off the right edge on purpose; never let that scroll the picker sideways
@@ -441,6 +441,12 @@ export async function openBoardSheet(again){boardAgain=again||null;$('boardBody'
 $('chal').onclick=()=>openBoardSheet();
 const closeBoard=()=>{$('boardSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');};
 $('boardClose').onclick=closeBoard;$('scrim').addEventListener('click',closeBoard);
+// Straight to singing one song (the home screen's Sing again): the list opens on it, then it starts
+export function singItem(item){
+  openPicker(item);let i=VIEW.indexOf(item);
+  if(i<0){S.filter='ready';renderChips();renderWheel(item);i=VIEW.indexOf(item);}if(i<0)return;
+  setFocus(i);wheel.scrollTop=i*IH;setTimeout(choose,isDesk()?0:250);
+}
 $('boardSing').onclick=()=>{closeBoard();if(boardAgain)return boardAgain();const id=S.weekly&&S.weekly.id;if(!id)return;
   let i=VIEW.findIndex(c=>c.yt&&c.yt.id===id);if(i<0){S.filter='ready';renderChips();renderWheel();i=VIEW.findIndex(c=>c.yt&&c.yt.id===id);}if(i<0)return;
   setFocus(i);wheel.scrollTop=i*IH;setTimeout(choose,isDesk()?0:250);};

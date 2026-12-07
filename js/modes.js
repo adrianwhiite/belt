@@ -6,7 +6,7 @@ import {$,esc} from './util.js';
 import {openPicker,wash} from './picker.js';
 
 export const MODES=[
-  {id:'karaoke',name:'Start singing',blurb:'Score yourself on any song',start:el=>wash(el,()=>openPicker())},
+  {id:'karaoke',name:'Start singing',blurb:'Score yourself on any song',start:el=>wash(el,()=>openPicker(S.suggest||undefined))} // the home screen may suggest a first song,
 ];
 S.mode='karaoke';
 export const currentMode=()=>MODES.find(m=>m.id===S.mode)||MODES[0];
