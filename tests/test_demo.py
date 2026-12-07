@@ -1,4 +1,4 @@
-"""The home hero: a full-width field of bars humming in the brand gradient, for everyone. Under it: the
+"""The home hero: a karaoke pitch lane with one original lyric line filling word by word, for everyone. Under it: the
 headline and a suggested first song on a first visit; coming back, your level, this week's challenge and Sing
 again. No sideways scrolling. Very short screens keep the bars."""
 import asyncio,sys,os,json
@@ -16,11 +16,15 @@ async def main():
         c.ok(await pg.evaluate("belt.humming"),'the bars hum while home is on screen')
         px=lambda t:pg.evaluate(f"(()=>{{belt.demoAt({t});const c=document.querySelector('#hdemo canvas'),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;let n=0,s=0;for(let i=3;i<d.length;i+=16){{if(d[i]>0){{n++;s+=i%997;}}}}return [n,s]}})()")
         a=await px(4);b2=await px(8)
-        c.ok(a[0]>1000 and a!=b2,f'a field of bars, moving slowly ({a[0]} lit pixels)')
+        c.ok(a[0]>300 and a!=b2,f'a pitch lane, moving ({a[0]} lit pixels)')
         c.ok(not await pg.query_selector('#hdemo .belter, .hs-beam, .hs-name'),'no Belters, spotlight or name on the home page')
         c.ok(await pg.evaluate("document.getElementById('hdemo').getBoundingClientRect().width")==390,'edge to edge on a phone')
-        pk=await pg.evaluate("(()=>{let m=1e9;for(let i=0;i<=3600;i++){const p=belt.humPeak(i/60);if(p<m)m=p;}return m})()")
-        c.ok(pk>=19.5,f'a full minute of motion: the tallest bar stays {pk:.1f}px below the top edge')
+        pk=await pg.evaluate("belt.lanePeak()")
+        c.ok(pk>=10,f'the highest note (and the voice on it) stays {pk:.1f}px below the top edge')
+        L=await pg.evaluate("import('/js/lane.js').then(m=>{const loop=m.LANE_LOOP(),seen={},hits=[];for(let t=0;t<loop;t+=.05){const v=m.voiceAt(t);if(v.note)hits.push(v.hit);}const notes=new Set();for(let t=0;t<loop;t+=.05){const v=m.voiceAt(t);if(v.note)notes.add(v.note.w+v.note.a+'|'+v.hit);}const arr=[...notes];return {notes:arr.length,off:arr.filter(x=>x.endsWith('false')).length,lines:m.LANE_PHRASES}})")
+        c.ok(L['notes']>=12 and 1<=L['off']<=L['notes']//4,f"about one note in five lands off and stays dark ({L['off']} of {L['notes']})")
+        await pg.evaluate("belt.demoAt(1.6)");f1=await pg.evaluate("[...document.querySelectorAll('.hs-lyric span')].map(s=>s.style.getPropertyValue('--p'))")
+        c.ok(f1[0]=='100%' and f1[-1]=='0%' and 'hit' in await pg.inner_text('.hs-lyric'),f'the lyric line fills word by word with the notes {f1}')
         c.ok(await pg.inner_text('#homeHead')=='Sing any song. Get scored. Beat your friends.' and await pg.is_visible('#homeHead') and not await pg.is_visible('#homeStrip'),'a first visit: the headline')
         await pg.wait_for_function("/^Try /.test(document.querySelector('#go span').textContent)",timeout=6000)
         c.ok(True,'and Start singing suggests a first song: '+await pg.inner_text('#go span'))
