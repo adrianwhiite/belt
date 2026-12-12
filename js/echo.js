@@ -156,5 +156,5 @@ export function speakerClean(v,sr,windows,frames,first,last){
   // a voice band: high-pass at 150Hz, low-pass at 6kHz (one pole each, gentle)
   {const rc=1/(2*Math.PI*150),dt=1/sr,al=rc/(rc+dt);let y=0,x0=0;for(let i=0;i<out.length;i++){const s=out[i];y=al*(y+s-x0);x0=s;out[i]=y;}}
   {const rc=1/(2*Math.PI*6000),dt=1/sr,al=dt/(rc+dt);let y=0;for(let i=0;i<out.length;i++){y+=al*(out[i]-y);out[i]=y;}}
-  return {voice:out,heard,ratio:+ratio.toFixed(2),outVoiced:+outVoiced.toFixed(2)};
+  return {voice:out,heard,ratio:+ratio.toFixed(2),outVoiced:+outVoiced.toFixed(2),gate:g}; // gate: per 20 ms, for masking pitch frames
 }

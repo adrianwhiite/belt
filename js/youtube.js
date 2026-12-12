@@ -21,6 +21,9 @@ import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseM
 import {bests,buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview,openBoardSheet} from './picker.js';
 import {getJSON,pickOwnFile} from './own-setup.js';
 import {polish,speakerClean} from './echo.js';
+import {captureStart,captureFinish,onGrid} from './capture.js';
+import {findingsFor} from './coach/index.js';
+import {labOn,labButton} from './lab.js';
 import {heardSpeaker,micFor,speakerTip} from './listen.js';
 import {parseLRC} from './own.js';
 import {esc,isDesk} from './util.js';
@@ -382,7 +385,7 @@ function onState(s){
   if(Y.playing&&Y.getWords)Y.getWords();
   if(Y.mode==='sing'){
     if(Y.playing&&!Y.startTracked){Y.startTracked=true;track('song_started',{kind:Y.starter?'starter':'youtube',song:Y.starter?Y.name:''});}
-    if(Y.playing&&!was){Y.seg={c0:ctx.currentTime,c1:null,offs:[]};Y.segs.push(Y.seg);S.run.rec=true;hint('Sing along!');}
+    if(Y.playing&&!was){Y.seg={c0:ctx.currentTime,c1:null,offs:[]};Y.segs.push(Y.seg);if(!S.run.cap)S.run.cap=captureStart(ctx.sampleRate);S.run.rec=true;hint('Sing along!');}
     if(!Y.playing&&was){closeSeg();S.run.rec=false;}
     if(s===2)hint('Paused. Tap play on the video to keep going.');
     if(s===0){Y.ended=true;finish();}
@@ -535,13 +538,18 @@ function ribbon(cv,now){
 const RANGE=[[48,'Bass'],[53,'Baritone'],[58,'Tenor'],[62,'Alto'],[66,'Mezzo'],[99,'Soprano']];
 
 /* ---------- Finishing: line your voice up with the video, then find your highlights ---------- */
-function voiceOnVideo(){
-  const r=S.run,sr=ctx.sampleRate,tr=micStream&&micStream.getAudioTracks()[0],ts=tr&&tr.getSettings?tr.getSettings():{},inLat=typeof ts.latency==='number'&&ts.latency<.5?ts.latency:0;
+// audio clock time → video time (null when the video wasn't playing then): the same for the recording and the pitch frames
+function videoClock(){
+  const tr=micStream&&micStream.getAudioTracks()[0],ts=tr&&tr.getSettings?tr.getSettings():{},inLat=typeof ts.latency==='number'&&ts.latency<.5?ts.latency:0;
   const comp=(ctx.outputLatency||0)+(ctx.baseLatency||0)+inLat;
+  return t=>{const sg=Y.segs.find(s=>t>=s.c0-.25&&t<=(s.c1??1e12)+.25),off=sg&&segOff(sg);return off==null?null:t+off-comp;};
+}
+function voiceOnVideo(){
+  const r=S.run,sr=ctx.sampleRate,toVideo=videoClock();
   const placed=[];let last=0,first=1e9;
   for(const c of r.chunks){
-    if(c.at==null)continue;const sg=Y.segs.find(s=>c.at>=s.c0-.25&&c.at<=(s.c1??1e12)+.25),off=sg&&segOff(sg);if(off==null)continue;
-    const vt=c.at+off-comp;placed.push([vt,c]);first=Math.min(first,vt);last=Math.max(last,vt+c.length/sr);
+    if(c.at==null)continue;const vt=toVideo(c.at);if(vt==null)continue;
+    placed.push([vt,c]);first=Math.min(first,vt);last=Math.max(last,vt+c.length/sr);
   }
   if(!placed.length)return null;
   const voice=new Float32Array(Math.ceil((last+1)*sr)),gaps=[];let prevEnd=null;
@@ -550,9 +558,10 @@ function voiceOnVideo(){
   try{polish(voice,sr,gaps);}catch(e){console.warn('belt: polish',e);}
   return {voice,first:Math.max(0,first),last};
 }
-export function highlights(voice,sr,first,last){
-  const from=Math.max(0,Math.floor(first*sr)),to=Math.min(voice.length,Math.ceil(last*sr));
-  const fr=detectPitch(voice.subarray(from,to),sr,512),step=4*512/sr;
+// pitch: the pitch worker's frames on this grid (video time), when there are some; otherwise Belt detects them here
+export function highlights(voice,sr,first,last,pitch){
+  const from=Math.max(0,Math.floor(first*sr)),to=Math.min(voice.length,Math.ceil(last*sr)),step=4*512/sr;
+  const fr=pitch&&pitch.length?pitch.filter(f=>f.t>=first&&f.t<=last).map(f=>({t:f.t-from/sr,m:f.m})):detectPitch(voice.subarray(from,to),sr,512);
   const ok=fr.filter(f=>f.m!=null&&f.m>36&&f.m<90),sung=ok.length*step;
   const ms=ok.map(f=>f.m).sort((a,b)=>a-b);
   let held=0,runS=null,runN=0,mean=0,gap=0,holds=0,runLen=0;const endRun=()=>{if(runN&&runLen>=1)holds++;}; // holds: notes kept going for a second or more
@@ -621,11 +630,15 @@ function finish(){
   const r=S.run;r.rec=false;closeSeg();setMode('busy');stayAwake(false);
   try{Y.p.pauseVideo();}catch(e){}
   $('busy').classList.add('on');
-  setTimeout(()=>{
+  const asked=r.cap?captureFinish(4000):Promise.resolve(null);
+  setTimeout(async()=>{
     try{
-      const sr=ctx.sampleRate,v=voiceOnVideo();
+      const log=await asked.catch(()=>null),toVideo=videoClock(),sr=ctx.sampleRate,v=voiceOnVideo(),step=4*512/sr;
+      // the pitch worker's frames, on the video's clock: the source of truth for the highlights and the findings
+      const pitch=log&&log.t.length>20?onGrid(log,step,toVideo):null,masked=keep=>log?onGrid(log,step,toVideo,keep):null;
       if(!v){Y.take={voice:new Float32Array(sr),first:0,last:0,sr,h:{sung:0,held:0,lo:null,hi:null,cover:0,crowd:0,quiet:true}};}
-      else Y.take={...v,sr,h:highlights(v.voice,sr,v.first,v.last),saved:false};
+      else Y.take={...v,sr,h:highlights(v.voice,sr,v.first,v.last,pitch),saved:false};
+      Y.take.coach={tracker:log?log.tracker:'none',frames:log?log.t.length:0};
       let h=Y.take.h;const party=partyTurn();
       let sa=Y.take.sa=v?singAlong(v.voice,sr,v.first,v.last,Y.words,h):singAlong(null,sr,0,0,null,h);
       // Did the mic hear the song? On a speaker (or if it sounds like one), keep just the voice: for the replay and the score
@@ -633,7 +646,7 @@ function finish(){
         const L=Y.words.lines,win=L.map((l,i)=>[l.t+sa.shift-.3,Math.min(L[i+1]?L[i+1].t:l.t+5,l.t+8)+sa.shift+.3]);
         const c=speakerClean(v.voice,sr,win,h.frames,v.first,v.last);Y.take.bleed={ratio:c.ratio,between:c.outVoiced};
         if(S.listen==='speaker'||c.heard){
-          const h2=highlights(c.voice,sr,v.first,v.last);Y.take.voice=c.voice;
+          const h2=highlights(c.voice,sr,v.first,v.last,pitch&&masked(gateKeep(c)));Y.take.voice=c.voice;
           if(h2.quiet){ // the song was as loud as you all the way through: Belt can't pull your voice out, so it counts half
             Y.take.speaker=true;sa=Y.take.sa=speakerCredit(sa,{speaker:true,kara:false});
           }else{
@@ -643,8 +656,12 @@ function finish(){
           if(c.heard){heardSpeaker();track('speaker_detected',{mode:S.listen||'unknown',ratio:c.ratio,between:c.outVoiced,singer:Y.kara?'no':'yes'});}
         }
       }else if(v&&!h.quiet&&S.listen==='speaker'){ // no timed words: the gate still cleans what it can
-        const c=speakerClean(v.voice,sr,null,h.frames,v.first,v.last);Y.take.voice=c.voice;Y.take.h=h=highlights(c.voice,sr,v.first,v.last);sa=Y.take.sa=singAlong(c.voice,sr,v.first,v.last,Y.words,h);
+        const c=speakerClean(v.voice,sr,null,h.frames,v.first,v.last);Y.take.voice=c.voice;Y.take.h=h=highlights(c.voice,sr,v.first,v.last,pitch&&masked(gateKeep(c)));sa=Y.take.sa=singAlong(c.voice,sr,v.first,v.last,Y.words,h);
       }
+      if(log)try{Y.take.findings=ytFindings(log,toVideo,sa);}catch(e){console.warn('belt: findings',e);}
+      if(labOn()&&v)try{ // the speaker test: the old tracker's highlights and score beside the new ones
+        const ho=highlights(Y.take.voice,sr,v.first,v.last),so=speakerCredit(singAlong(Y.take.voice,sr,v.first,v.last,Y.words,ho),{speaker:!!Y.take.speaker,kara:Y.kara});
+        Y.take.lab={log,old:{h:ho,sa:so}};}catch(e){console.warn('belt lab',e);}
       releaseMic();$('busy').classList.remove('on');
       if(!h.quiet){const b=bests(),k='yt:'+Y.id;if(!(b[k]>=sa.score)){b[k]=sa.score;setPref('best',JSON.stringify(b));}}
       if(Y.starter)logPlay(Y.sid,'finish',h.quiet?0:sa.score);
@@ -663,6 +680,20 @@ function finish(){
     }catch(e){console.error('belt: youtube finish',e);$('busy').classList.remove('on');leave();toast('Something went wrong with that take. Give it another go.');}
   },60);
 }
+// the speaker gate as a mask: keep pitch only where the gate let your voice through
+const gateKeep=c=>c.gate?t=>{const g=c.gate[Math.floor(t/.02)];return g==null||g>=.5;}:null;
+// What a vocal coach would point out, measured from the frames (null when the take can't support any claim).
+// Before your first line the mic hears only the song (on a speaker), which sets the bleed floor.
+function ytFindings(log,toVideo,sa){
+  let lastVt=0;const toSong=t=>{const v=toVideo(t);if(v!=null)lastVt=v;return lastVt;};
+  // frames while the video was paused don't count
+  const frames={...log,c:log.c.map((c,i)=>toVideo(log.t[i])==null?0:c)};
+  let introEnd;
+  if(Y.words&&Y.words.timed&&Y.words.lines.length){const at=Y.words.lines[0].t+(sa.shift||0);const i=log.t.findIndex(t=>{const v=toVideo(t);return v!=null&&v>=at;});if(i>0)introEnd=log.t[i];}
+  const r=findingsFor({frames,takeId:'yt_'+Y.id+'_'+Date.now().toString(36),song:{id:'yt:'+Y.id},headphones:S.listen==='phones',introEnd,toSongTime:toSong});
+  if(r.errors.length)console.warn('belt: findings failed the schema',r.errors);
+  return r.findings;
+}
 const device=()=>{const u=navigator.userAgent;return /iPhone|iPad|iPod/.test(u)?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'windows':'other';};
 
 /* ---------- After the song: the crowd, your highlights, and your take over the video ---------- */
@@ -677,6 +708,10 @@ function paintDone(){
   $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;streakRow($('ytStreak'),!h.quiet&&!Y.take.fromSaved);
   // Your take and Your stats: closed on a phone, open on a laptop where there's room
   ['ytTakeSec','ytStatsSec'].forEach(i=>$(i).open=isDesk());$('ytStatsSec').querySelectorAll('.bd-rank').forEach(x=>x.remove());$('ytBoard').hidden=true;
+  const tk=Y.take,hs=x=>x&&{crowd:x.crowd,sung_s:+(+x.sung||0).toFixed(1),held_s:+(+x.held||0).toFixed(2),holds:x.holds??null,low_midi:x.lo!=null?+x.lo.toFixed(1):null,high_midi:x.hi!=null?+x.hi.toFixed(1):null};
+  const ss=x=>x&&{singalong:x.score,parts:x.parts,lines:x.lines,sung_lines:x.sung,halved:!!x.halved};
+  labButton($('ytLab'),()=>({kind:'youtube',song:'yt:'+Y.id,log:tk.lab&&tk.lab.log,findings:tk.findings||null,
+    scores:{new:{tracker:tk.coach?tk.coach.tracker:'none',...hs(tk.h),...ss(tk.sa)},old:{tracker:'detectPitch',...hs(tk.lab&&tk.lab.old.h),...ss(tk.lab&&tk.lab.old.sa)}}}));
   // one line under the score: the most important new thing (see hilite.js); the rest waits in Details
   const fresh=!h.quiet&&!Y.take.fromSaved,me=Y,hi=Y.take.hi=fresh?makeHilite($('ytReveal'),{onOpen:k=>openMore(k)}):null;
   if(hi){

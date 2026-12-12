@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=4dc7d24683">
+<link rel="stylesheet" href="/css/app.css?v=c03f99ca57">
 </head>
 <body>
 
@@ -255,6 +255,7 @@
           <div><b id="ytHeld">–</b><span>Longest note</span></div>
           <div><b id="ytTime">–</b><span>Time singing</span></div>
         </div>
+        <button class="coach-btn lab-btn" id="ytLab" hidden>Export take data</button>
       </div>
     </details>
     </div>
@@ -382,6 +383,7 @@
     </div>
     <button class="coach-hide" id="coachHide" aria-controls="coach">Hide breakdown</button>
   </div>
+  <button class="coach-btn lab-btn" id="resLab" hidden>Export take data</button>
   </div>
   </details>
   </div>
@@ -528,6 +530,7 @@
   <pre class="mic-out" id="micOut">Tap Check my mic.</pre>
   <button class="btn ink" id="micRun">Check my mic</button>
   <button class="btn ghost-ink" id="micCopy" hidden>Copy the results</button>
+  <label class="mic-ab"><input type="checkbox" id="micAB"><span><b>Speaker test</b>Songs on a speaker alternate between A (echo, noise and level on) and B (all off). Each results screen can export that take’s data. No audio leaves your phone.</span></label>
   <button class="btn ghost-ink" id="micClose">Close</button>
 </div>
 
@@ -592,17 +595,20 @@
   "/js/account.js": "/js/account.js?v=ae5248ff1f",
   "/js/ai.js": "/js/ai.js?v=77212293d0",
   "/js/art.js": "/js/art.js?v=06a113c1a5",
-  "/js/audio.js": "/js/audio.js?v=2029495fb1",
+  "/js/audio.js": "/js/audio.js?v=20103b6b2d",
   "/js/badges.js": "/js/badges.js?v=0566e32d5d",
   "/js/bars.js": "/js/bars.js?v=8b9799de30",
+  "/js/capture-worklet.js": "/js/capture-worklet.js?v=41e4ed4105",
+  "/js/capture.js": "/js/capture.js?v=3d17c87f4a",
   "/js/challenge.js": "/js/challenge.js?v=c958e444a6",
   "/js/demo.js": "/js/demo.js?v=282469cf1a",
-  "/js/echo.js": "/js/echo.js?v=3b496985a0",
+  "/js/echo.js": "/js/echo.js?v=4d6c1b51ad",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/hilite.js": "/js/hilite.js?v=cda2726c64",
   "/js/install.js": "/js/install.js?v=b230c7fc05",
+  "/js/lab.js": "/js/lab.js?v=842fbfa99a",
   "/js/lane.js": "/js/lane.js?v=e1aa59cd2d",
-  "/js/listen.js": "/js/listen.js?v=9c692c4b3d",
+  "/js/listen.js": "/js/listen.js?v=f9fba125b9",
   "/js/live.js": "/js/live.js?v=6830f1988a",
   "/js/modes.js": "/js/modes.js?v=27adf612b2",
   "/js/nav.js": "/js/nav.js?v=137d41ec1f",
@@ -610,14 +616,15 @@
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
   "/js/party.js": "/js/party.js?v=543ddf4fbd",
   "/js/picker.js": "/js/picker.js?v=fe6267f15f",
+  "/js/pitch-worker.js": "/js/pitch-worker.js?v=1cf3ef067b",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
   "/js/profile.js": "/js/profile.js?v=0c4c565d0f",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=bd93f78f0e",
+  "/js/results.js": "/js/results.js?v=8757ee9435",
   "/js/reveal.js": "/js/reveal.js?v=d25ea2987d",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
-  "/js/stage.js": "/js/stage.js?v=7dad6e5f43",
+  "/js/stage.js": "/js/stage.js?v=32c0bb29a7",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/streak.js": "/js/streak.js?v=729d4521c7",
   "/js/titles.js": "/js/titles.js?v=6ac75f3e58",
@@ -626,7 +633,15 @@
   "/js/tv.js": "/js/tv.js?v=8b2b9d4682",
   "/js/util.js": "/js/util.js?v=bcb2afc34b",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=c4d836f46d"
+  "/js/youtube.js": "/js/youtube.js?v=d229924828",
+  "/js/coach/config.js": "/js/coach/config.js?v=758f68a72a",
+  "/js/coach/extract.js": "/js/coach/extract.js?v=f002a80ccd",
+  "/js/coach/index.js": "/js/coach/index.js?v=b9377e7a80",
+  "/js/coach/schema.js": "/js/coach/schema.js?v=9ed30f4a89",
+  "/js/coach/stream.js": "/js/coach/stream.js?v=c9aade0408",
+  "/js/coach/types.js": "/js/coach/types.js?v=d8baad6e79",
+  "/js/coach/validate.js": "/js/coach/validate.js?v=f5e09a3f37",
+  "/js/coach/yin.js": "/js/coach/yin.js?v=3742ae5bd9"
  }
 }</script>
 <script type="module" src="/js/main.js?v=33c32bbbdc"></script>

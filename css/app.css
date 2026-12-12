@@ -1889,3 +1889,11 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 @media not all and (min-width:1100px) and (min-height:620px) and (orientation:landscape){
   @media (max-height:700px){#home .hdemo{margin:8px -20px 10px}#home #homeHead{font-size:22px;margin-bottom:12px}.home-strip{margin-bottom:10px}}
 }
+/* the speaker test (?mic): a switch in the mic check, and an export button in Your stats */
+.mic-ab{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:4px 0 12px;padding:12px 14px;border-radius:16px;background:rgba(155,138,255,.12);cursor:pointer}
+.mic-ab input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#9b8aff}
+.mic-ab span{font-size:14px;line-height:1.4;color:rgba(29,22,49,.72)}
+.mic-ab b{display:block;font-size:16px;color:#1d1631;margin-bottom:2px}
+.lab-btn{font-size:15px;padding:10px 16px}
+.lab-btn[hidden]{display:none}
+.lab-btn:disabled{opacity:.5}

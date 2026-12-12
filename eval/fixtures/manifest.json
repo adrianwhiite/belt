@@ -1,0 +1,173 @@
+{
+  "sample_rate": 16000,
+  "generated_by": "eval/make-fixtures.mjs",
+  "fixtures": [
+    {
+      "name": "sine_A3",
+      "file": "sine_A3.wav",
+      "kind": "sine",
+      "headphones": true,
+      "midi": 57,
+      "cents": 0,
+      "note": "A3",
+      "expect": {
+        "win": "win_stable_sustain"
+      }
+    },
+    {
+      "name": "sine_E4",
+      "file": "sine_E4.wav",
+      "kind": "sine",
+      "headphones": true,
+      "midi": 64,
+      "cents": 0,
+      "note": "E4",
+      "expect": {
+        "win": "win_stable_sustain"
+      }
+    },
+    {
+      "name": "sine_C5",
+      "file": "sine_C5.wav",
+      "kind": "sine",
+      "headphones": true,
+      "midi": 72,
+      "cents": 0,
+      "note": "C5",
+      "expect": {
+        "win": "win_stable_sustain"
+      }
+    },
+    {
+      "name": "flat_E4_-30",
+      "file": "flat_E4_-30.wav",
+      "kind": "offset",
+      "headphones": true,
+      "midi": 64,
+      "cents": -30,
+      "note": "E4",
+      "expect": {
+        "fix": "flat_sustain",
+        "center_cents": -30
+      }
+    },
+    {
+      "name": "sharp_C4_+35",
+      "file": "sharp_C4_+35.wav",
+      "kind": "offset",
+      "headphones": true,
+      "midi": 60,
+      "cents": 35,
+      "note": "C4",
+      "expect": {
+        "fix": "sharp_sustain",
+        "center_cents": 35
+      }
+    },
+    {
+      "name": "flat_A3_-15",
+      "file": "flat_A3_-15.wav",
+      "kind": "offset",
+      "headphones": true,
+      "midi": 57,
+      "cents": -15,
+      "note": "A3",
+      "expect": {
+        "none": [
+          "flat_sustain",
+          "sharp_sustain"
+        ]
+      }
+    },
+    {
+      "name": "scoops_x4",
+      "file": "scoops_x4.wav",
+      "kind": "scoop",
+      "headphones": true,
+      "count": 4,
+      "start_cents": -180,
+      "glide_ms": 150,
+      "expect": {
+        "fix": "scoop_onset"
+      }
+    },
+    {
+      "name": "clean_onsets_x4",
+      "file": "clean_onsets_x4.wav",
+      "kind": "scoop",
+      "headphones": true,
+      "count": 0,
+      "expect": {
+        "none": [
+          "scoop_onset"
+        ]
+      }
+    },
+    {
+      "name": "vibrato_G4_5.5hz",
+      "file": "vibrato_G4_5.5hz.wav",
+      "kind": "vibrato",
+      "headphones": true,
+      "rate_hz": 5.5,
+      "extent_cents": 80,
+      "expect": {
+        "win": "win_vibrato",
+        "none": [
+          "unstable_sustain"
+        ]
+      }
+    },
+    {
+      "name": "unstable_D4",
+      "file": "unstable_D4.wav",
+      "kind": "unstable",
+      "headphones": true,
+      "expect": {
+        "fix": "unstable_sustain",
+        "none": [
+          "win_vibrato",
+          "win_stable_sustain"
+        ]
+      }
+    },
+    {
+      "name": "silence",
+      "file": "silence.wav",
+      "kind": "abstain",
+      "headphones": true,
+      "expect": {
+        "abstain": true
+      }
+    },
+    {
+      "name": "bleed_low_snr",
+      "file": "bleed_low_snr.wav",
+      "kind": "abstain",
+      "headphones": false,
+      "intro_end": 2,
+      "expect": {
+        "abstain": true,
+        "none": [
+          "flat_sustain",
+          "sharp_sustain",
+          "unstable_sustain",
+          "win_stable_sustain"
+        ]
+      }
+    },
+    {
+      "name": "bleed_high_snr",
+      "file": "bleed_high_snr.wav",
+      "kind": "offset",
+      "headphones": false,
+      "intro_end": 2,
+      "midi": 64,
+      "cents": -35,
+      "note": "E4",
+      "expect": {
+        "fix": "flat_sustain",
+        "center_cents": -35
+      }
+    }
+  ]
+}

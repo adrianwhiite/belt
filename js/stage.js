@@ -6,7 +6,7 @@ import {track} from './track.js';
 import {checkPins,performanceRow,recordPerformance} from './profile.js';
 import {celebrate} from './badges.js';
 import {$,paintMeter,esc,pref,reduceMotion,setPref,zoomOf} from './util.js';
-import {analyser,cache,ctx,detectPitch,ensureCtx,fakeVoice,fold,getMic,micStream,monitor,onBluetooth,pv,releaseMic,renderTracks,scoreIt,show,stayAwake} from './audio.js';
+import {analyser,cache,ctx,detectPitch,ensureCtx,fakeVoice,fold,getMic,micReport,micStream,monitor,onBluetooth,pv,releaseMic,renderTracks,scoreIt,show,stayAwake} from './audio.js';
 import {AUTH,GENRE,INK,fmtLen,lenOf,poseBelter,rememberTake,resumePreview,stopPreview} from './picker.js';
 import {showResults,stopMix} from './results.js';
 import {toast} from './account.js';
@@ -14,6 +14,9 @@ import {cancelMusic,playedTrack,polish} from './echo.js';
 import {MELODY_V,buildOwnLines,extractMelody,fakePlan,fakeVoiceOwn,loadOwnTracks,ownLive,paintMood,scoreOwn,setRange} from './own.js';
 import {getJSON,saveOwnPatch} from './own-setup.js';
 import {pickVocal} from './ai.js';
+import {stageMic,labOn} from './lab.js';
+import {captureStart,captureFinish,captureBatch,onGrid} from './capture.js';
+import {findingsFor} from './coach/index.js';
 
 /* ---------- Before you sing ---------- */
 let lyricStyle=pref('lyric','fill');if(!['fill','sweep','glow','bounce'].includes(lyricStyle))lyricStyle='fill';
@@ -59,10 +62,12 @@ export async function openSheet(song){
 export function closeSheet(){$('sheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');resumePreview();}
 export const tracksFor=s=>cache[s.id]||(cache[s.id]=s.own?loadOwnTracks(s):renderTracks(s));
 export const inKeyMode=s=>!!s.own&&!s.notes.length;
-export const scoreTake=(s,v,sr,until)=>{let f=detectPitch(v,sr,s.own?512:256);if(until!=null)f=f.filter(x=>x.t<=until);return inKeyMode(s)?scoreOwn(s,f):scoreIt(s,f);};
+// frames: the pitch worker's frames on the detector's grid (song time), when there are some
+export const pitchStep=(s,sr)=>(s.own?512:256)*4/sr;
+export const scoreTake=(s,v,sr,until,frames)=>{let f=frames&&frames.length?frames:detectPitch(v,sr,s.own?512:256);if(until!=null)f=f.filter(x=>x.t<=until);return inKeyMode(s)?scoreOwn(s,f):scoreIt(s,f);};
 $('scrim').onclick=()=>{closeSheet();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet();});
-$('start').onclick=async()=>{if(S.current&&S.current.own&&!S.current.notes.length){pickVocal(S.current);return;}ensureCtx();const ok=await getMic(!$('monitor').checked);S.demo=!ok;closeSheet();readySong();};
+$('start').onclick=async()=>{if(S.current&&S.current.own&&!S.current.notes.length){pickVocal(S.current);return;}ensureCtx();const ok=await stageMic(getMic,micReport,!$('monitor').checked);S.demo=!ok;closeSheet();readySong();};
 
 /* ---------- Sing ---------- */
 const rider=()=>$('rider')._b;
@@ -140,7 +145,7 @@ function startSong(){
   if(monitor)monitor.gain.setTargetAtTime(hear?.9:0,ctx.currentTime,.05);
   if(!S.demo)$('micLabel').textContent=hear?'You can hear yourself':bt&&$('guide').checked?'On a speaker, the guide melody stays off so Belt hears just you':'';
   const tr=micStream&&micStream.getAudioTracks()[0],ts=tr&&tr.getSettings?tr.getSettings():{};
-  S.run={song,startAt,back,gd,guideGain,hear,chunks:[],recT:null,inLat:typeof ts.latency==='number'&&ts.latency<.5?ts.latency:0,rec:!S.demo,idx:-1,spans:[],trail:[],abuf:new Float32Array(2048),lastM:null,sm:null,diffs:[],key:0,center:null,lastF:performance.now(),bg:null,
+  S.run={song,startAt,back,gd,guideGain,hear,chunks:[],recT:null,inLat:typeof ts.latency==='number'&&ts.latency<.5?ts.latency:0,rec:!S.demo,idx:-1,spans:[],trail:[],abuf:new Float32Array(2048),lastM:null,sm:null,diffs:[],key:0,center:null,lastF:performance.now(),bg:null,cap:!S.demo&&captureStart(ctx.sampleRate),
     fake:inKeyMode(song)&&S.demo?fakePlan(song):null,dashes:[...$('breath').children],rlo:null,rhi:null,ns:new Map(),ni:0,pop:null,lvl:0,sung:[],range:'',loud:[],gr:0,hits:0};
   // the live score: notes landed so far, and a streak of notes in a row (on fire at 8)
   S.run.live=S.demo?(liveHide($('singLive'),$('sing')),null):liveMount($('singLive'),{unit:'%',fireAt:8,screen:$('sing')});
@@ -245,7 +250,7 @@ $('skipIntro').onclick=()=>{
   if(!S.run||ctx.state!=='running')return;const song=S.run.song,to=song.lines[0].start-4,t=songTime();if(to<=t+1)return;
   const now=ctx.currentTime,at=now+.06;
   for(const x of [S.run.back,S.run.gd].filter(Boolean)){try{x.s.stop(now+.05);}catch(e){}const n=ctx.createBufferSource();n.buffer=x.s.buffer;n.connect(x.g);n.start(at,Math.max(0,to));x.s=n;}
-  S.run.startAt=at-to;S.run.chunks=[];S.run.recT=null;S.run.pt0=null;S.run.trail=[];$('skipIntro').hidden=true;
+  S.run.startAt=at-to;if(S.run.cap)captureStart(ctx.sampleRate);S.run.chunks=[];S.run.recT=null;S.run.pt0=null;S.run.trail=[];$('skipIntro').hidden=true;
 };
 export function songTime(){return ctx.currentTime-(ctx.outputLatency||0)-S.run.startAt;}
 function setLines(song,idx){
@@ -381,15 +386,16 @@ export function voiceLag(voice,tr,sr){
 function finish(){
   liveHide($('singLive'),$('sing'));
   const r=S.run;r.rec=false;stopRun();S.run=null;clearTimeout($('sing')._t);$('sing').classList.remove('live','clearing');
+  const asked=r.cap?captureFinish(4000):Promise.resolve(null); // ask the pitch worker before the mic goes
   stayAwake(false);releaseMic();backdrop(false);
   $('busy').classList.add('on');
-  setTimeout(()=>{
+  setTimeout(async()=>{
    try{
-    const song=r.song,sr=ctx.sampleRate;let voice,lag=0;
+    const song=r.song,sr=ctx.sampleRate;let voice,lag=0,cleaned=false,comp=0;
     if(S.demo)voice=inKeyMode(song)?fakeVoiceOwn(song,sr,r.fake):fakeVoice(song,sr);
     else{
       const total=Math.ceil(song.dur*sr);voice=new Float32Array(total);
-      const comp=(ctx.outputLatency||0)+(ctx.baseLatency||0)+(r.inLat||0);
+      comp=(ctx.outputLatency||0)+(ctx.baseLatency||0)+(r.inLat||0);
       let i0=Math.round(((r.recT??r.startAt)-r.startAt-comp)*sr),drops=0;const gaps=[];
       for(const c of r.chunks){ // place each chunk by its own clock time; if the phone dropped some audio, leave a gap there
         if(c.at!=null){const want=Math.round((c.at-r.startAt-comp)*sr);if(Math.abs(want-i0)>c.length*.5){i0=want;drops++;gaps.push(want);}}
@@ -398,13 +404,25 @@ function finish(){
       lag=voiceLag(voice,S.tracks,sr);console.log('belt take: drops',drops,'lag',lagInfo);
       // the speaker's music is in the recording too: take it back out (not needed with headphones)
       if(!r.hear){try{const clean=cancelMusic(voice,playedTrack(S.tracks,r.guideGain,sr,total),sr);
-        if(clean){console.log('belt take: music removed',clean.removedDb.toFixed(1),'dB, arrived',Math.round(clean.delay/sr*1000),'ms late');voice=clean;}}catch(e){console.warn('belt: music removal',e);}}
+        if(clean){console.log('belt take: music removed',clean.removedDb.toFixed(1),'dB, arrived',Math.round(clean.delay/sr*1000),'ms late');voice=clean;cleaned=true;}}catch(e){console.warn('belt: music removal',e);}}
       try{polish(voice,sr,gaps);}catch(e){console.warn('belt: polish',e);}
       if(lag){const v2=new Float32Array(total);if(lag>0)v2.set(voice.subarray(lag));else v2.set(voice.subarray(0,total+lag),-lag);voice=v2;}
     }
-    const until=r.stopT??null,sc=scoreTake(song,voice,sr,until);
+    // the pitch frames: live ones from the worker, on the song's clock; on a speaker, where Belt took the music
+    // back out of the recording, the worker runs again on what's left (the live frames heard the song too)
+    let log=await asked.catch(()=>null),frames=null,findings=null,toSong=t=>t-r.startAt-comp-lag/sr;
+    if(!S.demo&&cleaned){const b=await captureBatch(voice,sr,0,15000);if(b&&b.t.length){log=b;toSong=t=>t;}}
+    if(!S.demo&&log&&log.t.length>20){
+      frames=onGrid(log,pitchStep(song,sr),toSong);
+      try{const first=song.lines&&song.lines[0]?song.lines[0].start:song.firstT,i=log.t.findIndex(t=>toSong(t)>=first);
+        const fr=findingsFor({frames:log,takeId:'own_'+String(song.id).slice(0,40)+'_'+Date.now().toString(36),song:{id:String(song.id)},headphones:!!r.hear,introEnd:i>0?log.t[i]:undefined,toSongTime:toSong});
+        findings=fr.findings;if(fr.errors.length)console.warn('belt: findings failed the schema',fr.errors);}catch(e){console.warn('belt: findings',e);}
+    }
+    const until=r.stopT??null,sc=scoreTake(song,voice,sr,until,frames);
     if(S.demo||sc.cover<.15)noXP();else expectXP();
-    S.last={song,voice,sc,until};track('song_finished',{kind:song.own?'file':'built-in',score:Math.round(sc.acc*100)});if(!S.demo){rememberTake(song,sc);setPref('sung',String(+pref('sung','0')+1));
+    S.last={song,voice,sc,until,findings,coach:{tracker:log?log.tracker:'none',frames:log?log.t.length:0,batch:cleaned}};
+    if(labOn()&&!S.demo)S.last.lab={log,old:frames?scoreTake(song,voice,sr,until):sc}; // the speaker test: the old tracker's score beside the new one
+    track('song_finished',{kind:song.own?'file':'built-in',score:Math.round(sc.acc*100)});if(!S.demo){rememberTake(song,sc);setPref('sung',String(+pref('sung','0')+1));
       try{const row=performanceRow(song,sc,until,lag,sr);recordPerformance(row).then(()=>pinsAfterSong(row)).catch(e=>console.warn('belt: performance',e));}catch(e){console.warn('belt: performance',e);}}
     $('busy').classList.remove('on');showResults();
    }catch(e){ // never leave anyone stuck on the stage

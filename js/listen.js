@@ -5,6 +5,7 @@ import {$} from './util.js';
 import {ensureCtx,getMic,listenPref,listenSeen,micReport,releaseMic,setListen} from './audio.js';
 import {toast} from './account.js';
 import {track} from './track.js';
+import {labOn,setLab,nextSetting,takeSetting} from './lab.js';
 
 const device=()=>{const u=navigator.userAgent;return /iPhone|iPad|iPod/.test(u)?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'windows':'other';};
 let asking=null;
@@ -24,8 +25,11 @@ export async function micFor(){
   const seen=await listenSeen();
   if(seen){if(seen!==mode)setListen(seen);mode=seen;how='names';}
   else if(!mode){mode=await ask();setListen(mode);how='asked';}
-  if(!await getMic(mode==='speaker',true))return false; // no change if it's already set up that way
+  // the speaker test: speaker takes alternate between A (all on, as today) and B (all off)
+  const setting=mode==='speaker'?(labOn()?nextSetting():'A'):'off';
+  if(!await getMic(setting==='A',true))return false; // no change if it's already set up that way
   const r=micReport();
+  takeSetting({setting,listen:mode,mic:r?{asked:r.asked,got:{...r.got},out_lat:r.outLat}:null});
   if(r)track('mic_settings',{mode,how,device:device(),ec:String(r.got.ec),ns:String(r.got.ns),agc:String(r.got.agc),asked_ec:r.asked.ec,sr:r.got.sr,lat:r.got.lat,out_lat:r.outLat});
   return mode;
 }
@@ -58,6 +62,7 @@ export function openMicCheck(){$('scrim').classList.add('on');$('micSheet').clas
 if(document.getElementById('micSheet')){
   $('micRun').onclick=runCheck;
   $('micCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('micOut').textContent);$('micCopy').textContent='Copied';}catch(e){toast('Press and hold the text to copy it.');}};
+  const ab=$('micAB');if(ab){ab.checked=labOn();ab.onchange=()=>{setLab(ab.checked);toast(ab.checked?'Speaker test on: speaker songs alternate A and B.':'Speaker test off.');};}
   $('micClose').onclick=()=>{$('micSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');};
   if(new URLSearchParams(location.search).has('mic'))setTimeout(openMicCheck,600);
 }

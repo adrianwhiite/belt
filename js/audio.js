@@ -2,6 +2,7 @@ import {S} from './state.js';
 import {CH,hz} from './songs.js';
 import {stopPreview} from './picker.js';
 import {impulse} from './results.js';
+import {attachCapture,detachCapture} from './capture.js';
 
 /* ---------- Offline rendering of backing + guide tracks ---------- */
 export async function renderTracks(song){
@@ -142,7 +143,7 @@ let micAec=null,micNodes=[];
 // earbuds switch back from call quality to music quality for the playback.
 export function releaseMic(){
   if(!micStream)return;
-  micStream.getTracks().forEach(t=>t.stop());micNodes.forEach(n=>{try{n.disconnect();}catch(e){}});micStream=null;micNodes=[];analyser=null;monitor=null;micAec=null;micFull=false;
+  micStream.getTracks().forEach(t=>t.stop());micNodes.forEach(n=>{try{n.disconnect();}catch(e){}});detachCapture();micStream=null;micNodes=[];analyser=null;monitor=null;micAec=null;micFull=false;
   try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
 }
 // Keep the screen awake while you're on the stage; nobody touches their phone mid-song.
@@ -210,6 +211,7 @@ export async function getMic(aec,full){
       if(own){micStream.getTracks().forEach(x=>x.stop());micStream=await navigator.mediaDevices.getUserMedia({audio:{...want,deviceId:{exact:own.deviceId}}});}}}catch(e){}
     btSeen=await bluetoothNow();
     const src=ctx.createMediaStreamSource(micStream);micNodes.push(src);
+    attachCapture(ctx,src); // the pitch worker's tap (SwiftF0 frames for the score and the findings), beside everything below
     analyser=ctx.createAnalyser();analyser.fftSize=2048;src.connect(analyser);
     // live monitoring chain ("Hear yourself"), silent until switched on
     const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=100;

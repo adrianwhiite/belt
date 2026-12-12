@@ -1,0 +1,20 @@
+// The coach's on-device entry point: frame log in, checked Findings JSON out.
+import { extractFindings, ExtractInput } from './extract.js';
+import { SCHEMA } from './schema.js';
+import { validate } from './validate.js';
+import { Findings } from './types.js';
+
+export { CONFIG } from './config.js';
+export { extractFindings, notesOf, noteName, centsOf, vibratoOf } from './extract.js';
+export { validate } from './validate.js';
+export { SCHEMA } from './schema.js';
+export { Resampler, PitchStream, detectAll, finishFrames, SR, HOP, PERIOD, FMIN, FMAX } from './stream.js';
+export { yinFrames, yinInfer } from './yin.js';
+export type { FrameLog, Findings, Finding } from './types.js';
+
+// Never hands on something that doesn't match docs/findings.schema.json: if it doesn't, the errors come back
+// and findings is null (and the take is scored as usual).
+export function findingsFor(input: ExtractInput): { findings: Findings | null; errors: string[] } {
+  const f = extractFindings(input), errors = validate(f, SCHEMA as any);
+  return { findings: errors.length ? null : f, errors };
+}

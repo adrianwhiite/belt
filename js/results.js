@@ -11,7 +11,8 @@ import {track} from './track.js';
 import {currentMode} from './modes.js';
 import {CROWD,lineStatsFor} from './profile.js';
 import {$,esc,pref,quietTip,reduceMotion,setPref,zoomOf} from './util.js';
-import {ctx,ensureCtx,getMic,show} from './audio.js';
+import {ctx,ensureCtx,getMic,micReport,show} from './audio.js';
+import {stageMic,labButton} from './lab.js';
 import {buildBelter,myGenre,openPicker,poseBelter} from './picker.js';
 import {inKeyMode,readySong,tracksFor} from './stage.js';
 import {setSaveState,toast} from './account.js';
@@ -51,6 +52,9 @@ export function showResults(){
   setSaveState();
   show('result');setCoach(coachPref()&&!quiet,false);cheer(!quiet);paintStats(quiet);
   $('resSave').hidden=true;
+  const sum=x=>x&&{score:Math.round(x.acc*100),accuracy:+x.acc.toFixed(3),cover:+x.cover.toFixed(3),key:x.key};
+  labButton($('resLab'),()=>({kind:song.own?'file':'built-in',song:String(song.id),log:take.lab&&take.lab.log,findings:take.findings||null,
+    scores:{new:{tracker:take.coach?take.coach.tracker:'none',batch:!!(take.coach&&take.coach.batch),...sum(take.sc)},old:{tracker:'detectPitch',...sum(take.lab?take.lab.old:null)}}}));
   // one line under the score: a level up, a new pin, or your streak (see hilite.js)
   const take=S.last,hi=quiet?null:makeHilite($('resReveal'),{onOpen:k=>openResMore(k)});take.hi=hi;
   if(hi){const onPins=e=>{if(S.last!==take)return removeEventListener('belt:pins',onPins);const p=(e.detail||[])[0];
@@ -77,7 +81,7 @@ function noMic(song){
 $('quietAgain').onclick=()=>$('again').click();
 $('micOn').onclick=async()=>{
   ensureCtx();const b=$('micOn');b.disabled=true;
-  try{const ok=await getMic(!$('monitor').checked);
+  try{const ok=await stageMic(getMic,micReport,!$('monitor').checked);
     if(!ok){$('micSteps').hidden=false;return;}
     S.demo=false;stopMix();S.current=S.last.song;S.tracks=await tracksFor(S.current);readySong();
   }finally{b.disabled=false;}
@@ -452,7 +456,7 @@ document.querySelectorAll('#fxRoom button').forEach(bt=>bt.onclick=()=>{
 
 $('play').onclick=()=>S.mix?stopMix():playMix();
 $('bal').oninput=()=>{if(!S.mix)return;const {music,voice}=balGains();S.mix.gb.gain.setTargetAtTime(music,ctx.currentTime,.05);S.mix.gv.gain.setTargetAtTime(voice,ctx.currentTime,.05);};
-$('again').onclick=async()=>{stopMix();ensureCtx();S.current=S.last.song;S.tracks=await tracksFor(S.current);const ok=await getMic(!$('monitor').checked);S.demo=!ok;readySong();};
+$('again').onclick=async()=>{stopMix();ensureCtx();S.current=S.last.song;S.tracks=await tracksFor(S.current);const ok=await stageMic(getMic,micReport,!$('monitor').checked);S.demo=!ok;readySong();};
 $('another').onclick=$('resBack').onclick=()=>{stopMix();openPicker();}; // openPicker, not show: you may have come from a ticket on your profile, before the list was ever drawn
 window.addEventListener('resize',()=>{if(S.last&&$('result').classList.contains('on')&&!$('coach').hidden)drawGraph(null);});
 
