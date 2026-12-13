@@ -18,7 +18,7 @@ import {S} from './state.js';
 import {$,paintMeter,pref,setPref,songSlug,zoomOf,quietTip} from './util.js';
 import {DASH,songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseMic,show,stayAwake} from './audio.js';
-import {bests,buildBelter,fmtLen,openPicker,poseBelter,renderWheel,stopPreview,openBoardSheet} from './picker.js';
+import {bests,buildBelter,fmtLen,openPicker,paintTonight,poseBelter,renderWheel,stopPreview,openBoardSheet} from './picker.js';
 import {getJSON,pickOwnFile} from './own-setup.js';
 import {polish,speakerClean} from './echo.js';
 import {captureStart,captureFinish,onGrid} from './capture.js';
@@ -30,7 +30,7 @@ import {esc,isDesk} from './util.js';
 import {btTip,drawLane,livePitch,pinsAfterSong} from './stage.js';
 import {authFor,kv,toast,toWav,uploadTake} from './account.js';
 import {CROWD,recordPerformance} from './profile.js';
-import {drawCard,impulse,noteName,shareCard,shareLevel} from './results.js';
+import {drawCard,firstName,impulse,noteName,shareCard,shareLevel} from './results.js';
 const reduceMotionNow=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 import {backToParty,inParty,partyEmit,partyTurn} from './party.js';
 
@@ -126,7 +126,7 @@ function linkItem(text){
   return entry('v:'+id,()=>{
     const e={yt:{id,state:'checking'},title:known?known.name:'Checking the video',meta:'YouTube',color:colorOf(id),go:'Checking the video',goOff:true};
     if(known){playable(e,known);return e;}
-    check(e);return e;
+    e.ready=check(e);return e;
   });
 }
 // Before anyone takes the stage, check the video really plays here: a muted, hidden player tries it.
@@ -705,6 +705,9 @@ function paintDone(){
   const h=Y.take.h,crowd=CROWD.find(c=>h.crowd>=c[0])[1];
   $('ytVerdict').textContent=h.quiet?'That was a quiet one':crowd;
   $('ytSub').textContent=h.quiet?'Belt didn’t catch any singing, so there’s no score this time.':'';$('ytSub').hidden=!h.quiet;
+  const ch=S.challenge; // sung from a friend's link: how you did against their score
+  if(!h.quiet&&!Y.take.fromSaved&&Y.take.sa&&ch&&ch.yt&&ch.yt.id===Y.id&&ch.score!=null){const d=Y.take.sa.score-ch.score;
+    $('ytSub').textContent=d>0?`You beat ${ch.by}’s ${ch.score}. Send it back.`:d===0?`Tied with ${ch.by} at ${ch.score}. Go again?`:`${-d} short of ${ch.by}’s ${ch.score}. Go again?`;$('ytSub').hidden=false;}
   $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;streakRow($('ytStreak'),!h.quiet&&!Y.take.fromSaved);
   // Your take and Your stats: closed on a phone, open on a laptop where there's room
   ['ytTakeSec','ytStatsSec'].forEach(i=>$(i).open=isDesk());$('ytStatsSec').querySelectorAll('.bd-rank').forEach(x=>x.remove());$('ytBoard').hidden=true;
@@ -877,10 +880,18 @@ setTimeout(()=>{if(window.belt)window.belt.yt={videoId,readTitle,highlights,get 
 // Share: the card with your sing-along score, and a link that opens this video in Belt for a friend to try
 $('ytShare').onclick=()=>{
   if(!Y||!Y.take||!Y.take.sa)return;const n=Y.take.sa.score;
-  shareCard(Y.take.card,`I got a sing-along score of ${n} on ${Y.name}${Y.artist?' by '+Y.artist:''}. Beat me.`,Y.starter?`https://letsbelt.com/s/${songSlug(Y.name)}/beat/`:`https://letsbelt.com/?v=${Y.id}`,Y.starter?'starter':'youtube');
+  const me=firstName(),c=`${n}${me?'.'+encodeURIComponent(me):''}`; // the score to beat, and who set it, like Belt's own songs' links
+  shareCard(Y.take.card,`I got a sing-along score of ${n} on ${Y.name}${Y.artist?' by '+Y.artist:''}. Beat me.`,Y.starter?`https://letsbelt.com/s/${songSlug(Y.name)}/beat/?c=${c}`:`https://letsbelt.com/?v=${Y.id}&c=${c}`,Y.starter?'starter':'youtube');
 };
 // Opened from a shared link (letsbelt.com/?v=VIDEO): straight to that song in the picker
+// Opened from a shared link (nav.js read it into S.challenge): the song waits on the home screen under its clean
+// name, a starter song's from the shelf and anyone else's from the video itself, the way a pasted link is checked.
 export function openShared(){
-  try{const v=new URLSearchParams(location.search).get('v');if(!v||!/^[A-Za-z0-9_-]{11}$/.test(v))return;
-    history.replaceState(null,'',location.pathname);openPicker();$('q').value='https://youtu.be/'+v;$('q').dispatchEvent(new Event('input'));}catch(e){}
+  const c=S.challenge;if(!c||!c.yt)return;const id=c.yt.id,s=shelf.find(x=>x.id===id);
+  if(s){const e=entry('s:'+id,()=>({yt:{id},color:colorOf(id)}));playable(e,{...s,dur:knownDur(id)});c.item=e;}
+  else{c.item=linkItem('https://youtu.be/'+id);if(c.item.ready)c.item.ready.then(()=>paintTonight());}
+  paintTonight();
 }
+// its Sing it: once the video's checked, onto the stage (the same way as Sing on the song wheel)
+async function singShared(){const e=S.challenge&&S.challenge.item;if(!e)return;if(e.ready)await e.ready;return choose(e);}
+S.yt.singShared=singShared;

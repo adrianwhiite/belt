@@ -89,7 +89,7 @@ $('micOn').onclick=async()=>{
 // Sharing: a picture of your score plus a link. For Belt's own songs the link is a challenge: it opens
 // the same song for your friend with your score to beat. (Your own songs live on your device, so those just share the score.)
 const SITE='https://letsbelt.com';
-const firstName=()=>{const m=S.user&&S.user.user_metadata,n=m&&(m.full_name||m.name)||'';return String(n).trim().split(/\s+/)[0].replace(/[^\p{L}\-]/gu,'').slice(0,16);};
+export const firstName=()=>{const m=S.user&&S.user.user_metadata,n=m&&(m.full_name||m.name)||'';return String(n).trim().split(/\s+/)[0].replace(/[^\p{L}\-]/gu,'').slice(0,16);};
 function shareLink(){const {song,sc}=S.last,n=firstName();return song.own?SITE:`${SITE}/?c=${song.id}.${Math.round(sc.acc*100)}${n?'.'+encodeURIComponent(n):''}`;}
 function scoreCard(){const {song,sc}=S.last;return drawCard({score:Math.round(sc.acc*100),pct:true,label:inKeyMode(song)?'in tune on':'on pitch on',title:song.title,artist:song.own?song.artist:'',color:song.color,cta:song.own?'Sing yours at letsbelt.com':'Beat me at letsbelt.com'});}
 // Share cards are 9:16, sized for Stories, TikTok and Messages: 1080×1920, with the important parts kept

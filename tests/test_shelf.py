@@ -94,7 +94,7 @@ async def main():
         await p2.close()
         # a shared link opens that song
         await pg.goto(BASE+'/?v=karaoke0002');await pg.wait_for_timeout(2500)
-        c.ok(await pg.evaluate("document.querySelector('.screen.on').id")=='pick' and 'v=' not in pg.url,'a shared link opens Belt on that song')
+        c.ok(await pg.evaluate("document.querySelector('.screen.on').id")=='home' and 'v=' not in pg.url and await pg.evaluate("document.getElementById('tonightTitle').textContent")=='Mr. Brightside','a shared link opens Belt on that song, by its name')
         c.ok(not pg.errs,'no page errors '+str(pg.errs[:3]));await b.close()
     if srv:srv.terminate()
     return c.done()

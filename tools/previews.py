@@ -11,7 +11,7 @@ The nightly GitHub job (.github/workflows/previews.yml) runs the second one and 
   s/<song>/index.html, og.jpg a song: "Sing Espresso by Sabrina Carpenter on Belt"
   s/<song>/beat/…             the same song as a challenge: "Can you beat my score?"
 
-The pages send people straight on to the song in Belt. Image addresses carry a short hash of the picture, so
+The pages send people straight on to the song in Belt, passing along a challenge link's ?c=score.name (the score to beat). Image addresses carry a short hash of the picture, so
 when a picture changes, apps fetch the new one instead of a cached copy.
 """
 import asyncio,base64,hashlib,html,os,re,sys
@@ -77,7 +77,7 @@ def page(*,url,title,desc,img,alt,go):
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="canonical" href="{e(url)}">
 <meta http-equiv="refresh" content="0; url={e(go)}">
-<script>location.replace({go!r}+location.hash)</script>
+<script>location.replace({go!r}+location.search.replace(/^\\?/,'&')+location.hash)</script>
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#1d1631;color:#fbf9ff;font:700 18px system-ui,sans-serif}}a{{color:#ffd27a}}</style>
 </head><body><a href="{e(go)}">Open {e(title)} on Belt</a></body></html>
 """

@@ -27,7 +27,7 @@ async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch(executable_path=CHROME);pg=await page(b)
         await pg.goto(BASE+'/s/espresso/beat/');await pg.wait_for_timeout(2500)
-        c.ok('/s/' not in pg.url and await pg.evaluate("document.querySelector('.screen.on').id")=='pick','opening it goes straight to the song in Belt')
+        c.ok('/s/' not in pg.url and not await pg.evaluate("document.getElementById('tonight').hidden") and await pg.evaluate("document.getElementById('tonightTitle').textContent")=='Espresso','opening it goes straight to the song in Belt')
         c.ok(await pg.evaluate("import('/js/util.js').then(m=>m.songSlug('Don’t Stop Believin’'))")=='dont-stop-believin','song addresses are tidy')
         c.ok(not pg.errs,'no page errors '+str(pg.errs[:2]));await b.close()
     if srv:srv.terminate()

@@ -398,11 +398,14 @@ export function wash(el,update){
 $('pickBack').onclick=e=>wash(e.currentTarget,()=>{show('home');paintTonight();});
 // A challenge link (letsbelt.com/?c=song.score.name) opens Belt with that song up front and a score to beat.
 S.challenge=null;
-function tonightSong(){if(S.challenge)return S.challenge.song;const o=CATALOG.find(c=>c.song&&c.song.own);return o?o.song:SONG_BY_ID.jingle;}
+function tonightSong(){const c=S.challenge;if(c&&c.item)return {title:c.item.yt.ok||c.item.yt.state==='blocked'?c.item.title:'Getting the song ready',color:c.item.color};
+  if(c&&c.song)return c.song;const o=CATALOG.find(c=>c.song&&c.song.own);return o?o.song:SONG_BY_ID.jingle;}
 // Home only shows this card when someone sent you a challenge link; otherwise the modes speak for themselves.
-export function paintTonight(){$('tonight').hidden=!S.challenge;const s=tonightSong();$('tonightTitle').textContent=s.title;$('tonightDot').style.setProperty('--c',s.color);
-  $('tonightLabel').textContent=S.challenge?`${S.challenge.by} scored ${S.challenge.score}%. Beat it?`:'Tonight’s pick';}
-$('tonight').onclick=e=>{const s=tonightSong();wash(e.currentTarget,()=>openPicker(CATALOG.find(c=>c.song===s)));setTimeout(()=>openSheet(s),reduceMotion?0:420);};
+// A YouTube song's score is out of 100 (a sing-along score); Belt's own songs score a percentage.
+export function paintTonight(){const c=S.challenge;$('tonight').hidden=!c||(!c.song&&!c.item);const s=tonightSong();$('tonightTitle').textContent=s.title;$('tonightDot').style.setProperty('--c',s.color);
+  $('tonightLabel').textContent=!c?'Tonight’s pick':c.score==null?(c.beat?'Can you beat a friend’s score?':'A friend sent you this song'):`${c.by} scored ${c.score}${c.song?'%':'/100'}. Beat it?`;}
+$('tonight').onclick=e=>{if(S.challenge&&S.challenge.item)return S.yt.singShared(); // a YouTube song: straight onto the stage
+  const s=tonightSong();wash(e.currentTarget,()=>openPicker(CATALOG.find(c=>c.song===s)));setTimeout(()=>openSheet(s),reduceMotion?0:420);};
 $('homeMe').onclick=()=>openMine();
 $('homeSignIn').onclick=()=>authFor('hello');
 export function paintAuth(){const inn=!!S.user;$('homeMe').hidden=!inn;$('homeSignIn').hidden=inn||!S.sb;try{dispatchEvent(new Event('belt:auth'));}catch(e){}}

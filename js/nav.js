@@ -10,12 +10,16 @@ import {SONG_BY_ID,closeAuth,closeCast} from './account.js';
 import {closeOwn,loadOwnLibrary} from './own-setup.js';
 import {closeAdd,openShared} from './youtube.js';
 
-// Opened from a challenge link? Remember who to beat, then tidy the address bar.
+// Opened from a challenge link? Remember who to beat, then tidy the address bar. Belt's own songs come as
+// ?c=song.score.name; YouTube songs as ?v=VIDEO, with &c=score.name when there's a score to beat (a song's
+// /s/<song>/beat/ page passes its own ?c= along). youtube.js finds the YouTube song's clean name.
 try{
-  const c=new URLSearchParams(location.search).get('c');
-  if(c){const [id,sc,by]=c.split('.'),song=SONG_BY_ID[id],n=Math.round(+sc);
-    if(song&&n>=0&&n<=100)S.challenge={song,score:n,by:(by||'').replace(/[^\p{L}\- ]/gu,'').slice(0,16)||'A friend'};
-    history.replaceState(null,'',location.pathname);}
+  const q=new URLSearchParams(location.search),c=q.get('c'),v=q.get('v'),who=by=>(by||'').replace(/[^\p{L}\- ]/gu,'').slice(0,16)||'A friend';
+  if(v&&/^[A-Za-z0-9_-]{11}$/.test(v)){const [sc,by]=(c||'').split('.'),n=Math.round(+sc);
+    S.challenge={yt:{id:v},score:c&&sc!==''&&n>=0&&n<=100?n:null,by:who(by),beat:q.get('from')==='beat'};}
+  else if(c){const [id,sc,by]=c.split('.'),song=SONG_BY_ID[id],n=Math.round(+sc);
+    if(song&&n>=0&&n<=100)S.challenge={song,score:n,by:who(by)};}
+  if(c||v)history.replaceState(null,'',location.pathname);
 }catch(e){}
 paintTonight();renderChips();paintAuth();
 loadOwnLibrary();S.yt.loadShelf();openShared();
