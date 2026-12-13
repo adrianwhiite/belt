@@ -13,7 +13,7 @@ function worker() {
     W.ready = new Promise((res) => {
       W.worker.onmessage = (e) => {
         const m = e.data;
-        if (m.type === 'ready') { W.tracker = m.tracker; res(m.tracker); }
+        if (m.type === 'ready') { W.tracker = m.tracker; W.ms = m.ms; res(m.tracker); }
         else if (m.type === 'frames') { const f = W.wait.get(m.id); if (f) { W.wait.delete(m.id); f(m.log); } }
         else if (m.type === 'note' || m.type === 'error') console.warn('belt pitch:', m.text);
       };
@@ -24,8 +24,8 @@ function worker() {
   } catch (e) { console.warn('belt pitch: no worker', e); W.worker = null; }
   return W.worker;
 }
-// where onnxruntime-web lives once it's vendored (null until then)
-const ORT = null;
+// where onnxruntime-web is vendored (vendor/onnxruntime-web/README.md)
+const ORT = { js: '/vendor/onnxruntime-web/ort.wasm.min.mjs', dir: '/vendor/onnxruntime-web/' };
 
 // Put the tap on the mic source. Called from getMic each time the mic opens.
 export async function attachCapture(ctx, src) {
@@ -80,6 +80,7 @@ export async function captureBatch(audio, rate, t0 = 0, ms) {
   return ask({ type: 'batch', audio: audio.slice(), rate, t0 }, ms ?? Math.max(6000, audio.length / rate * 400));
 }
 export const captureTracker = () => W.tracker;
+export const captureLoadMs = () => W.ms || null; // SwiftF0's load and warm-up time on this device
 export const captureReady = () => (worker(), W.ready);
 
 // Frames on the scorers' grid: the scorers count frames, so the coach's 16 ms frames are put on the same step the

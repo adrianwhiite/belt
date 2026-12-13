@@ -66,20 +66,13 @@ Belt's five colors: #ff5d8f (pink), #3ddc97 (green), #ffb020 (gold), #9b8aff (vi
 
 Spec: `docs/vocal-coach-spec.md`. Findings format: `docs/findings.schema.json`.
 
-Milestone 1 is merged to `main`, with one piece left:
+Milestone 1 is done and on `main`, and SwiftF0 is live: every take is measured by SwiftF0 and records `tracker: 'swiftf0'` (YIN only if it fails to load).
 
-- `src/coach/*.ts` (built to `js/coach/`): every threshold in `config.ts`; `extract.ts` turns pitch frames into Findings JSON (schema-checked in `index.ts`); `stream.ts` holds the resampler and the SwiftF0 streaming rule; `yin.ts` is a stand-in tracker with the same interface.
+- `src/coach/*.ts` (built to `js/coach/`): every threshold in `config.ts`; `extract.ts` turns pitch frames into Findings JSON (schema-checked in `index.ts`); `stream.ts` holds the resampler and the SwiftF0 streaming rule; `yin.ts` is the fallback tracker with the same interface.
+- SwiftF0: `vendor/swift-f0/model.onnx` (MIT, lars76/swift-f0) on onnxruntime-web 1.31.1, WASM backend only, one thread (`vendor/onnxruntime-web/`: `ort.wasm.min.mjs`, its loader `ort-wasm-simd-threaded.mjs`, and `ort-wasm-simd-threaded.wasm`, 14.8 MB raw, about 3.8 MB gzipped; the README there has the hashes). `js/capture.js` points the worker there with `ORT`. Load is about 0.6–0.75 s and warm-up about 0.1 s in desktop Chromium, about 0.25 s plus 0.03 s in Node; the worker reports both (`captureLoadMs()`). Not yet measured on a real phone.
 - `js/capture-worklet.js` → `js/pitch-worker.js`, driven by `js/capture.js`: an AudioWorklet tap beside the existing mic chain (the live dot is unchanged). It passes audio by message on letsbelt.com and by SharedArrayBuffer only when the page is cross-origin isolated (GitHub Pages can't send COOP/COEP, and COEP would break the YouTube player). Frames every 16 ms at 16 kHz.
 - Scores after a song now come from the worker's frames, put on the old detector's grid with `onGrid`; `detectPitch` is the fallback. On a speaker, wherever Belt took the music out, the worker re-runs on the cleaned take. Findings are stored on `Y.take.findings` (YouTube) and `S.last.findings` (Belt and own songs), but aren't shown in the UI yet.
-- `eval/`: deterministic fixtures (`node eval/make-fixtures.mjs`) and 10 unit tests, all passing on YIN. `tests/test_coach.py` covers the worker end to end, on both paths.
+- `eval/`: deterministic fixtures (`node eval/make-fixtures.mjs`), sung with harmonics like a voice (SwiftF0 is trained on voices and misreads bare sines), and 20 unit tests: every measuring test runs on both YIN and SwiftF0 (the same vendored build, in Node) at the 5-cent bar. `tests/test_coach.py` covers the worker end to end, on both audio paths, and real takes (a Belt song with Hear yourself on, one on a speaker, and a YouTube video) recording `swiftf0` with no WASM or MIME errors.
 - Speaker A/B test: letsbelt.com/?mic → Speaker test. Speaker takes alternate A (echo, noise and level on) and B (all off); Your stats gets "Export take data" (JSON, no audio: setting, device, frames summary, findings, old vs new scores). Code in `js/lab.js`. Decision: keep the current settings until these real phone recordings decide.
 
-**Still to do: SwiftF0.** `vendor/swift-f0/model.onnx` (MIT, lars76/swift-f0) is in the repo, but onnxruntime-web isn't, so the worker falls back to YIN and every take records `tracker: 'yin'`. To finish:
-
-1. Vendor only the minimal onnxruntime-web browser WASM files: `ort.wasm.min.mjs` and `ort-wasm-simd-threaded.wasm`, in `vendor/onnxruntime-web/`. Not the full package.
-2. Set `const ORT = { js: '/vendor/onnxruntime-web/ort.wasm.min.mjs', dir: '/vendor/onnxruntime-web/' }` in `js/capture.js` (it's `null` now). The worker already runs one thread and handles the model's inputs (`audio` [1,N], scalar `fmin`/`fmax`) and warm-up.
-3. Check that takes record `tracker: 'swiftf0'`. Run the eval fixtures through SwiftF0: in `eval/harness.mjs`, pass an ORT-backed `infer` (`onnxruntime-node` or the web build), and keep the 5-cent bar. Note the model's load and warm-up time. Then run the full suite and push.
-
-In Claude's cloud sessions so far, the npm registry and the CDNs have been blocked even with package access turned on; GitHub clone works. If npm is blocked, ask Adrian to attach the two files instead.
-
-Next, after SwiftF0: read the A/B exports to settle the speaker mic setting, then build Milestone 2 from the spec.
+Next: check SwiftF0's load time on a real phone, read the A/B exports to settle the speaker mic setting, then build Milestone 2 from the spec.

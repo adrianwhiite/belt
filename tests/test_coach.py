@@ -1,9 +1,11 @@
 """The pitch worker in a real browser: the capture tap hands the mic to the worker (by message, as on letsbelt.com,
 and by shared memory on a cross-origin isolated page), the frames land within 5 cents, a whole take can be run at
-once, the findings come out schema-valid; and the speaker test's switch and export (phone and desktop)."""
+once, the findings come out schema-valid; real takes (a Belt song on headphones and on a speaker, and a YouTube
+video) are measured by SwiftF0 with no runtime errors; and the speaker test's switch and export (phone and desktop)."""
 import asyncio, sys, os, json, threading, http.server, functools
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
+from test_youtube import FAKE_YT, singer_wav
 
 # a held E4 from an oscillator through the tap for a few seconds, then the frames' median pitch
 LIVE = """async (secs)=>{
@@ -28,6 +30,44 @@ BATCH = """async ()=>{
   return {frames:log.t.length,first:log.t[0],cents:mid[mid.length>>1],tracker:log.tracker};}"""
 
 
+# anything onnxruntime-web or the pitch worker would say if SwiftF0 failed to load (a missing file, a wrong MIME type)
+RUNTIME_ERR = ('wasm', 'mime', 'onnx', 'swiftf0 unavailable', 'belt pitch')
+def runtime_errors(msgs): return [m for m in msgs if any(k in m.lower() for k in RUNTIME_ERR)]
+
+async def sing_belt_song(pg):
+    """Sing a few seconds of the first starter song with the fake mic, then finish: the take's coach summary."""
+    await pg.click('#go'); await pg.wait_for_timeout(1000); await pg.click('#pickGo'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
+    await pg.click('#start'); await pg.wait_for_timeout(500); await pg.click('#readyGo'); await pg.wait_for_timeout(5000)
+    await pg.click('#quit'); await pg.wait_for_timeout(300); await pg.evaluate("belt.run.stopT=12"); await pg.click('#qFinish')
+    await pg.wait_for_selector('#result.on', timeout=60000); await pg.wait_for_timeout(600)
+    return await pg.evaluate("belt.last.coach")
+
+async def real_takes(b, c):
+    """Real takes through the whole app, with the fake mic singing: every one should be measured by SwiftF0."""
+    # Hear yourself on (headphones): the live frames from the tap; off: Belt takes the music out and the worker runs again
+    for monitor, how in (('1', 'with Hear yourself on (live frames)'), ('0', 'on a speaker (the music taken out, then measured)')):
+        pg = await page(b); msgs = []; pg.on('console', lambda m: msgs.append(f'{m.type}: {m.text}'))
+        await fresh(pg, '/', {'testNoVideo': '1', 'monitor': monitor})
+        co = await sing_belt_song(pg)
+        c.ok(co and co['tracker'] == 'swiftf0' and co['frames'] > 100 and co['batch'] == (monitor == '0'), f"a Belt song {how} is measured by SwiftF0 ({co})")
+        c.ok(not runtime_errors(msgs) and not pg.errs, f'and the console has no WASM or MIME errors {runtime_errors(msgs)[:2] + pg.errs[:2]}')
+        await pg.close()
+    pg = await page(b); msgs = []; pg.on('console', lambda m: msgs.append(f'{m.type}: {m.text}'))
+    await pg.add_init_script(FAKE_YT)
+    for u in ('https://www.youtube.com/**', 'https://i.ytimg.com/**', 'https://lrclib.net/**'): await pg.route(u, lambda r: r.abort())
+    await fresh(pg, '/', {'testNoVideo': '1'})
+    await pg.click('#go'); await pg.wait_for_timeout(600); await pg.click('#ownBtn'); await pg.wait_for_timeout(350); await pg.click('#addYT'); await pg.wait_for_timeout(300)
+    await pg.fill('#addUrl', 'https://www.youtube.com/watch?v=karaoke0001'); await pg.wait_for_selector('#addGo:not([disabled])', timeout=8000)
+    await pg.click('#addGo'); await pg.wait_for_function("belt.yt.session&&belt.yt.session.playing", timeout=8000); await pg.wait_for_timeout(6000)
+    await pg.click('#ytDone'); await pg.wait_for_function("document.getElementById('yt').dataset.mode==='done'", timeout=30000)
+    co = await pg.evaluate("belt.yt.session.take.coach")
+    c.ok(co and co['tracker'] == 'swiftf0' and co['frames'] > 100, f'a YouTube video is measured by SwiftF0 ({co})')
+    c.ok(not runtime_errors(msgs) and not pg.errs, f'and the console has no WASM or MIME errors {runtime_errors(msgs)[:2] + pg.errs[:2]}')
+    ms = await pg.evaluate("import('/js/capture.js').then(m=>m.captureLoadMs())")
+    print(f'  (SwiftF0 in the browser: load {ms and ms["load"]} ms, warm-up {ms and ms["warm"]} ms)')
+    await pg.close()
+
+
 class Iso(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('Cross-Origin-Opener-Policy', 'same-origin'); self.send_header('Cross-Origin-Embedder-Policy', 'require-corp')
@@ -48,8 +88,14 @@ async def main():
         c.ok(not r['errors'] and r['win'] is not None, f"the findings match the schema ({r['win']})")
         r = await pg.evaluate(BATCH)
         c.ok(abs(r['cents']) <= 5 and abs(r['first'] - 10) < .05, f"a whole take at once (44.1 kHz): {r['frames']} frames from {r['first']:.3f}s, {r['cents']:.2f} cents")
-        c.ok(r['tracker'] in ('swiftf0', 'yin'), f"each log says which tracker made it ({r['tracker']})")
+        c.ok(r['tracker'] == 'swiftf0', f"each log says which tracker made it ({r['tracker']})")
         await pg.close()
+
+        # real takes, through the whole app, with a fake mic singing
+        os.makedirs(FIX, exist_ok=True)
+        bm = await pw.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream',
+            '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + singer_wav()])
+        await real_takes(bm, c); await bm.close()
 
         # shared memory, on a cross-origin isolated page
         pg = await page(b); await pg.goto(ISO + '/eval/fixtures/manifest.json')
@@ -92,4 +138,4 @@ async def main():
     if srv: srv.terminate()
     c.done()
 
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())

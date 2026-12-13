@@ -1,10 +1,13 @@
 // The eval harness: runs a fixture through the same code the app runs (resampler, streaming pitch frames,
 // feature extractor, schema check) and hands back what came out. The pitch model is pluggable: the YIN
-// stand-in by default, SwiftF0 once its runtime is vendored (eval/test picks it up when it's there).
-import { readFileSync } from 'node:fs';
+// stand-in, or SwiftF0 on the same vendored onnxruntime-web build the app's pitch worker loads.
+import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PitchStream, Resampler, findingsFor, yinInfer, centsOf, CONFIG } from '../js/coach/index.js';
+import { PitchStream, Resampler, findingsFor, yinInfer, centsOf, CONFIG, HOP, FMIN, FMAX } from '../js/coach/index.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ORT_DIR = join(ROOT, 'vendor/onnxruntime-web/'), MODEL = join(ROOT, 'vendor/swift-f0/model.onnx');
 
 export const DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 export const manifest = JSON.parse(readFileSync(join(DIR, 'manifest.json'), 'utf8'));
@@ -18,7 +21,7 @@ export function readWav(path) {
 
 // stream the audio in 128-sample blocks (an AudioWorklet's block size), the way the app does
 export async function framesOf(x, sr, infer = yinInfer, block = 128) {
-  const rs = new Resampler(sr), ps = new PitchStream(infer, -rs.delay), log = { t: [], f0: [], c: [], db: [], tracker: 'yin' };
+  const rs = new Resampler(sr), ps = new PitchStream(infer, -rs.delay), log = { t: [], f0: [], c: [], db: [], tracker: infer.tracker || 'yin' };
   const add = (b) => { for (const k of ['t', 'f0', 'c', 'db']) log[k].push(...b[k]); };
   let pend = [];
   for (let i = 0; i < x.length; i += block) {
@@ -42,4 +45,31 @@ export function heldCents(frames, f, from = 1.0, to = 3.0) {
   for (let i = 0; i < frames.t.length; i++) if (frames.t[i] >= from && frames.t[i] <= to && frames.c[i] >= CONFIG.voicing.confidence && frames.f0[i] > 0) xs.push(centsOf(frames.f0[i]) - f.midi * 100);
   xs.sort((a, b) => a - b);
   return xs.length ? xs[xs.length >> 1] : NaN;
+}
+
+// SwiftF0 as an infer, set up the way js/pitch-worker.js does it (one thread, scalar fmin/fmax, a warm-up run).
+// null when the runtime or the model isn't in vendor/. infer.ms says how long the load and the warm-up took.
+let swift = null;
+export function swiftF0Infer() {
+  if (swift) return swift;
+  if (!existsSync(join(ORT_DIR, 'ort.wasm.min.mjs')) || !existsSync(MODEL)) return (swift = Promise.resolve(null));
+  return (swift = (async () => {
+    const t0 = performance.now(), ort = await import(join(ORT_DIR, 'ort.wasm.min.mjs'));
+    ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = ORT_DIR;
+    const sess = await ort.InferenceSession.create(readFileSync(MODEL), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    const fmin = new ort.Tensor('float32', new Float32Array([FMIN]), []), fmax = new ort.Tensor('float32', new Float32Array([FMAX]), []);
+    const infer = async (audio) => {
+      const r = await sess.run({ audio: new ort.Tensor('float32', audio, [1, audio.length]), fmin, fmax });
+      return { pitch: r.pitch.data, confidence: r.confidence.data };
+    };
+    const t1 = performance.now();
+    await infer(new Float32Array(HOP * 32));
+    infer.tracker = 'swiftf0'; infer.ms = { load: Math.round(t1 - t0), warm: Math.round(performance.now() - t1) };
+    return infer;
+  })());
+}
+// the trackers to test: YIN always, SwiftF0 when it's vendored
+export async function trackers() {
+  const s = await swiftF0Infer();
+  return [['yin', yinInfer], ...(s ? [['swiftf0', s]] : [])];
 }

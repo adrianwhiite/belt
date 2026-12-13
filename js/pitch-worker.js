@@ -11,8 +11,10 @@ const PUSH_S = 1; // run the model on about a second of new audio at a time
 async function setup(urls) {
   C = await import(urls.coach);
   infer = C.yinInfer; tracker = 'yin';
+  let ms = null;
   if (urls.ort && urls.model) {
     try {
+      const t0 = performance.now();
       const ort = await import(urls.ort);
       ort.env.wasm.numThreads = 1; // threads need cross-origin isolation, which letsbelt.com can't have
       if (urls.wasm) ort.env.wasm.wasmPaths = urls.wasm;
@@ -22,11 +24,13 @@ async function setup(urls) {
         const r = await sess.run({ audio: new ort.Tensor('float32', audio, [1, audio.length]), fmin, fmax });
         return { pitch: r.pitch.data, confidence: r.confidence.data };
       };
+      const t1 = performance.now();
       await infer(new Float32Array(C.HOP * 32)); // warm up before the first song needs it
+      ms = { load: Math.round(t1 - t0), warm: Math.round(performance.now() - t1) }; // how long a phone waits for SwiftF0
       tracker = 'swiftf0';
     } catch (e) { infer = C.yinInfer; tracker = 'yin'; postMessage({ type: 'note', text: 'SwiftF0 unavailable, using YIN: ' + (e && e.message || e) }); }
   }
-  postMessage({ type: 'ready', tracker });
+  postMessage({ type: 'ready', tracker, ms });
 }
 
 const addFrames = (b) => { for (const k of ['t', 'f0', 'c', 'db']) for (const v of b[k]) log[k].push(v); };
