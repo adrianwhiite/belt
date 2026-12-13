@@ -12,6 +12,33 @@ Belt's five colors: #ff5d8f (pink), #3ddc97 (green), #ffb020 (gold), #9b8aff (vi
 - Keep the current look. Nothing jarring, and no banners or pop-ups.
 - Don't change other screens unless asked.
 
+## Design system (what the code already does; match it)
+
+- **Tokens** live in `:root` in `css/app.css`: `--ink`, `--ink-2` (raised surfaces on ink), `--paper`, `--muted`, `--pink`, `--mint`, `--gold`, `--violet`, `--sky`, and `--song` (the current song's colour). Use the variables, not new hex values. The five colours always appear together as a set, in that order: pink, green, gold, violet, blue.
+- **Type**: one family, `--display` (Bricolage Grotesque). Weights are 800 for headlines and numbers, 700 for buttons and labels, and 600 for body text. Headlines are set tight (letter-spacing about -.04em, line-height about 1). Text sizes stay between 13 and 22px, apart from display moments (the wordmark, the score).
+- **Shape**: buttons and pills are fully round (`99px`), icons and avatars are circles, cards use radii of 14–26px, and bottom sheets are `30px 30px 0 0`. Use what exists before inventing a new radius.
+- **Layout**: one centred column (max 520px) on phones. Each screen has one main action, with the controls in the bottom third. Screens scroll rather than squash. The desktop layout is the same content laid out wider, not a different design.
+- **Surfaces**: screens are dark ink with stage lighting (radial spotlights, a fine paper grain on home and the picker). Sheets, toasts and Belter avatars sit on light paper. Glass cards on ink use a faint paper tint, a hairline border and depth.
+- **Components to reuse**: `.btn` (paper, `.ink`, `.ghost`, `.ghost-ink`), `.pill`, `.icon`, `.sheet` (slides up, with a springy ease), `.toast` (small and centred at the bottom, never a banner), `<details>` sections on results ("Your take", "Your stats"), `.coach-btn` for secondary actions inside those sections, `.badge` and `.mini` for Belters.
+- **Motion**: one deliberate moment per screen, answering what the person did or building toward a payoff. Presses scale to .97. Every looping animation gets a `prefers-reduced-motion` off switch. Keep `:focus-visible` outlines.
+- **Words**: plain and warm, in sentence case, written for all ages. Describe what happens, not how it works ("Your voice", not "vocal track"). No note names or music jargon shown to singers. Buttons say exactly what they do, and an action keeps the same name through its flow. Errors and empty states say what to do next.
+
+## Frontend code conventions
+
+- No framework and no build step except `tsc` for `src/coach`. Modules import from each other by relative path; the import map in `index.html` stamps every `js/*.js` and `js/coach/*.js`. Workers and worklets don't see the import map, so pass them resolved URLs (see `js/capture.js`).
+- Style: compact vanilla JS in the existing file's style, with short comments that say why in plain words. New features go in their own module when they stand alone (`js/lab.js`, `js/capture.js`); one-screen tweaks stay where that screen lives.
+- Settings live in localStorage under `belt.*` (use `pref()` and `setPref()` in `js/util.js`; `reduceMotion` is there too). Personal data stays on the device unless the person signs in.
+- Analytics: only `track(name, props)` in `js/track.js`. Event names must be on its allowlist, props stay small and never personal, and nothing is sent from localhost.
+- Each feature gets a Playwright test in `tests/test_<name>.py`, added to `TESTS` in `tests/run.py`, with `Check.ok(cond, 'plain sentence of what a person would notice')` and screenshots through `shot()`. Tests use `fresh()` and a fake mic, and never touch real YouTube or Google.
+
+## Backend conventions (Supabase project `wksewqwujfrqmqliltbn`)
+
+- Tables (`public`): `takes`, `favorites`, `performances`, `board_profiles`, `events`, `starter_songs`, `starter_plays`, `weekly_challenges`. Views: `funnel`, `funnel_summary`, `time_to_first_song`, `save_card`, `starter_shelf_stats`. Functions: `weekly_board`, `current_challenge` (security definer), `rls_auto_enable`. Storage holds recordings per user.
+- Every table has RLS on. Per-user rows use the policies "Read own / Add own / Delete own", written as `(select auth.uid()) = user_id`. Anything public goes through a security definer function that returns only the columns it needs, never a whole table.
+- Schema changes are named migrations (Supabase `apply_migration`, snake_case names such as `speaker_takes_off_board`). Run `get_advisors` (security) after each one. `supabase/setup.sql` holds the original setup only, so check `list_migrations` for the current state.
+- The Edge Function `belt-ai` holds the third-party AI keys (Gemini, Replicate: Demucs and WhisperX); only signed-in users can call it. New AI calls go through it, never from the app with a key.
+- The app talks to Supabase only with the publishable key (`js/account.js`). Nothing personal is shown on the leaderboard beyond first name and last initial.
+
 ## Working conventions
 
 - After editing any file in `css/` or `js/`, run `python3 tools/stamp.py` (content-hash stamps in the import map; it also builds `src/coach` → `js/coach` with `tsc`). `python3 tools/stamp.py --check` verifies everything is current.
