@@ -1,6 +1,6 @@
 # Belt: project instructions
 
-Belt is an AI karaoke web app, live at https://letsbelt.com (GitHub Pages from `main` of adrianwhiite/belt, which is public). Adrian is a product designer; Claude works as co-founder, designer and engineer.
+Belt is an AI karaoke web app, live at https://letsbelt.com (GitHub Pages from `main` of adrianwhiite/belt, which is public). Adrian is a product manager; Claude works as co-founder, designer and engineer.
 
 ## Design bar (applies to every change)
 
