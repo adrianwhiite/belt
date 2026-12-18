@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { manifest, fixture, runFixture as run, readWav, framesOf, heldCents, DIR, trackers, swiftF0Infer } from '../harness.mjs';
 import { join } from 'node:path';
-import { Resampler, PitchStream, detectAll, yinInfer, validate, SCHEMA, extractFindings, centsOf } from '../../js/coach/index.js';
+import { Resampler, PitchStream, detectAll, yinInfer, validate, SCHEMA, extractFindings, analyzeTake, centsOf, octaveCheck, CONFIG } from '../../js/coach/index.js';
+import { correct } from '../judge.mjs';
+import { suite } from '../suite.mjs';
 
 const types = (r) => (r.findings ? r.findings.findings.map((f) => f.type) : []);
 
@@ -82,6 +84,11 @@ test_('silence and low-SNR speaker bleed abstain cleanly, with no findings', asy
   assert.equal(b.findings.abstained[0].reason, 'speaker_bleed');
 });
 
+test_('a speaker under a held note never reads as an unsteady note (octave slips are taken out)', async () => {
+  const r = await runFixture(fixture('bleed_high_snr'));
+  assert.ok(!types(r).includes('unstable_sustain'), `bleed_high_snr: ${types(r)}`);
+});
+
 test_('a flat held note sets up the fix drill a couple of seconds before it', async () => {
   const r = await runFixture(fixture('flat_E4_-30')), d = r.findings.drill;
   assert.ok(d && d.target_note === 'E4' && d.finding_id === 'f1' && d.retry_seek_s <= 0.5);
@@ -101,6 +108,77 @@ test_('streaming gives the same frames as the whole take at once', async () => {
   for (let i = 0; i < all.t.length; i++) { assert.ok(Math.abs(st.f0[i] - all.f0[i]) < 1e-3, `frame ${i}`); assert.ok(Math.abs(st.t[i] - all.t[i]) < 1e-6); }
 });
 }
+
+// a voice-like tone: harmonics at 1/h, `sub` makes every other cycle louder (a pull toward half the pitch)
+function voice(f, secs = 1, sub = 0, h1 = 1) {
+  const x = new Float32Array(16000 * secs);
+  for (let i = 0; i < x.length; i++) { const ph = 2 * Math.PI * f * i / 16000; let v = h1 * Math.sin(ph); for (let h = 2; h <= 12; h++) v += Math.sin(h * ph) / h; x[i] = 0.2 * v * (1 + sub * Math.cos(ph / 2)); }
+  return x;
+}
+test('the octave check: a reading an octave (or two) high is corrected; one an octave low is marked unsure', () => {
+  const x = voice(220), i = 30;
+  assert.equal(octaveCheck(x, i, 220).hz, 220);
+  assert.equal(octaveCheck(x, i, 220).unsure, false);
+  assert.equal(octaveCheck(x, i, 440).hz, 220, 'read on the 2nd harmonic');
+  assert.equal(octaveCheck(x, i, 880).hz, 220, 'two octaves high');
+  assert.equal(octaveCheck(x, i, 110).unsure, true, 'an octave low');
+  // a weak fundamental is still the fundamental, and isn't doubted
+  const w = voice(196, 1, 0, 0.1);
+  assert.equal(octaveCheck(w, i, 196).hz, 196); assert.equal(octaveCheck(w, i, 196).unsure, false);
+  // every-other-cycle voices: SwiftF0 reads them an octave low; the check doubts that reading
+  assert.equal(octaveCheck(voice(330, 1, 0.3), i, 165).unsure, true);
+});
+
+// a frame log straight from a pitch curve (cents per second of time), for testing the extractor on its own
+function framesFrom(curve, secs, db = -20) {
+  const F = { t: [], f0: [], c: [], db: [], tracker: 'yin' };
+  for (let t = 0; t < secs; t += 0.016) { const c = curve(t); F.t.push(t); F.f0.push(c == null ? 0 : 440 * 2 ** ((c - 6900) / 1200)); F.c.push(c == null ? 0 : 0.95); F.db.push(c == null ? -70 : db); }
+  return F;
+}
+const runCurve = (curve, secs) => extractFindings({ frames: framesFrom(curve, secs), takeId: 't', song: { id: 's' }, headphones: true });
+
+test('scoops down from above are found too, and reported as positive', () => {
+  // four notes, each sliding down into place from 180 cents above over 160 ms
+  const f = runCurve((t) => { const k = Math.floor((t - 0.4) / 1.1), u = t - 0.4 - k * 1.1; if (t < 0.4 || k > 3 || u > 0.95) return null; return [6000, 6200, 6400, 6200][k] + (u < 0.16 ? 180 * (1 - u / 0.16) : 0); }, 5);
+  const s = f.findings.find((x) => x.type === 'scoop_onset');
+  assert.ok(s && s.count === 4 && s.median_start_cents >= 120, JSON.stringify(f.findings));
+});
+
+test('vibrato is praised only on a long note (1.5 s+) or three of them, like every finding', () => {
+  const vib = (t0, d) => (t) => (t >= t0 && t < t0 + d ? 6700 + 40 * Math.sin(2 * Math.PI * 5.5 * t) : null);
+  const one = (a, b) => (t) => a(t) ?? b(t);
+  // one 1.0 s vibrato note among plain ones: not enough
+  const short = runCurve(one(vib(0.4, 1.0), (t) => (t >= 1.6 && t < 4.6 ? 6400 : null)), 5);
+  assert.ok(!short.findings.some((x) => x.type === 'win_vibrato'), JSON.stringify(short.findings));
+  const long = runCurve(one(vib(0.4, 2.0), (t) => (t >= 2.6 && t < 4.6 ? 6400 : null)), 5);
+  assert.ok(long.findings.some((x) => x.type === 'win_vibrato'), JSON.stringify(long.findings));
+});
+
+test('a note near half-way between two notes is not called flat or sharp (which note was meant is a guess)', () => {
+  const f = runCurve((t) => (t >= 0.4 && t < 4 ? 6400 - 47 : null), 4.5);
+  assert.ok(!f.findings.some((x) => /^(flat|sharp)_/.test(x.type)), JSON.stringify(f.findings));
+  const g = runCurve((t) => (t >= 0.4 && t < 4 ? 6400 - 35 : null), 4.5);
+  assert.ok(g.findings.some((x) => x.type === 'flat_sustain' && x.center_cents === -35), JSON.stringify(g.findings));
+});
+
+test('the scorecard judge only accepts findings the labels back up', () => {
+  const clip = { unusable: false, labels: [{ t0: 1, t1: 3, midi: 64, cents: -32, note: 'E4', vib: null, wobble: false, scoop: null, center: true }, { t0: 3.2, t1: 5, midi: 67, cents: 2, note: 'G4', vib: { rate: 5.5 }, wobble: false, scoop: null, center: true }] };
+  assert.deepEqual(correct({ type: 'flat_sustain', t_start: 1, t_end: 3, note: 'E4', center_cents: -30 }, clip), [true]);
+  assert.equal(correct({ type: 'flat_sustain', t_start: 1, t_end: 3, note: 'E4', center_cents: -50 }, clip)[0], false, 'by too much');
+  assert.equal(correct({ type: 'sharp_sustain', t_start: 1, t_end: 3, note: 'E4', center_cents: 30 }, clip)[0], false, 'wrong way');
+  assert.equal(correct({ type: 'flat_sustain', t_start: 1, t_end: 3, note: 'E5', center_cents: -30 }, clip)[0], false, 'wrong octave');
+  assert.equal(correct({ type: 'win_vibrato', t_start: 3.2, t_end: 5, note: 'G4', rate_hz: 5.6 }, clip)[0], true);
+  assert.equal(correct({ type: 'win_stable_sustain', t_start: 1, t_end: 3, note: 'E4' }, clip)[0], false, 'a flat note is not a win');
+  assert.equal(correct({ type: 'unstable_sustain', t_start: 3.2, t_end: 5, note: 'G4' }, clip)[0], false, 'vibrato is not unsteady');
+  assert.equal(correct({ type: 'win_stable_sustain', t_start: 1, t_end: 3, note: 'E4' }, { ...clip, unusable: true })[0], false);
+});
+
+test('the ship-gate suite is the same every time, and covers all 9 classes', () => {
+  const a = [...suite(['bleed'])].slice(0, 2), b = [...suite(['bleed'])].slice(0, 2);
+  for (let k = 0; k < 2; k++) { assert.equal(a[k].name, b[k].name); assert.equal(a[k].x.length, b[k].x.length); for (let i = 0; i < a[k].x.length; i += 997) assert.equal(a[k].x[i], b[k].x[i]); }
+  const counts = {}; for (const c of suite(['good', 'unusable'])) counts[c.cls] = (counts[c.cls] || 0) + 1;
+  assert.deepEqual(counts, { good: 60, unusable: 30 });
+});
 
 test('the schema check catches a malformed finding', () => {
   const bad = extractFindings({ frames: { t: [], f0: [], c: [], db: [], tracker: 'yin' }, takeId: 'x', song: { id: 's' }, headphones: true });

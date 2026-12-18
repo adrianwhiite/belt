@@ -3,10 +3,10 @@ import { extractFindings } from './extract.js';
 import { SCHEMA } from './schema.js';
 import { validate } from './validate.js';
 export { CONFIG } from './config.js';
-export { extractFindings, notesOf, noteName, centsOf, vibratoOf } from './extract.js';
+export { extractFindings, analyzeTake, notesOf, noteName, centsOf, vibratoOf } from './extract.js';
 export { validate } from './validate.js';
 export { SCHEMA } from './schema.js';
-export { Resampler, PitchStream, detectAll, finishFrames, SR, HOP, PERIOD, FMIN, FMAX } from './stream.js';
+export { Resampler, PitchStream, detectAll, finishFrames, octaveCheck, SR, HOP, PERIOD, FMIN, FMAX } from './stream.js';
 export { yinFrames, yinInfer } from './yin.js';
 // Never hands on something that doesn't match docs/findings.schema.json: if it doesn't, the errors come back
 // and findings is null (and the take is scored as usual).

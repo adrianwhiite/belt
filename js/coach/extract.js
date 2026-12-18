@@ -69,7 +69,8 @@ function detrend(xs) {
     const k = sxx ? sxy / sxx : 0;
     return xs.map((x, i) => x - (my + k * (i - mx)));
 }
-export function extractFindings(input) {
+export function extractFindings(input) { return analyzeTake(input).findings; }
+export function analyzeTake(input) {
     const cfg = input.config ?? CONFIG, F = input.frames, n = F.t.length, P = cfg.frame.period;
     const map = input.toSongTime ?? ((t) => t), toSong = (t) => Math.max(0, map(t));
     const voiced = F.f0.map((f, i) => F.c[i] >= cfg.voicing.confidence && f >= cfg.voicing.minHz && f <= cfg.voicing.maxHz);
@@ -126,9 +127,9 @@ export function extractFindings(input) {
         findings: [], abstained: n ? [{ t_start: r1(toSong(F.t[0])), t_end: r1(toSong(F.t[n - 1] + P)), reason }] : [], drill: null,
     });
     if (uIdx.length * P < Q.minUsableS)
-        return empty(vN * P >= Q.minUsableS ? 'speaker_bleed' : 'too_little_singing');
+        return { findings: empty(vN * P >= Q.minUsableS ? 'speaker_bleed' : 'too_little_singing'), notes: [], usable, floor };
     if (quality === 'poor')
-        return empty(snr != null && snr < Q.fair.snrDb ? 'speaker_bleed' : 'low_confidence');
+        return { findings: empty(snr != null && snr < Q.fair.snrDb ? 'speaker_bleed' : 'low_confidence'), notes: [], usable, floor };
     // 4. notes
     const notes = notesOf(F, usable, cfg);
     // 5. findings, fixes first (f1, f2…) then wins (w1, w2…)
@@ -138,13 +139,14 @@ export function extractFindings(input) {
     const measured = notes.filter((nt) => nt.dur >= cfg.center.minS);
     const long = measured.filter((nt) => nt.dur >= cfg.sustain.longS);
     // sharp or flat: one long note, or the same note 3+ times
-    const off = long.filter((nt) => Math.abs(nt.offCents) >= cfg.flatSharp.cents).sort((a, b) => Math.abs(b.offCents) - Math.abs(a.offCents)).slice(0, cfg.flatSharp.maxFindings);
+    const offOk = (nt) => Math.abs(nt.offCents) >= cfg.flatSharp.cents && Math.abs(nt.offCents) <= cfg.flatSharp.maxCents;
+    const off = long.filter(offOk).sort((a, b) => Math.abs(b.offCents) - Math.abs(a.offCents)).slice(0, cfg.flatSharp.maxFindings);
     for (const nt of off)
         fixes.push({ id: '', type: nt.offCents < 0 ? 'flat_sustain' : 'sharp_sustain', ...span(nt), note: nt.name, center_cents: Math.round(nt.offCents), confidence: r2(nt.conf) });
     if (!off.length) {
         const groups = new Map();
         for (const nt of measured)
-            if (Math.abs(nt.offCents) >= cfg.flatSharp.cents) {
+            if (offOk(nt)) {
                 const k = nt.name + (nt.offCents < 0 ? '-' : '+');
                 groups.set(k, [...(groups.get(k) ?? []), nt]);
             }
@@ -161,8 +163,9 @@ export function extractFindings(input) {
         fixes.push({ id: '', type: 'unstable_sustain', ...span(shakyLong), note: shakyLong.name, stdev_cents: Math.round(shakyLong.stdev ?? 0), confidence: r2(shakyLong.conf) });
     else if (shaky.length >= cfg.flatSharp.minRepeats)
         fixes.push({ id: '', type: 'unstable_sustain', count: shaky.length, stdev_cents: Math.round(median(shaky.map((x) => x.stdev ?? 0))), confidence: r2(mean(shaky.map((x) => x.conf))) });
-    // scooping up into notes, 3+ times
-    const scoops = notes.filter((nt) => nt.scoop);
+    // scooping into notes, 3+ times the same way (up from below, or down from above)
+    const ups = notes.filter((nt) => nt.scoop && nt.scoop.startCents < 0), downs = notes.filter((nt) => nt.scoop && nt.scoop.startCents > 0);
+    const scoops = ups.length >= downs.length ? ups : downs;
     if (scoops.length >= cfg.scoop.minRepeats)
         fixes.push({ id: '', type: 'scoop_onset', count: scoops.length, median_start_cents: Math.round(median(scoops.map((x) => x.scoop.startCents))), median_glide_ms: Math.round(median(scoops.map((x) => x.scoop.glideMs))), confidence: r2(mean(scoops.map((x) => x.conf))) });
     // a lean across the whole take
@@ -170,10 +173,12 @@ export function extractFindings(input) {
     if (measured.length >= cfg.bias.minNotes && Math.abs(biasCents) >= cfg.bias.minAbsCents && !fixes.some((f) => f.type === 'flat_sustain' || f.type === 'sharp_sustain'))
         fixes.push({ id: '', type: biasCents < 0 ? 'flat_tendency' : 'sharp_tendency', count: measured.length, bias_cents: Math.round(biasCents), confidence: r2(mean(measured.map((x) => x.conf))) });
     // wins: real vibrato, and a long note held steady and in tune
-    const vib = measured.filter((nt) => nt.vibrato).sort((a, b) => b.dur - a.dur)[0];
+    // (like every finding: one long note, or the same thing three times)
+    const vibs = measured.filter((nt) => nt.vibrato).sort((a, b) => b.dur - a.dur);
+    const vib = vibs[0] && (vibs[0].dur >= cfg.sustain.longS || vibs.length >= cfg.flatSharp.minRepeats) ? vibs[0] : null;
     if (vib)
         wins.push({ id: '', type: 'win_vibrato', ...span(vib), note: vib.name, rate_hz: r1(vib.vibrato.rate), extent_cents: Math.round(vib.vibrato.extent), confidence: r2(vib.conf) });
-    const steady = long.filter((nt) => nt.stdev != null && nt.stdev <= cfg.sustain.stableStdCents && Math.abs(nt.offCents) <= cfg.inTuneCents).sort((a, b) => (a.stdev ?? 0) - (b.stdev ?? 0))[0];
+    const steady = long.filter((nt) => nt.stdev != null && nt.stdev <= cfg.sustain.stableStdCents && Math.abs(nt.offCents) <= cfg.sustain.praiseMaxOffCents).sort((a, b) => (a.stdev ?? 0) - (b.stdev ?? 0))[0];
     if (steady)
         wins.push({ id: '', type: 'win_stable_sustain', ...span(steady), note: steady.name, stdev_cents: Math.round(steady.stdev ?? 0), confidence: r2(steady.conf) });
     const findings = [...fixes.filter(ok).map((f, i) => ({ ...f, id: `f${i + 1}` })), ...wins.filter(ok).map((f, i) => ({ ...f, id: `w${i + 1}` }))];
@@ -201,9 +206,9 @@ export function extractFindings(input) {
         type: 'pitch_lock', finding_id: target.id, target_note: target.note, tolerance_cents: cfg.drill.toleranceCents,
         hold_s: cfg.drill.holdS, reps: cfg.drill.reps, retry_seek_s: r1(Math.max(0, (target.t_start ?? 0) - cfg.drill.leadInS)),
     } : null;
-    return { take_id: input.takeId, song: { id: input.song.id, key: input.song.key ?? null, reference: input.song.reference ?? 'none' }, capture, summary, findings, abstained, drill };
+    return { findings: { take_id: input.takeId, song: { id: input.song.id, key: input.song.key ?? null, reference: input.song.reference ?? 'none' }, capture, summary, findings, abstained, drill }, notes, usable, floor };
 }
-// Notes: runs of usable frames, split where the (smoothed) pitch moves away and stays away. A short slide
+// Notes: runs of usable frames (octave slips taken out, which also clears them in `usable`), split where the (smoothed) pitch moves away and stays away. A short slide
 // right before a note, from below, is kept as that note's attack (that's where scoops show up).
 export function notesOf(F, usable, cfg = CONFIG) {
     const P = cfg.frame.period, fps = 1 / P, N = cfg.notes, n = F.t.length;
@@ -225,9 +230,17 @@ export function notesOf(F, usable, cfg = CONFIG) {
     if (cur.length)
         runs.push(cur);
     const segs = [];
-    for (const run of runs) {
-        const raw = run.map((i) => cents[i]), h = N.smoothFrames >> 1;
-        const sm = raw.map((_, k) => median(raw.slice(Math.max(0, k - h), k + h + 1)));
+    const h = N.smoothFrames >> 1, smoothed = (xs) => xs.map((_, k) => median(xs.slice(Math.max(0, k - h), k + h + 1)));
+    for (let run of runs) {
+        // octave slips: a frame far from its neighbours' median is dropped (and no longer counts as usable)
+        let sm0 = smoothed(run.map((i) => cents[i]));
+        run = run.filter((i, k) => { const ok = Math.abs(cents[i] - sm0[k]) <= N.spikeCents; if (!ok) {
+            usable[i] = false;
+            cents[i] = NaN;
+        } return ok; });
+        if (!run.length)
+            continue;
+        const raw = run.map((i) => cents[i]), sm = smoothed(raw);
         let start = 0, away = 0, ref = [sm[0]];
         for (let k = 1; k < sm.length; k++) {
             const m = median(ref);
@@ -269,7 +282,7 @@ export function notesOf(F, usable, cfg = CONFIG) {
     }
     return notes;
 }
-// a slide, not a short note: it moves (rather than sitting on a pitch), it rises, and it ends below the note
+// a slide, not a short note: it moves (rather than sitting on a pitch), toward the note, from well below or above it
 function isSlideInto(prev, idx, cents, cfg) {
     const P = cfg.frame.period, S = cfg.scoop;
     if (prev.length * P > S.maxAttackS)
@@ -277,8 +290,8 @@ function isSlideInto(prev, idx, cents, cfg) {
     const pc = prev.map((i) => cents[i]).filter(Number.isFinite), nc = idx.slice(0, 12).map((i) => cents[i]).filter(Number.isFinite);
     if (pc.length < 2 || !nc.length)
         return false;
-    const moves = Math.max(...pc) - Math.min(...pc), rises = pc[pc.length - 1] - pc[0], below = median(nc) - pc[0];
-    return moves >= S.minAttackMoveCents && rises > 0 && below >= S.startBelowCents && below <= S.maxStartBelowCents;
+    const moves = Math.max(...pc) - Math.min(...pc), toward = (pc[pc.length - 1] - pc[0]) * Math.sign(median(nc) - pc[0]), away = Math.abs(median(nc) - pc[0]);
+    return moves >= S.minAttackMoveCents && toward > 0 && away >= S.startCents && away <= S.maxStartCents;
 }
 function measureNote(F, cents, idx, a0, cfg, fps) {
     const P = cfg.frame.period, C = cfg.center;
@@ -302,12 +315,12 @@ function measureNote(F, cents, idx, a0, cfg, fps) {
         else
             stdev = std(res);
     }
-    // a scoop: the attack starts well below the note and takes a while to arrive
+    // a scoop: the attack starts well below (or above) the note and takes a while to arrive
     let scoop = null;
     const S = cfg.scoop, startF = a0;
     if (Number.isFinite(cents[startF])) {
         const startCents = cents[startF] - center;
-        if (startCents <= -S.startBelowCents) {
+        if (Math.abs(startCents) >= S.startCents && Math.abs(startCents) <= S.maxStartCents) {
             let land = -1;
             for (let i = startF; i <= idx[idx.length - 1]; i++)
                 if (Number.isFinite(cents[i]) && Math.abs(cents[i] - center) <= S.landWithinCents) {
