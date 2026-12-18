@@ -15,6 +15,7 @@ function worker() {
         const m = e.data;
         if (m.type === 'ready') { W.tracker = m.tracker; W.ms = m.ms; res(m.tracker); }
         else if (m.type === 'frames') { const f = W.wait.get(m.id); if (f) { W.wait.delete(m.id); f(m.log); } }
+        else if (m.type === 'live') { if (W.live) W.live(m); }
         else if (m.type === 'note' || m.type === 'error') console.warn('belt pitch:', m.text);
       };
       setTimeout(() => res(W.tracker), 8000);
@@ -55,9 +56,10 @@ export function detachCapture(keepOn = false) {
   W.node = W.sink = W.src = null;
 }
 // A take starts: the worker starts a fresh frame log.
-export function captureStart(rate) {
+// live: also hand frames to captureLive's callback as they arrive (the Fix this drill), a few times a second
+export function captureStart(rate, live = false) {
   if (!W.worker) return false;
-  W.on = true; W.started = true; W.worker.postMessage({ type: 'start', rate: rate || W.rate || 48000 });
+  W.on = true; W.started = true; W.worker.postMessage({ type: 'start', rate: rate || W.rate || 48000, live: !!live });
   if (W.node) W.node.port.postMessage({ type: 'run', on: true });
   return true;
 }
@@ -79,6 +81,8 @@ export async function captureBatch(audio, rate, t0 = 0, ms) {
   await W.ready;
   return ask({ type: 'batch', audio: audio.slice(), rate, t0 }, ms ?? Math.max(6000, audio.length / rate * 400));
 }
+// fn({t, f0, c, db}) for each batch of new frames, or null to stop listening
+export const captureLive = (fn) => { W.live = fn || null; };
 export const captureTracker = () => W.tracker;
 export const captureLoadMs = () => W.ms || null; // SwiftF0's load and warm-up time on this device
 export const captureReady = () => (worker(), W.ready);

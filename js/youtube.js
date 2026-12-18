@@ -23,6 +23,7 @@ import {getJSON,pickOwnFile} from './own-setup.js';
 import {polish,speakerClean} from './echo.js';
 import {captureStart,captureFinish,onGrid} from './capture.js';
 import {paintCoach,hideCoach} from './coachcard.js';
+import {openDrill,ytSource} from './drill.js';
 import {findingsFor} from './coach/index.js';
 import {labOn,labButton} from './lab.js';
 import {heardSpeaker,micFor,speakerTip} from './listen.js';
@@ -709,6 +710,14 @@ var PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<rect x="6" y="5" width="4.2" height
 // Details: opens, and brings the part the highlight was about into view
 function openMore(k){const d=$('ytStatsSec');d.open=true;const t=k==='level'?$('ytXP'):d;
   setTimeout(()=>t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'}),60);}
+// "Fix this" on the coach card: the drill, then the same part of the video again (nothing from it is saved or scored)
+function fixThisYT(){
+  const me=Y;if(!me||!me.take)return;ensureCtx();
+  // your recorded take mustn't play over the video while it's the song for the retry
+  me.drilling=true;try{me.p.pauseVideo();}catch(e){}
+  openDrill({findings:me.take.findings,source:ytSource({mic:async()=>{const m=await micFor();S.listen=m||S.listen||'';return !!m;},player:()=>me.p,headphones:()=>S.listen==='phones'}),
+    onClose:()=>{me.drilling=false;try{me.p.pauseVideo();}catch(e){}}});
+}
 function paintDone(){
   const h=Y.take.h,crowd=CROWD.find(c=>h.crowd>=c[0])[1];
   $('ytVerdict').textContent=h.quiet?'That was a quiet one':crowd;
@@ -716,7 +725,7 @@ function paintDone(){
   const ch=S.challenge; // sung from a friend's link: how you did against their score
   if(!h.quiet&&!Y.take.fromSaved&&Y.take.sa&&ch&&ch.yt&&ch.yt.id===Y.id&&ch.score!=null){const d=Y.take.sa.score-ch.score;
     $('ytSub').textContent=d>0?`You beat ${ch.by}’s ${ch.score}. Send it back.`:d===0?`Tied with ${ch.by} at ${ch.score}. Go again?`:`${-d} short of ${ch.by}’s ${ch.score}. Go again?`;$('ytSub').hidden=false;}
-  if(h.quiet||Y.take.fromSaved)hideCoach($('ytCoach'));else paintCoach($('ytCoach'),Y.take.findings,()=>$('ytNew').click());
+  if(h.quiet||Y.take.fromSaved)hideCoach($('ytCoach'));else paintCoach($('ytCoach'),Y.take.findings,()=>$('ytNew').click(),fixThisYT);
   $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;streakRow($('ytStreak'),!h.quiet&&!Y.take.fromSaved);
   // Your take and Your stats: closed on a phone, open on a laptop where there's room
   ['ytTakeSec','ytStatsSec'].forEach(i=>$(i).open=isDesk());$('ytStatsSec').querySelectorAll('.bd-rank').forEach(x=>x.remove());$('ytBoard').hidden=true;
@@ -778,7 +787,7 @@ function mixGains(){const b=+$('ytBal').value/100;return {music:Math.round(100*M
 function applyMix(){const {music,voice}=mixGains();try{Y.p.setVolume(music);}catch(e){}if(vgain)vgain.gain.setTargetAtTime(voice,ctx.currentTime,.05);}
 let vAt=0,vOff=0,lastCheck=0;
 function followVoice(){
-  if(!Y.take||Y.take.h.quiet||!Y.playing){return;}
+  if(!Y.take||Y.take.h.quiet||!Y.playing||Y.drilling){return;}
   watchClockDone();
   const vt=Y.est!=null?ctx.currentTime+Y.est:vNow();
   if(!vsrc){
@@ -884,7 +893,7 @@ S.openYtTake=async(path,songId,title)=>{
 S.ytSession=()=>Y; // for the big screen
 
 // debug handle for the tests
-setTimeout(()=>{if(window.belt)window.belt.yt={videoId,readTitle,highlights,get session(){return Y;},finish:()=>finish()};},0);
+setTimeout(()=>{if(window.belt)window.belt.yt={videoId,readTitle,highlights,get session(){return Y;},finish:()=>finish(),paintCoach:()=>paintCoach($('ytCoach'),Y.take.findings,()=>$('ytNew').click(),fixThisYT)};},0);
 
 // Share: the card with your sing-along score, and a link that opens this video in Belt for a friend to try
 $('ytShare').onclick=()=>{

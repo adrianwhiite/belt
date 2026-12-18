@@ -17,6 +17,7 @@ import {buildBelter,myGenre,openPicker,poseBelter} from './picker.js';
 import {inKeyMode,readySong,tracksFor} from './stage.js';
 import {setSaveState,toast} from './account.js';
 import {paintCoach,hideCoach} from './coachcard.js';
+import {openDrill,beltSource} from './drill.js';
 
 /* ---------- Results ---------- */
 function verdictFor(sc){
@@ -53,7 +54,7 @@ export function showResults(){
   setSaveState();
   show('result');setCoach(coachPref()&&!quiet,false);cheer(!quiet);paintStats(quiet);
   $('resSave').hidden=true;
-  if(quiet||S.last.saved)hideCoach($('resCoach'));else paintCoach($('resCoach'),S.last.findings,()=>$('another').click()); // words about the take, from its findings
+  if(quiet||S.last.saved)hideCoach($('resCoach'));else paintCoach($('resCoach'),S.last.findings,()=>$('another').click(),()=>fixThis(S.last)); // words about the take, from its findings
   const sum=x=>x&&{score:Math.round(x.acc*100),accuracy:+x.acc.toFixed(3),cover:+x.cover.toFixed(3),key:x.key};
   labButton($('resLab'),()=>({kind:song.own?'file':'built-in',song:String(song.id),log:take.lab&&take.lab.log,findings:take.findings||null,
     scores:{new:{tracker:take.coach?take.coach.tracker:'none',batch:!!(take.coach&&take.coach.batch),...sum(take.sc)},old:{tracker:'detectPitch',...sum(take.lab?take.lab.old:null)}}}));
@@ -67,6 +68,12 @@ export function showResults(){
     onXP:xp=>{if(hi&&xp&&xp.after.n>xp.before.n)hi.set('level',{icon:hiIcons.level(xp.after.n),html:`<b>Level up!</b> You’re now ${esc(xp.after.name)}`});},
     onShareLevel:L=>shareLevel(L,{song:song.title,score:Math.round(sc.acc*100),unit:'%'})})
     .then(xp=>{if(S.last&&S.last.song===song){offerSave($('resSave'),{xp,quiet,score:Math.round(sc.acc*100),unit:'%',song:song.title,fire:liveFired($('singLive')),streak:streakNow()});offerInstall($('resSave'),{quiet});}});
+}
+// "Fix this" on the coach card: the drill, then the same part of the song again (nothing from it is saved or scored)
+function fixThis(take){
+  const song=take.song;ensureCtx();
+  // the mic comes from getMic, not stageMic: the drill must not advance the tester lab's A/B turn or overwrite this take's recorded setting
+  openDrill({findings:take.findings,source:beltSource(song,{mic:()=>getMic(!$('monitor').checked),tracks:()=>tracksFor(song),headphones:()=>!!$('monitor').checked})});
 }
 function openResMore(k){const d=$('resStatsSec');d.open=true;const t=k==='level'?$('resXP'):d;
   setTimeout(()=>t.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'}),60);}
