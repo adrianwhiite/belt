@@ -19,21 +19,13 @@ const fits=()=>innerHeight>420;
 let t0=0,still=false;
 
 /* ---------- The hum ---------- */
-let field=null,lyr=null,shown=-1;
+let field=null;
 function build(){
-  el.innerHTML='<canvas class="hs-field" aria-hidden="true"></canvas><p class="hs-lyric" aria-hidden="true"></p>';
+  el.innerHTML='<canvas class="hs-field" aria-hidden="true"></canvas>'; // just the pitch ribbon, no caption under it
   // the lane's ends fade out, so notes drift in and out instead of popping at the edge
-  field=pitchLane(el.querySelector('canvas'),{edge:true});lyr=el.querySelector('.hs-lyric');
+  field=pitchLane(el.querySelector('canvas'),{edge:true});
 }
-// the lyric line under the lane: words fill with the gradient as they're sung
-function lyricFrame(t,full){
-  const L=lyricAt(t);
-  // each word carries its own slice of the gradient, so the filled line reads pink to violet to teal
-  if(L.pi!==shown){shown=L.pi;const n=L.words.length,c=x=>{const S=[[255,93,143],[155,138,255],[68,211,195]],q=x*2,i=Math.min(1,Math.floor(q)),f=q-i;return `rgb(${S[i].map((v,k)=>Math.round(v+(S[i+1][k]-v)*f)).join(',')})`;};
-    lyr.innerHTML=L.words.map((w,i)=>`<span style="--g:linear-gradient(90deg,${c(i/n)},${c((i+1)/n)})">${esc(w.w.replace(/-$/,''))}</span>${/-$/.test(w.w)||i===n-1?'':' '}`).join('');}
-  const sp=lyr.children;L.words.forEach((w,i)=>{if(sp[i])sp[i].style.setProperty('--p',`${Math.round((full?1:w.f)*100)}%`);});
-}
-export function demoAt(t){if(field)field.draw(t);if(lyr)lyricFrame(t,reduceMotion&&still);}
+export function demoAt(t){if(field)field.draw(t);}
 function frame(now){
   if(still||!$('home').classList.contains('on')||document.hidden||!fits()){running=false;return;}
   if(!t0)t0=now-T*1000;T=(now-t0)/1000;demoAt(T);requestAnimationFrame(frame);

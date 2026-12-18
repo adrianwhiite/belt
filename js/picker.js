@@ -250,7 +250,11 @@ function rowOf(c,i){
     <span class="dr-art">${mark}</span><span class="dr-t"><b>${esc(c.title)}${yt&&yt.explicit?'<span class="tag-x">Explicit</span>':''}</b><small>${esc(by)}${tag}</small></span>
     <span class="dr-l">${bars}${esc(lvl)}</span><span class="dr-b">${best!=null?best+(yt?'':'%'):''}</span></div>`;
 }
-function drawList(){dlist.hidden=!VIEW.length;dlist.innerHTML=VIEW.length?`<div class="dr-h" aria-hidden="true"><span></span><span>Song</span><span>Difficulty</span><span>Best</span></div>`+VIEW.map(rowOf).join('')+ADD_ROW:'';}
+// "Add your own song" and "Sing on your TV": below the list on a tall phone, and at the very end of the list on a short one (iPhone SE), so they're always reachable
+const foot=document.querySelector('.pick-foot'),footHome=foot.parentNode,shortScreen=matchMedia('(max-height:720px)');
+function placeFoot(){const inList=shortScreen.matches;foot.classList.toggle('in-list',inList);if(inList)dlist.appendChild(foot);else if(foot.parentNode!==footHome)footHome.appendChild(foot);}
+shortScreen.addEventListener('change',placeFoot);
+function drawList(){dlist.hidden=!VIEW.length;dlist.innerHTML=VIEW.length?`<div class="dr-h" aria-hidden="true"><span></span><span>Song</span><span>Difficulty</span><span>Best</span></div>`+VIEW.map(rowOf).join('')+ADD_ROW:'';placeFoot();}
 // the last row of the list: add a song of your own, from YouTube or your files
 const ADD_ROW=`<button class="dr dr-add" type="button" data-add="1"><span class="dr-art add-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span><span class="dr-t"><b>Add a song</b><small>From YouTube or your files</small></span></button>`;
 dlist.onclick=e=>{const r=e.target.closest('.dr');if(!r)return;if(r.dataset.add){$('ownBtn').click();return;}const i=+r.dataset.i;if(i===focusIdx)choose();else setFocus(i);};

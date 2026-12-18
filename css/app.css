@@ -2037,7 +2037,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .appbar,.tabs{display:none}
 body[data-tab]:not([data-tab=""]):not(.drill-open) .appbar{display:flex}
 .appbar{position:fixed;z-index:20;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 58px);padding:env(safe-area-inset-top) 16px 0;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
-.appbar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(19,17,36,.92),rgba(19,17,36,.6) 70%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+.appbar::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(19,17,36,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:0 10px 24px -16px rgba(0,0,0,.7)}
 .appbar > *{pointer-events:auto}
 .ab-title{font:800 28px/1 var(--display);letter-spacing:-.05em;display:flex;align-items:baseline}
 .ab-mark i{font-style:normal;color:var(--coral)}
@@ -2243,9 +2243,47 @@ body[data-tab]:not([data-tab=""]) :is(#home,#pick,#coach,#party){padding-top:cal
   #pick .alt-row{justify-content:flex-start}
 }
 #pick .alt-row{flex-wrap:nowrap}
-@media (max-height:720px){#pick .pick-foot{display:none}}
 /* Bricolage Grotesque is the display face: headlines, buttons, labels in bold and every score. Plus Jakarta Sans does the rest. */
 h1,h2,h3,b,strong,.btn,.pill,.verdict,.rv-score,.rv-score *,.tv-score,.coach-btn,.chips button,.tab,.icon{font-family:var(--display)}
 .tab,.ph-meta,.ph-by,.jump-t small,.path-t small,.dr-t small{font-family:var(--sans)}
 
 @media (min-width:1100px) and (min-height:620px) and (orientation:landscape){#home .home-big{grid-column:auto!important;grid-row:auto;align-self:center;margin-top:6px}}
+
+/* Songs: the list ends cleanly above the two pills (nothing slides behind them), and on a short phone the pills sit at the end of the list */
+#pick .wheel-wrap{min-height:0;overflow:hidden}
+#pick > .pick-foot{flex:none;position:relative;z-index:2;margin-top:10px}
+#pick .pick-foot.in-list{margin:6px 0 4px;padding:0}
+#pick .alt-row{gap:8px}
+#pick .alt-row .own-btn{flex:1 1 0;justify-content:center;gap:6px;padding:0 10px;font-size:13px;white-space:nowrap;background:var(--surface-1)}
+#pick .own-btn svg{flex:none}
+#pick .alt-row .own-btn{display:inline-flex;align-items:center}
+@media (min-width:900px){#pick .alt-row .own-btn{flex:0 0 auto}}
+/* a toast clears the tab bar, and the pills when they sit under the list */
+body[data-tab]:not([data-tab=""]):not(.drill-open) .toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+body[data-tab=songs]:not([data-tab=""]):not(.drill-open) .toast{bottom:calc(env(safe-area-inset-bottom) + 140px)}
+@media (max-height:720px){body[data-tab=songs]:not([data-tab=""]):not(.drill-open) .toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}}
+@media (min-width:900px){body[data-tab]:not([data-tab=""]):not(.drill-open) .toast,body[data-tab=songs]:not([data-tab=""]):not(.drill-open) .toast{bottom:calc(env(safe-area-inset-bottom) + 24px)}}
+
+/* Profile in the Playful Studio look: the stage, dark surfaces and the same colours; the singer's colours stay as a soft glow behind */
+#mine{background:var(--stage-wash);background-attachment:fixed;color:var(--paper)}
+#mine::before{opacity:.22}
+#mine .prof-top{color:var(--paper)}
+#mine .hero{background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line-strong),0 22px 40px -26px rgba(0,0,0,.8)}
+#mine .hero-banner{opacity:.8}
+#mine .hero .av{box-shadow:0 0 0 4px var(--surface-1),0 10px 18px -10px rgba(0,0,0,.7)}
+#mine .who small,#mine .lvl-next{color:var(--text-2);opacity:1}
+#mine .lvl-bar{background:rgba(251,249,255,.12)}
+#mine .hero .stats,#mine .showcase{border-top-color:var(--line)}
+#mine .hero .stats div+div{border-left-color:var(--line)}
+#mine .stats span,#mine .showcase>span{color:var(--text-2);opacity:1}
+#mine .ptabs{background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line-strong)}
+#mine .ptabs button{color:var(--text-2)}
+#mine .ptabs button[aria-selected=true]{background:var(--paper);color:#1A1630}
+#mine .panel,#mine .voice{background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line),0 18px 30px -22px rgba(0,0,0,.8)}
+#mine .empty{border-top-color:var(--line)}
+#mine .take{border-top-color:var(--line)}
+#mine .take-meta,#mine .take-del{color:var(--text-2);opacity:1}
+#pick .alt-row .own-btn{min-width:0;gap:5px;padding:0 8px;font-size:12.5px}
+#pick .alt-row .own-btn svg{width:17px;height:17px}
+@media (min-width:900px){#pick .alt-row .own-btn{font-size:13px;padding:0 14px}}
+#party #partyBody{padding-top:10px}

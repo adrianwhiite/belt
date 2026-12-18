@@ -174,7 +174,7 @@ function nextStrip(st){
 }
 const sec=(t,extra,body)=>`<section class="p-sec"><h4>${t}${extra?`<span>${extra}</span>`:''}</h4>${body}</section>`;
 function view(){
-  if(!P){const f=form,hosting=f.tab==='host';return `<div class="p-hero intro"><div class="p-spot" aria-hidden="true"></div><h2>Party</h2><p class="lede">Sing together from anywhere. Everyone joins on their own phone and you take turns.</p></div>
+  if(!P){const f=form,hosting=f.tab==='host';return `<div class="p-hero intro"><div class="p-spot" aria-hidden="true"></div><p class="lede">Sing together from anywhere. Everyone joins on their own phone and you take turns.</p></div>
     <div class="p-tabs"><button data-tab="host" aria-pressed="${hosting}">Host</button><button data-tab="join" aria-pressed="${!hosting}">Join</button></div>
     <label class="p-field">Your name<input id="pName" maxlength="14" autocomplete="given-name" value="${esc(f.name)}" placeholder="What should we call you?"></label>
     ${hosting?'':`<label class="p-field">Party code<input id="pCode" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(f.code)}" placeholder="6 letters"></label>`}
@@ -228,7 +228,7 @@ function render(){
   $('party').dataset.phase=!P?'intro':!st?'intro':st.phase==='pick'||st.phase==='sing'?(singerId()===me.id?'me':'sing'):st.phase; // the lights follow the party
   if(st&&st.phase!=='final'&&P.won)P.won=false;
   $('partyRound').textContent='';
-  $('partyBackLabel').textContent=P?'Leave':'Home';
+  $('partyBackLabel').textContent=P?'Leave':'Home';$('partyBack').closest('.prof-top').style.display=P?'':'none'; // the Party tab already has its own title and the tab bar; the back link is only for leaving a party
   if(html===sig)return;sig=html;
   const act=document.activeElement,fid=act&&body.contains(act)?act.id:'',pos=fid&&act.selectionStart;
   body.innerHTML=html;body.querySelectorAll('svg.belter').forEach(buildBelter);

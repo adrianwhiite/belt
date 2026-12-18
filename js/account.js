@@ -209,7 +209,12 @@ pinActions(p=>{
   if(p.id==='party_starter'||p.id==='crowned')return {label:'Start a party',go:()=>{const m=document.querySelector('#modes [data-mode=party]');show('home');if(m)m.click();}};
   return {label:'Sing a song',go:()=>openPicker()};
 });
+// Profile's back button returns to the tab you came from (and says its name)
+const TAB_OF={home:'Home',pick:'Songs',coach:'Coach',party:'Party'},TAB_ID={home:'home',pick:'songs',coach:'coach',party:'party'};
+let mineFrom='pick';
+function paintMineBack(){$('mineBackT').textContent=TAB_OF[mineFrom]||'Songs';}
 export async function openMine(){
+  const on=document.querySelector('.screen.on'),id=on?on.id:'';if(id!=='mine')mineFrom=TAB_OF[id]?id:'pick';paintMineBack();
   stopMix();show('mine');
   const name=S.user?(S.user.user_metadata&&(S.user.user_metadata.full_name||S.user.user_metadata.name)||String(S.user.email||'You').split('@')[0]):'You';
   $('meName').textContent=name.split(' ')[0];
@@ -293,7 +298,7 @@ $('save').onclick=saveTake;
 $('google').onclick=signIn;
 $('authCancel').onclick=async()=>{await kv('del','pending');closeAuth();};
 $('mineBtn').onclick=openMine;
-$('mineBack').onclick=()=>openPicker();
+$('mineBack').onclick=()=>{const t=document.querySelector(`.tab[data-tab=${TAB_ID[mineFrom]||'songs'}]`);if(t)t.click();else openPicker();};
 $('signOut').onclick=async()=>{if(!S.user){authFor('takes');return;}await S.sb.auth.signOut();S.user=null;paintAuth();openMine();toast('Signed out');};
 $('scrim').addEventListener('click',closeAuth);
 if(S.sb){
