@@ -1966,6 +1966,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .b-glow{fill:var(--rc);opacity:.22;filter:blur(3px);transition:fill .3s}
 .b-ring{fill:none;stroke:var(--rc);stroke-width:5;transition:stroke .3s}
 .b-face{fill:#FFE3C8}
+.b-jacket{fill:#2B2650}.b-collar{fill:#fff}.b-hair{fill:#3A2A4D}.b-phones .b-band{fill:none;stroke:var(--coral);stroke-width:4.5;stroke-linecap:round}.b-phones .b-cup{fill:var(--coral);stroke:#D94F70;stroke-width:1.5}
 .b-cheek{fill:#FF9FB2;opacity:.55}
 .b-eyes circle{fill:#1A1630}.b-happy path,.m-smile{fill:none;stroke:#1A1630;stroke-width:3.2;stroke-linecap:round}
 .m-open{fill:#1A1630}.m-grin{fill:#1A1630}
@@ -1987,6 +1988,8 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .dr-pill{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:99px;background:var(--surface-1);border:1px solid var(--line);font:700 12.5px/1 var(--sans);color:var(--ink-2)}
 .dr-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
 .dr-wave{display:inline-flex;align-items:center;gap:2px;height:12px}.dr-wave i{width:3px;height:4px;border-radius:2px;background:var(--ink-3)}
+.dr-mic{visibility:hidden}
+.drill[data-listening="1"] .dr-mic{visibility:visible}
 .drill[data-listening="1"] .dr-dot{background:var(--lock);box-shadow:0 0 8px var(--lock)}
 .drill[data-listening="1"] .dr-mic{color:var(--ink)}
 .drill[data-listening="1"] .dr-wave i{background:var(--lock);animation:drWave 1s ease-in-out infinite}

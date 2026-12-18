@@ -76,7 +76,7 @@ function paint(){
   D.hist.push({t:performance.now(),c:sing?D.cents:null});
   ribbon(sing);
   let frac=D.phase==='sing'?st.held/D.spec.hold_s:D.phase==='done'?1:D.phase==='retry'?(performance.now()-D.rt0)/(D.rsecs*1000):0;
-  frac=clamp(frac,0,1);$('drBar').style.setProperty('--p',frac.toFixed(3));
+  frac=clamp(frac,0,1);$('drBar').parentNode.style.setProperty('--p',frac.toFixed(3));
   setText($('drTimer'),D.phase==='sing'?st.held.toFixed(1)+' s':'');
   $('drProg').setAttribute('aria-valuenow',String(Math.round(frac*100)));
   q('.dr-dots').querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i<st.rep));
@@ -139,7 +139,7 @@ async function startRetry(){
   stopTone();captureLive(null);D.listening=false;D.cheer=false;D.cents=null;
   const f=D.finding,seek=Math.max(0,D.drill.retry_seek_s||0),secs=clamp((f.t_end??f.t_start??seek)-seek+1.5,3,12);
   phase('count');words('Now the real thing',W.getReady);buttons(null,null);$('drZone').textContent='';$('drCount').textContent='';
-  $('drBar').style.setProperty('--p','0');
+  $('drBar').parentNode.style.setProperty('--p','0');
   const alive=()=>D&&D.token===tok;
   ensureCtx();if(ctx.state!=='running')try{await ctx.resume();}catch(e){}
   let started=false;
@@ -228,7 +228,7 @@ export function openDrill({findings,source,onClose}){
      tone:null,timers:[],raf:0,listening:false,listenFrom:Infinity,cents:null,cheer:false,phase:'prep',opened:true,prevFocus:document.activeElement,mic:false,hist:[],rt0:0,rsecs:1};
   const d=$('drill');d.hidden=false;d.dataset.zone='quiet';d.dataset.verdict='';d.classList.remove('bloom');
   document.body.classList.add('drill-open');
-  $('drBar').style.setProperty('--p','0');
+  $('drBar').parentNode.style.setProperty('--p','0');
   q('.dr-dots').innerHTML='<i></i>'.repeat(dr.reps);
   words('Listen first','');$('drZone').textContent='';$('drCount').textContent='';
   phase('prep');paint();

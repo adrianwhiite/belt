@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/tokens.css?v=8453bc0ce5">
-<link rel="stylesheet" href="/css/app.css?v=7517458d3a">
+<link rel="stylesheet" href="/css/app.css?v=5a538a3494">
 </head>
 <body>
 
@@ -600,7 +600,14 @@
   <div class="dr-main">
     <div class="dr-prompt">
       <svg class="dr-badge" id="drMe" viewBox="0 0 80 80" aria-hidden="true">
-        <circle class="b-glow" cx="40" cy="40" r="38"/><circle class="b-ring" cx="40" cy="40" r="35"/><circle class="b-face" cx="40" cy="40" r="29"/>
+        <defs><clipPath id="drClip"><circle cx="40" cy="40" r="35"/></clipPath></defs>
+        <circle class="b-glow" cx="40" cy="40" r="38"/>
+        <g class="b-body" clip-path="url(#drClip)"><circle cx="40" cy="40" r="35" fill="#1D1A33"/>
+          <g class="b-jacket-layer"><path class="b-jacket" d="M6 80q4-17 22-20l12 8 12-8q18 3 22 20z"/><path class="b-collar" d="M28 60l12 10-5 6zM52 60L40 70l5 6z"/></g></g>
+        <g class="b-hair-back"><path class="b-hair" d="M10 42q-2-26 30-27 32 1 30 27-4-10-8-12H18q-4 2-8 12z"/></g>
+        <circle class="b-ring" cx="40" cy="40" r="35"/><circle class="b-face" cx="40" cy="40" r="29"/>
+        <g class="b-hair-front"><path class="b-hair" d="M12 38q0-22 28-22t28 22q-8-9-20-11-10 6-36 11z"/></g>
+        <g class="b-phones"><path class="b-band" d="M9 44Q6 12 40 12t31 32"/><rect class="b-cup" x="4" y="38" width="9" height="16" rx="4.5"/><rect class="b-cup" x="67" y="38" width="9" height="16" rx="4.5"/></g>
         <ellipse class="b-cheek" cx="25" cy="48" rx="5" ry="3.2"/><ellipse class="b-cheek" cx="55" cy="48" rx="5" ry="3.2"/>
         <g class="b-eyes"><circle cx="30" cy="36" r="3.6"/><circle cx="50" cy="36" r="3.6"/></g>
         <g class="b-happy"><path d="M26 37q4-6 8 0M46 37q4-6 8 0"/></g>
@@ -632,7 +639,7 @@
   "/js/challenge.js": "/js/challenge.js?v=c958e444a6",
   "/js/coachcard.js": "/js/coachcard.js?v=53a96f6803",
   "/js/demo.js": "/js/demo.js?v=282469cf1a",
-  "/js/drill.js": "/js/drill.js?v=de6840838d",
+  "/js/drill.js": "/js/drill.js?v=5015dbe26d",
   "/js/echo.js": "/js/echo.js?v=4d6c1b51ad",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/hilite.js": "/js/hilite.js?v=cda2726c64",
