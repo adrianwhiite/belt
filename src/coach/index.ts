@@ -8,6 +8,8 @@ export { CONFIG } from './config.js';
 export { extractFindings, analyzeTake, notesOf, noteName, centsOf, vibratoOf } from './extract.js';
 export { validate } from './validate.js';
 export { SCHEMA } from './schema.js';
+export { coachState, bestFix, bestWin, validateCoach, fallbackCoach, coachFrom, cleanFindings, parseModelJson, userMessage, SYSTEM_PROMPT, COACH, BANNED } from './coach.js';
+export type { Coach, CoachOut, CoachState, CoachFindings } from './coach.js';
 export { Resampler, PitchStream, detectAll, finishFrames, octaveCheck, SR, HOP, PERIOD, FMIN, FMAX } from './stream.js';
 export { yinFrames, yinInfer } from './yin.js';
 export type { FrameLog, Findings, Finding } from './types.js';
