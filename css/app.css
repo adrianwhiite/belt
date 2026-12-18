@@ -1936,3 +1936,50 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 @keyframes ccSk{to{background-position:-200% 0}}
 @media (prefers-reduced-motion: reduce){.coach-card.in,.cc-sk i,.cc-sk2 i{animation:none}}
 #yt.quiet .coach-card,#result.quiet .coach-card,#result.nomic .coach-card{display:none}
+
+/* Fix this: the drill. A dark stage that warms up as you lock in, then the same part of the song again */
+.cc-row.cc-dr .cc-ic{background:var(--violet);color:var(--violet)}
+.cc-fix{align-self:flex-start;margin-top:2px}
+.drill{--zc:155,138,255;--dl:.5;position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;isolation:isolate;overflow-y:auto;background:var(--ink);
+  padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.drill > *{width:100%;max-width:520px;flex-shrink:0}
+.drill::before,.drill::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transition:opacity 1.2s ease}
+.drill::before{background:radial-gradient(62% 42% at 50% 40%,rgba(var(--zc),.55),transparent 72%),radial-gradient(44% 30% at 8% 6%,rgba(255,93,143,.38),transparent 70%),radial-gradient(44% 30% at 94% 10%,rgba(76,201,240,.34),transparent 70%);opacity:var(--dl)}
+.drill::after{opacity:.16;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.drill[data-zone=low]{--zc:76,201,240}.drill[data-zone=locked]{--zc:61,220,151;--dl:.9}.drill[data-zone=high]{--zc:255,176,32}
+.drill[data-phase=done],.drill[data-phase=result][data-verdict=locked],.drill[data-phase=result][data-verdict=closer]{--zc:61,220,151;--dl:1}
+.drill[data-phase=retry]{--zc:255,93,143;--dl:.8}
+.dr-top{display:flex;align-items:center;gap:10px}.dr-top .icon{margin-left:-10px}
+.dr-kick{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.dr-main{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:8px 0}
+.dr-av{width:76px;height:76px;box-shadow:0 0 0 3px rgb(var(--zc)),0 0 28px -2px rgba(var(--zc),.7),0 12px 20px -10px rgba(0,0,0,.6)}
+.dr-av svg{width:70px;height:70px}
+.dr-head{font-size:clamp(28px,8vw,40px);font-weight:800;letter-spacing:-.04em;line-height:1;text-wrap:balance}
+.dr-sub{font-size:17px;font-weight:600;line-height:1.35;color:var(--muted);max-width:30ch;min-height:23px;text-wrap:balance}
+.dr-ring{position:relative;width:min(62vw,250px);aspect-ratio:1;margin:6px 0}
+.dr-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.dr-track{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.14);stroke-width:7}
+.dr-fill{fill:none;stroke:rgb(var(--zc));stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .12s linear,stroke .3s;filter:drop-shadow(0 0 7px rgba(var(--zc),.8))}
+.dr-band{position:absolute;left:22%;right:22%;top:50%;height:16%;transform:translateY(-50%);border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.dr-orb{position:absolute;left:50%;top:50%;width:28%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,calc(-50% + var(--dy,0%) * 3.6));transition:transform .14s ease-out,background .25s,box-shadow .25s;
+  background:radial-gradient(circle at 35% 30%,#fff,rgb(var(--zc)) 62%);box-shadow:0 0 26px 2px rgba(var(--zc),.7),0 8px 16px -6px rgba(0,0,0,.5)}
+.drill[data-zone=locked] .dr-orb{box-shadow:0 0 44px 8px rgba(var(--zc),.85),0 8px 16px -6px rgba(0,0,0,.5)}
+.dr-count{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;font-weight:800;letter-spacing:-.04em;color:var(--paper);text-shadow:0 0 30px rgba(var(--zc),.9)}
+.drill[data-phase=count] .dr-orb,.drill[data-phase=retry] .dr-orb,.drill[data-phase=measure] .dr-orb,.drill[data-phase=nomic] .dr-orb{opacity:.35}
+.dr-zone{min-height:26px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.dr-dots{display:flex;gap:10px;min-height:14px}
+.dr-dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.16);transition:background .3s,box-shadow .3s,transform .3s}
+.dr-dots i.on{background:var(--mint);box-shadow:0 0 14px var(--mint);transform:scale(1.15)}
+.dr-bar{width:min(70%,260px);height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;visibility:hidden}
+.dr-bar i{display:block;height:100%;border-radius:inherit;background:var(--pink);transform-origin:left;transform:scaleX(var(--p,0));box-shadow:0 0 12px var(--pink)}
+.drill[data-phase=retry] .dr-bar{visibility:visible}
+.drill[data-phase=retry] .dr-dots,.drill[data-phase=result] .dr-dots,.drill[data-phase=count] .dr-dots,.drill[data-phase=measure] .dr-dots{display:none}
+.drill[data-phase=retry] .dr-ring,.drill[data-phase=measure] .dr-ring{opacity:.9}
+.dr-actions{display:grid;gap:10px;padding-top:12px}
+.dr-actions .btn{max-width:420px;margin:0 auto}
+/* the payoff: the five colours bloom behind the ring, once */
+.dr-bloom{position:absolute;inset:-22%;border-radius:50%;z-index:-1;pointer-events:none;opacity:0;filter:blur(30px);background:conic-gradient(var(--pink),var(--mint),var(--gold),var(--violet),var(--sky),var(--pink))}
+.drill.bloom .dr-bloom{animation:drBloom 1.6s cubic-bezier(.2,.9,.25,1.05) forwards}
+@keyframes drBloom{0%{opacity:0;transform:scale(.6) rotate(0)}35%{opacity:.85}100%{opacity:.5;transform:scale(1) rotate(80deg)}}
+@media (prefers-reduced-motion: reduce){.drill.bloom .dr-bloom{animation:none;opacity:.5}.dr-orb,.dr-fill,.dr-dots i,.drill::before{transition:none}}
+@media (min-width:1100px) and (min-height:620px) and (orientation:landscape){.dr-ring{width:280px}}

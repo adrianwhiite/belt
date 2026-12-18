@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=4bb8059a4c">
+<link rel="stylesheet" href="/css/app.css?v=bc55aae2e8">
 </head>
 <body>
 
@@ -590,8 +590,26 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="unlock" id="unlock" aria-hidden="true"></div>
+<div class="drill" id="drill" role="dialog" aria-modal="true" aria-labelledby="drHead" data-phase="prep" data-zone="quiet" hidden>
+  <div class="dr-top"><button class="icon" id="drClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><span class="dr-kick">Fix this</span></div>
+  <div class="dr-main">
+    <span class="av dr-av" aria-hidden="true"><svg class="belter" id="drMe" data-me="1" data-bust="head" viewBox="4 -2 112 112"></svg></span>
+    <h2 class="dr-head" id="drHead">Lock it in</h2>
+    <p class="dr-sub" id="drSub" aria-live="polite"></p>
+    <div class="dr-ring" id="drProg" role="progressbar" aria-label="How long you’ve held it" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <i class="dr-bloom" aria-hidden="true"></i>
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="dr-track" cx="60" cy="60" r="54"/><circle class="dr-fill" id="drRing" cx="60" cy="60" r="54" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+      <span class="dr-band" aria-hidden="true"></span><span class="dr-orb" id="drOrb" aria-hidden="true"></span>
+      <span class="dr-count" id="drCount" aria-hidden="true"></span>
+    </div>
+    <p class="dr-zone" id="drZone"></p>
+    <div class="dr-dots" aria-hidden="true"></div>
+    <div class="dr-bar" aria-hidden="true"><i id="drBar"></i></div>
+  </div>
+  <div class="dr-actions"><button class="btn" id="drPrimary" type="button" hidden></button><button class="btn ghost" id="drGhost" type="button" hidden></button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1"></script>
+</div>
 <script type="importmap">{
  "imports": {
   "/js/account.js": "/js/account.js?v=e7c02c3b30",
@@ -601,10 +619,11 @@
   "/js/badges.js": "/js/badges.js?v=0566e32d5d",
   "/js/bars.js": "/js/bars.js?v=8b9799de30",
   "/js/capture-worklet.js": "/js/capture-worklet.js?v=41e4ed4105",
-  "/js/capture.js": "/js/capture.js?v=9958b96813",
+  "/js/capture.js": "/js/capture.js?v=41c74ae7b9",
   "/js/challenge.js": "/js/challenge.js?v=c958e444a6",
-  "/js/coachcard.js": "/js/coachcard.js?v=2ca69c7931",
+  "/js/coachcard.js": "/js/coachcard.js?v=53a96f6803",
   "/js/demo.js": "/js/demo.js?v=282469cf1a",
+  "/js/drill.js": "/js/drill.js?v=6bbe513e70",
   "/js/echo.js": "/js/echo.js?v=4d6c1b51ad",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/hilite.js": "/js/hilite.js?v=cda2726c64",
@@ -619,11 +638,11 @@
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
   "/js/party.js": "/js/party.js?v=543ddf4fbd",
   "/js/picker.js": "/js/picker.js?v=6e6d099838",
-  "/js/pitch-worker.js": "/js/pitch-worker.js?v=97568fa2c2",
+  "/js/pitch-worker.js": "/js/pitch-worker.js?v=a5b1529518",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
   "/js/profile.js": "/js/profile.js?v=0c4c565d0f",
   "/js/qr.js": "/js/qr.js?v=86f3271c57",
-  "/js/results.js": "/js/results.js?v=e37c6fc2e0",
+  "/js/results.js": "/js/results.js?v=45870d6d3f",
   "/js/reveal.js": "/js/reveal.js?v=1908197aaf",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
@@ -636,11 +655,12 @@
   "/js/tv.js": "/js/tv.js?v=8b2b9d4682",
   "/js/util.js": "/js/util.js?v=bcb2afc34b",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=86058bfe49",
+  "/js/youtube.js": "/js/youtube.js?v=8666269b70",
   "/js/coach/coach.js": "/js/coach/coach.js?v=026fe78440",
   "/js/coach/config.js": "/js/coach/config.js?v=4043702b89",
+  "/js/coach/drill.js": "/js/coach/drill.js?v=1212ddf4e0",
   "/js/coach/extract.js": "/js/coach/extract.js?v=186b67c0b8",
-  "/js/coach/index.js": "/js/coach/index.js?v=cb2d0d0405",
+  "/js/coach/index.js": "/js/coach/index.js?v=de1a5ceca9",
   "/js/coach/schema.js": "/js/coach/schema.js?v=9ed30f4a89",
   "/js/coach/stream.js": "/js/coach/stream.js?v=3332ff4733",
   "/js/coach/types.js": "/js/coach/types.js?v=d8baad6e79",

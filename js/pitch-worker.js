@@ -3,10 +3,11 @@
 // the findings after the song; nothing leaves the phone.
 // It runs SwiftF0 (vendor/swift-f0/model.onnx) on onnxruntime-web when that's there, and falls back to the
 // YIN stand-in (same frames, marked tracker: 'yin') when it isn't, so a take is never lost to a missing model.
-// Messages in: init {urls}, port {port}, start {rate}, finish, batch {audio, rate, t0}. Out: ready, frames, error.
+// Messages in: init {urls}, port {port}, start {rate, live}, finish, batch {audio, rate, t0}. Out: ready, frames, error, and live {t, f0, c, db} (new frames as they come, only when start asked for live).
 let C = null, infer = null, tracker = 'yin', rate = 48000, rs = null, ps = null, expect = null, log = null, pend = [], pendN = 0, q = Promise.resolve();
-let ring = null, head = null, ringRead = 0, ringT = null, poll = 0;
+let ring = null, head = null, ringRead = 0, ringT = null, poll = 0, live = false;
 const PUSH_S = 1; // run the model on about a second of new audio at a time
+const LIVE_S = 0.15; // the Fix this drill wants frames while the singer is still holding the note: smaller bites
 
 async function setup(urls) {
   C = await import(urls.coach);
@@ -35,8 +36,8 @@ async function setup(urls) {
 
 const addFrames = (b) => { for (const k of ['t', 'f0', 'c', 'db']) for (const v of b[k]) log[k].push(v); };
 async function drainPend(final) {
-  if (pendN && ps) { const a = new Float32Array(pendN); let o = 0; for (const p of pend) { a.set(p, o); o += p.length; } pend = []; pendN = 0; addFrames(await ps.push(a)); }
-  if (final && ps) { addFrames(await ps.flush()); ps = null; }
+  if (pendN && ps) { const a = new Float32Array(pendN); let o = 0; for (const p of pend) { a.set(p, o); o += p.length; } pend = []; pendN = 0; const b = await ps.push(a); addFrames(b); if (live && b.t.length) postMessage({ type: 'live', ...b }); }
+  if (final && ps) { const b = await ps.flush(); addFrames(b); if (live && b.t.length) postMessage({ type: 'live', ...b }); ps = null; }
 }
 // a batch of mic audio at the context's rate, and the audio clock time of its first sample
 function audioIn(t, data) {
@@ -47,7 +48,7 @@ function audioIn(t, data) {
     if (!ps) { rs = new C.Resampler(rate); ps = new C.PitchStream(infer, t - rs.delay); }
     expect = t + data.length / rate;
     const y = rs.push(data); pend.push(y); pendN += y.length;
-    if (pendN >= C.SR * PUSH_S) await drainPend(false);
+    if (pendN >= C.SR * (live ? LIVE_S : PUSH_S)) await drainPend(false);
   }).catch((e) => postMessage({ type: 'error', text: String(e && e.message || e) }));
 }
 function readRing() {
@@ -65,7 +66,7 @@ onmessage = (e) => {
   if (m.type === 'init') { q = q.then(() => setup(m.urls)).catch((err) => postMessage({ type: 'error', text: String(err) })); if (m.sab) { ring = new Float32Array(m.sab, 16); head = new Int32Array(m.sab, 0, 4); } }
   else if (m.type === 'port') m.port.onmessage = (ev) => { const d = ev.data; if (d.type === 'audio') audioIn(d.t, d.data); else if (d.type === 'ring-start') { ringT = d.t; ringRead = 0; } };
   else if (m.type === 'start') {
-    q = q.then(() => { rate = m.rate; log = { t: [], f0: [], c: [], db: [], tracker }; ps = null; expect = null; pend = []; pendN = 0; ringT = null; ringRead = 0; });
+    q = q.then(() => { rate = m.rate; live = !!m.live; log = { t: [], f0: [], c: [], db: [], tracker }; ps = null; expect = null; pend = []; pendN = 0; ringT = null; ringRead = 0; });
     if (ring && !poll) poll = setInterval(readRing, 100);
   }
   else if (m.type === 'finish') {

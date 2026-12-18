@@ -11,6 +11,8 @@ export { SCHEMA } from './schema.js';
 export { coachState, bestFix, bestWin, validateCoach, fallbackCoach, coachFrom, cleanFindings, parseModelJson, userMessage, SYSTEM_PROMPT, COACH, BANNED } from './coach.js';
 export type { Coach, CoachOut, CoachState, CoachFindings } from './coach.js';
 export { Resampler, PitchStream, detectAll, finishFrames, octaveCheck, SR, HOP, PERIOD, FMIN, FMAX } from './stream.js';
+export { DRILL, DRILL_INTRO, drillWords, retryWords, newDrill, stepDrill, tickDrill, centsFromTarget, noteHz, retryDelta } from './drill.js';
+export type { DrillState, DrillSpec, Zone, Delta, Verdict, RetryNote } from './drill.js';
 export { yinFrames, yinInfer } from './yin.js';
 export type { FrameLog, Findings, Finding } from './types.js';
 export type { Analysis, Note } from './extract.js';
