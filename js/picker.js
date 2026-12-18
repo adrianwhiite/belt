@@ -168,7 +168,10 @@ function chipList(){const own=CATALOG.some(c=>c.song&&c.song.own);
   const g=GENRE_ORDER.map(k=>[k,every.filter(c=>genresOf(c).includes(k)).length]).filter(([,n])=>n>0); // a chip only when it has songs
   return [['ready',`Ready to sing (${nReady})`],...(every.length>nReady?[['all',`All ${every.length}`]]:[]),...(own?[['Yours','Your songs']]:[]),...(yt.length?[['YouTube','YouTube']]:[]),
     ...(has&&st.length?[['Starter','Starter songs']]:[]),...g.map(([k])=>[k,k])];}
-export function renderChips(){$('chips').innerHTML=chipList().map(([f,l])=>`<button data-f="${esc(f)}" aria-pressed="${f===S.filter}">${esc(l)}</button>`).join('');}
+export function renderChips(){$('chips').innerHTML=chipList().map(([f,l])=>`<button data-f="${esc(f)}" aria-pressed="${f===S.filter}">${esc(l)}</button>`).join('');chipEdges();}
+// a fade at whichever end of the filter row has more chips past it, so a phone shows the row scrolls (none on desktop, where it wraps)
+function chipEdges(){const c=$('chips'),more=c.scrollWidth-c.clientWidth;c.classList.toggle('fade-l',more>2&&c.scrollLeft>2);c.classList.toggle('fade-r',more>2&&c.scrollLeft<more-2);}
+$('chips').addEventListener('scroll',chipEdges,{passive:true});addEventListener('resize',chipEdges);
 export function updateCounts(){renderChips();}
 let qT=0;
 $('q').oninput=()=>{clearTimeout(qT);qT=setTimeout(()=>{query=nq($('q').value);$('qClear').hidden=!query;renderWheel(VIEW[focusIdx]);},90);};
@@ -258,7 +261,7 @@ function fitTitles(){rows.forEach(el=>{const b=el.firstChild;b.style.fontSize=FO
   const w=b.scrollWidth,cw=b.clientWidth;el._fit=w>cw+1?Math.max(22,Math.floor(FOCUS_PX*cw/w*10)/10):FOCUS_PX;});}
 function setFacts(c){
   {const n=$('pickNow');if(n){n.firstChild.textContent=c.title||'';n.lastChild.textContent=c.artist||'';}}
-  if(c.yt){const L=levelFor(c);$('fLen').textContent=c.yt.dur?fmtLen(c.yt.dur):'–';$('fLvlT').textContent=L?LEVELS[L-1]:'Sing to rate';document.querySelectorAll('#fLvl i').forEach((x,j)=>x.classList.toggle('on',j<L));const b=bests()['yt:'+c.yt.id];$('fBest').textContent=b!=null?String(b):'–';return;}
+  if(c.yt){const L=levelFor(c);$('fLen').textContent=c.yt.dur||c.yt.len?fmtLen(c.yt.dur||c.yt.len):'–';$('fLvlT').textContent=L?LEVELS[L-1]:'Sing to rate';document.querySelectorAll('#fLvl i').forEach((x,j)=>x.classList.toggle('on',j<L));const b=bests()['yt:'+c.yt.id];$('fBest').textContent=b!=null?String(b):'–';return;}
   const s=c.song,L=s?levelOf(s):0;
   $('fLen').textContent=s?fmtLen(lenOf(s)):'–';
   $('fLvlT').textContent=s?LEVELS[L-1]:'Locked';

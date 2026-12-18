@@ -93,6 +93,12 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .none small{display:block;font-size:15px;font-weight:600;opacity:.72;margin-top:6px;letter-spacing:0}
 .chips{display:flex;gap:6px;margin:10px 0 0!important;padding:2px 20px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;width:calc(100% + 40px)!important;max-width:560px!important;flex:none}
 .chips::-webkit-scrollbar{display:none}
+/* the row scrolls sideways on a phone: a soft fade at an edge that has more chips past it (picker.js sets fade-l/fade-r) */
+@property --chipL{syntax:'<length>';inherits:false;initial-value:0px}
+@property --chipR{syntax:'<length>';inherits:false;initial-value:0px}
+.chips{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--chipL),#000 calc(100% - var(--chipR)),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 var(--chipL),#000 calc(100% - var(--chipR)),transparent);transition:--chipL .2s,--chipR .2s}
+.chips.fade-l{--chipL:36px}.chips.fade-r{--chipR:36px}
 .chips button{font-size:14px;font-weight:700;padding:8px 13px;border-radius:99px;box-shadow:inset 0 0 0 1.5px rgba(29,22,49,.28);flex:none;font-variant-numeric:tabular-nums}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
 .wheel-wrap{flex:1;position:relative;min-height:0;margin-top:6px}
@@ -357,6 +363,9 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 .prof-top{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700}
 .prof-top button:first-child{margin-left:-8px}
 .prof-top button{padding:10px 8px}
+/* a drawn back arrow: the font's own ← is short and reads as a dash */
+.arr{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em}
+#pickBack .arr{width:24px;height:24px;stroke-width:2.4}
 .who{display:flex;align-items:flex-end;gap:16px;margin-top:10px}
 .av{position:relative;width:104px;height:104px;border-radius:50%;background:radial-gradient(120% 90% at 50% 18%,#ffffff 0%,#f4f1ff 46%,#e3ddfb 100%);overflow:hidden;flex:none;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 0 0 3px var(--violet),0 0 0 5px var(--ink),0 16px 26px -10px rgba(29,22,49,.55),0 4px 8px -2px rgba(29,22,49,.25)}
 .av::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 -12px 18px -6px rgba(29,22,49,.16),inset 0 2px 0 rgba(255,255,255,.9);pointer-events:none}
@@ -452,6 +461,7 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 
 .toast{position:fixed;z-index:50;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);background:var(--paper);color:var(--ink);font-weight:700;font-size:16px;padding:14px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 8px 30px rgba(10,6,22,.35);max-width:calc(100% - 40px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.long{width:max-content;max-width:min(440px,calc(100vw - 40px));border-radius:22px;line-height:1.3;text-align:center;font-size:15px}
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;max-width:calc(100vw - 32px);width:max-content;text-align:left;line-height:1.25}
 .toast button{flex:none;white-space:nowrap;font-weight:800;font-size:15px;background:var(--ink);color:var(--paper);border-radius:99px;padding:8px 14px}
 
@@ -1126,9 +1136,12 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 
 /* ---------- The results moment: score, bars burst, XP toward your next level ---------- */
 .reveal{position:relative;isolation:isolate;margin:6px 0 4px;padding:18px 20px 16px;border-radius:28px;background:rgba(255,255,255,.07);
-  border:1px solid rgba(255,255,255,.1);overflow:hidden}
+  border:1px solid rgba(255,255,255,.1);overflow:hidden;container-type:inline-size;
+  /* the score's size follows the card's width, so it always clears the bars: a size down for three digits (100) */
+  --rv:clamp(64px,26cqi,96px)}
+.reveal.wide{--rv:clamp(56px,21cqi,96px)}
 .reveal:empty{display:none}
-.rv-bars{position:absolute;right:18px;top:16px;height:104px;width:40%;display:flex;align-items:flex-end;gap:7%;z-index:-1;pointer-events:none}
+.rv-bars{position:absolute;right:18px;top:16px;height:104px;width:36%;display:flex;align-items:flex-end;gap:7%;z-index:-1;pointer-events:none}
 .rv-bars i{flex:1;height:calc(var(--h,.6)*100%);border-radius:12px 12px 0 0;background:var(--c);opacity:.0;transform:scaleY(.05);transform-origin:bottom}
 .reveal.pop .rv-bars i{animation:rvBar 1.1s cubic-bezier(.34,1.56,.64,1) forwards}
 .reveal.pop .rv-bars i:nth-child(2){animation-delay:.06s}.reveal.pop .rv-bars i:nth-child(3){animation-delay:.12s}
@@ -1141,8 +1154,8 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .reveal.pop .rv-bars i:nth-child(4){animation-delay:.18s,1.55s}.reveal.pop .rv-bars i:nth-child(5){animation-delay:.24s,1.85s}
 @keyframes rvBreath{from{opacity:.9;transform:scaleY(1)}to{opacity:.9;transform:scaleY(.9)}}
 .rv-score{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:4px}
-.rv-num{font-size:96px;font-weight:800;letter-spacing:-.065em;line-height:.88;font-variant-numeric:tabular-nums}
-.rv-score small{font-size:34px;font-weight:800;letter-spacing:-.04em;opacity:.85}
+.rv-num{font-size:var(--rv);font-weight:800;letter-spacing:-.065em;line-height:.88;font-variant-numeric:tabular-nums}
+.rv-score small{font-size:calc(var(--rv)*.354);font-weight:800;letter-spacing:-.04em;opacity:.85}
 .rv-label{flex-basis:100%;font-size:16px;font-weight:800;letter-spacing:-.01em;opacity:.8;margin-top:6px}
 .rv-xp{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
 .rv-xp[hidden]{display:none}
@@ -1366,7 +1379,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   #pick .pick-head{grid-column:1/-1;grid-row:1;margin-bottom:8px}
   #pick .pick-head h2{font-size:40px}
   #pick .search{grid-row:2;height:54px}
-  #pick .chips{grid-row:3;width:100%!important;max-width:none!important;padding:2px 0;margin-top:12px!important;flex-wrap:wrap;gap:8px;overflow:visible}
+  #pick .chips{grid-row:3;width:100%!important;max-width:none!important;padding:2px 0;margin-top:12px!important;flex-wrap:wrap;gap:8px;overflow:visible;-webkit-mask-image:none;mask-image:none}
   #pick .wheel-wrap{grid-row:5/10;margin-top:12px}
   #pick .chal{grid-column:1;grid-row:4;margin-top:12px}
   #pick .drum,#pick .wheel,#pick .band,#pick .spot{display:none}

@@ -38,10 +38,18 @@ def live():
     return rows
 def keep_built_in(rows):  # write the live rows into the app's built-in copy (between the markers)
     src=open(YT,encoding='utf-8').read();a=src.index('/*shelf*/')+9;b=src.index('/*end shelf*/')
+    # Supabase has no song lengths: keep the ones the built-in copy has (the song wheel shows them before a first play)
+    old={r['youtube_id']:r.get('duration_s') for r in json.loads(src[a:b])}
+    rows=[{**r,'duration_s':r.get('duration_s') or old.get(r['youtube_id'])} if (r.get('duration_s') or old.get(r['youtube_id'])) else r for r in rows]
     new=json.dumps(rows,ensure_ascii=False,separators=(',',':'))
     if src[a:b]!=new:open(YT,'w',encoding='utf-8').write(src[:a]+new+src[b:]);return True
     return False
 MANIFEST=os.path.join(ROOT,'s','previews.json')
+# sitemap.xml: the site, its two legal pages and each song's page (not the beat versions, which are the same song)
+def write_sitemap(rels):
+    urls=[f'{SITE}/',f'{SITE}/privacy/',f'{SITE}/terms/']+[f'{SITE}/{r}/' for r in rels if r.startswith('s/') and not r.endswith('/beat')]
+    body=''.join(f'  <url><loc>{html.escape(u)}</loc></url>\n' for u in urls)
+    open(os.path.join(ROOT,'sitemap.xml'),'w',encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n')
 def fingerprint(rows):
     h=hashlib.sha1(json.dumps([[r['title'],r['artist'],r['youtube_id']] for r in rows],ensure_ascii=False).encode())
     for f in ('js/preview.js','js/results.js','js/util.js','js/toons.js','tools/previews.py','tools/fonts/BricolageGrotesque.ttf'):
@@ -130,7 +138,7 @@ async def main(only=None):
     t=re.sub(r'(<meta property="og:image" content=")[^"]*(")',lambda m:m.group(1)+f'{SITE}/og.jpg?v={made[0][1]}'+m.group(2),t)
     t=re.sub(r'(<meta name="twitter:image" content=")[^"]*(")',lambda m:m.group(1)+f'{SITE}/og.jpg?v={made[0][1]}'+m.group(2),t)
     open(ix,'w',encoding='utf-8').write(t)
-    if not only:json.dump({'fingerprint':fp,'songs':[r for r,_ in made]},open(MANIFEST,'w'),indent=1)
+    if not only:json.dump({'fingerprint':fp,'songs':[r for r,_ in made]},open(MANIFEST,'w'),indent=1);write_sitemap([r for r,_ in made])
     for r,h in made:print(f'  {r:44s} {h}')
 FROM_SB='--from-supabase' in sys.argv
 FORCE='--force' in sys.argv

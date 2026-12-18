@@ -1,0 +1,9 @@
+# Belt (letsbelt.com): everything people see is open to search engines; the repo's tooling isn't a page
+User-agent: *
+Disallow: /tests/
+Disallow: /eval/
+Disallow: /tools/
+Disallow: /supabase/
+Disallow: /src/
+
+Sitemap: https://letsbelt.com/sitemap.xml

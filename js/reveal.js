@@ -49,7 +49,7 @@ export async function reveal(box,{score,unit,label,quiet,onShareLevel,xpHost,onX
       <div class="rv-score"><b class="rv-num" aria-live="polite">${quiet?'–':'0'}</b>${quiet?'':`<small>${unit}</small>`}<span class="rv-label">${esc(label)}</span></div>${xpHost?'':XP}`;
     if(xpHost){xpHost.innerHTML=XP;xpHost.classList.remove('up');}
     const home=xpHost||box;
-    box.classList.remove('pop','up');
+    box.classList.remove('pop','up');box.classList.toggle('wide',!quiet&&String(Math.round(score)).length>2); // 100 takes a size down to clear the bars
     if(quiet){S.xpP&&S.xpP.catch(()=>{});return;}
     await wait(120);burst(box,score/100);
     await countUp(box.querySelector('.rv-num'),0,score,900);
@@ -78,6 +78,6 @@ export async function reveal(box,{score,unit,label,quiet,onShareLevel,xpHost,onX
 export const ladder=()=>LEVELS;
 // a saved take, opened again: the score where it landed, no fanfare
 export function revealStatic(box,{score,unit,label,quiet}){
-  box.classList.remove('pop','up');
+  box.classList.remove('pop','up');box.classList.toggle('wide',!quiet&&String(Math.round(score)).length>2);
   box.innerHTML=`<div class="rv-score"><b class="rv-num">${quiet?'–':score}</b>${quiet?'':`<small>${unit}</small>`}<span class="rv-label">${esc(label)}</span></div>`;
 }
