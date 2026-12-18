@@ -2,7 +2,7 @@
 // Run: node --test eval/test/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateCoach, fallbackCoach, coachFrom, coachState, bestFix, parseModelJson, userMessage, validate, SCHEMA, cleanFindings } from '../../js/coach/index.js';
+import { validateCoach, fallbackCoach, coachFrom, coachState, bestFix, parseModelJson, userMessage, SYSTEM_PROMPT, validate, SCHEMA, cleanFindings } from '../../js/coach/index.js';
 
 const base = () => ({
   take_id: 'tk_8f2', song: { id: 'espresso', key: null, reference: 'none' },
@@ -232,4 +232,42 @@ test('cleanFindings keeps real findings and drops anything else', () => {
   for (const bad2 of [null, 5, {}, { findings: 'x', capture: {} }, { ...base(), findings: [{ id: 'f1', type: 'nope', confidence: 1 }] }, { ...base(), findings: new Array(41).fill(base().findings[0]) }])
     assert.equal(cleanFindings(bad2), null);
   assert.equal(cleanFindings({ ...base(), capture: { quality: 'weird' } }).capture.quality, 'poor');
+});
+
+// direction: the words must match which way the singer actually went
+const withScoop = (cents) => { const F = base(); F.findings[1].median_start_cents = cents; return F; };
+const scoopAns = (F, text) => ({ headline: 'So close to a perfect take', win: { finding_id: 'w1', text: 'Your long note around 0:41 held rock steady.' }, fix: { finding_id: 'f2', text }, drill_intro: '' });
+test('the scoop template follows which way the singer slid', () => {
+  const up = withScoop(-180), down = withScoop(180);
+  for (const F of [up, down]) F.findings = F.findings.filter((f) => f.id !== 'f1');
+  const u = fallbackCoach(up).fix.text, d = fallbackCoach(down).fix.text;
+  assert.match(u, /slid up into 7 notes from underneath/);
+  assert.match(d, /slid down into 7 notes from above/);
+  assert.deepEqual(validateCoach(fallbackCoach(up), up), []);
+  assert.deepEqual(validateCoach(fallbackCoach(down), down), []);
+});
+test('words that contradict a scoop’s direction are rejected', () => {
+  const up = withScoop(-180), down = withScoop(180);
+  assert.deepEqual(validateCoach(scoopAns(up, 'You slid up into 7 notes from underneath. Land on each one.'), up), []);
+  assert.deepEqual(validateCoach(scoopAns(down, 'You slid down into 7 notes from above. Land on each one.'), down), []);
+  has(validateCoach(scoopAns(down, 'You slid up into 7 notes from underneath. Land on each one.'), down), /came down from above/);
+  has(validateCoach(scoopAns(up, 'You slid down into 7 notes from above. Land on each one.'), up), /came up from underneath/);
+});
+test('words that contradict a flat or sharp finding are rejected, but advice is fine', () => {
+  const F = base();
+  has(bad((o) => (o.fix.text = 'Your long note around 1:18 crept a touch high. Ease it down.')), /low, not high/);
+  assert.deepEqual(bad((o) => (o.fix.text = 'Your long note around 1:18 sagged a touch low. Aim a touch higher.')), []);
+  const S = base(); S.findings[0] = { id: 'f1', type: 'sharp_sustain', t_start: 78.2, t_end: 80.9, note: 'E4', center_cents: 34, confidence: 0.94 };
+  const a = good(); a.fix.text = 'Your long note around 1:18 sagged a touch low. Lift it.';
+  has(validateCoach(a, S), /high, not low/);
+  a.fix.text = 'Your long note around 1:18 crept a touch high. Aim a touch lower.';
+  assert.deepEqual(validateCoach(a, S), []);
+  const T = base(); T.findings[0] = { id: 'f1', type: 'flat_tendency', bias_cents: -22, count: 14, confidence: 0.9 };
+  a.fix = { finding_id: 'f1', text: 'You leaned a little high all song. Aim lower.' }; a.win.text = good().win.text;
+  has(validateCoach(a, T), /low, not high/);
+});
+test('the prompt and payload state the slide direction and allow a null win', () => {
+  assert.match(userMessage(withScoop(180)), /"slide":"down from above"/);
+  assert.match(userMessage(withScoop(-180)), /"slide":"up from underneath"/);
+  assert.match(SYSTEM_PROMPT, /"win" to null/);
 });

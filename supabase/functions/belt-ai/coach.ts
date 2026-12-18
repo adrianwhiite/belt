@@ -137,6 +137,21 @@ function textProblem(label: string, text: unknown, fs: CoachFinding[], plain: bo
   return null;
 }
 
+// Words that say the opposite of what the finding measured: a scoop that came from above can't be "up from
+// underneath", and a flat note can't be "high". ("higher" and "lower" are advice, so they pass.)
+const UP_SLIDE = /\b(up|underneath|beneath|below|from\s+under)\b/i, DOWN_SLIDE = /\b(down|above|from\s+over)\b/i;
+const SAYS_HIGH = /\b(sharp|high|crept|climbed)\b/i, SAYS_LOW = /\b(flat|low|sagged|sank|dipped|drooped)\b/i;
+function directionProblem(f: CoachFinding, text: string): string | null {
+  if (f.type === 'scoop_onset' && num(f.median_start_cents) && f.median_start_cents !== 0) {
+    const fromAbove = f.median_start_cents > 0;
+    if (fromAbove && UP_SLIDE.test(text)) return `fix: the slide came down from above, not up (${text.match(UP_SLIDE)![0]})`;
+    if (!fromAbove && DOWN_SLIDE.test(text)) return `fix: the slide came up from underneath, not down (${text.match(DOWN_SLIDE)![0]})`;
+  }
+  if ((f.type === 'flat_sustain' || f.type === 'flat_tendency') && SAYS_HIGH.test(text)) return `fix: this note was low, not high (${text.match(SAYS_HIGH)![0]})`;
+  if ((f.type === 'sharp_sustain' || f.type === 'sharp_tendency') && SAYS_LOW.test(text)) return `fix: this note was high, not low (${text.match(SAYS_LOW)![0]})`;
+  return null;
+}
+
 // Checks a model's answer against the findings it was given. Returns the problems (empty when it's good to show).
 // `plain` (the default) also keeps note names and cents out of the words, the way CLAUDE.md asks.
 export function validateCoach(out: unknown, F: CoachFindings, opts: { plain?: boolean } = {}): string[] {
@@ -157,7 +172,7 @@ export function validateCoach(out: unknown, F: CoachFindings, opts: { plain?: bo
     if (k === 'fix' && !FIXES.has(f.type)) errs.push('fix: must point at something to fix');
     if (k === 'fix' && f.confidence < COACH.fixMinConfidence) errs.push(`fix: ${f.id} isn't sure enough to coach`);
     used.push(f);
-    const p = textProblem(k, part.text, [f], plain);
+    const p = textProblem(k, part.text, [f], plain) || (k === 'fix' && typeof part.text === 'string' ? directionProblem(f, part.text) : null);
     if (p) errs.push(p);
   }
   const state = coachState(F);
@@ -183,9 +198,12 @@ const FIX_TEXT: Record<string, (f: CoachFinding) => string> = {
   flat_sustain: (f) => `Your long note${around(f)} sagged a touch low. Lift it up just a hair and it’ll lock in.`,
   sharp_sustain: (f) => `Your long note${around(f)} crept a touch high. Ease it back down a hair and it’ll lock in.`,
   unstable_sustain: (f) => `Your long note${around(f)} wobbled a bit. Hold it steady, like you’re drawing a straight line.`,
-  scoop_onset: (f) => (num(f.count) ? `You slid up into ${f.count} notes from underneath. Try landing right on each one from the first beat.` : `You slid up into a few notes from underneath. Try landing right on each one from the first beat.`),
-  flat_tendency: () => `Over the whole song you leaned a little low. Aim a touch higher and you'll land right in the middle.`,
-  sharp_tendency: () => `Over the whole song you leaned a little high. Aim a touch lower and you'll land right in the middle.`,
+  scoop_onset: (f) => {
+    const down = num(f.median_start_cents) && f.median_start_cents > 0, n = num(f.count) ? String(f.count) : 'a few';
+    return `You slid ${down ? 'down' : 'up'} into ${n} notes from ${down ? 'above' : 'underneath'}. Try landing right on each one from the first beat.`;
+  },
+  flat_tendency: () => `Over the whole song you leaned a little low. Aim a touch higher and you’ll land right in the middle.`,
+  sharp_tendency: () => `Over the whole song you leaned a little high. Aim a touch lower and you’ll land right in the middle.`,
 };
 const WIN_TEXT: Record<string, (f: CoachFinding) => string> = {
   win_stable_sustain: (f) => `Your long note${around(f)} held rock steady. That’s the good stuff.`,
@@ -212,10 +230,11 @@ export function fallbackCoach(F: CoachFindings): Coach {
 export const SYSTEM_PROMPT = `You are Belt's vocal coach for a karaoke app. You write a few warm, playful, specific words about one take.
 You only phrase what was measured. FINDINGS is JSON from a pitch tracker. You never hear audio.
 
-Reply with JSON only: {"headline": string, "win": {"finding_id": string, "text": string}, "fix": {"finding_id": string, "text": string}, "drill_intro": string}
+Reply with JSON only: {"headline": string, "win": {"finding_id": string, "text": string} or null, "fix": {"finding_id": string, "text": string}, "drill_intro": string}
 
 Rules:
-- "win" points at a finding whose type starts with "win_". "fix" points at a flat_sustain, sharp_sustain, unstable_sustain, scoop_onset, flat_tendency or sharp_tendency finding with confidence of 0.85 or more. Use each finding's own "id" as finding_id.
+- "win" points at a finding whose type starts with "win_". "fix" points at a flat_sustain, sharp_sustain, unstable_sustain, scoop_onset, flat_tendency or sharp_tendency finding with confidence of 0.85 or more. Use each finding's own "id" as finding_id. If FINDINGS has no "win_" finding, set "win" to null.
+- A scoop_onset finding has "slide": "up from underneath" (the singer started low and slid up) or "down from above" (started high and slid down). Describe the slide that way and never the other way round. flat_ findings mean the singer was low and sharp_ findings mean high.
 - Every sentence must be about the one finding it points at. Say nothing the finding doesn't support.
 - Use only numbers, notes and times that appear in that finding. Round cents to the nearest 5. Say times like 1:18.
 - Plain words for all ages. Don't use note names, "cents", "octave", "semitone" or "Hz". Say a little low, a touch high, a wobble, a slide.
@@ -226,7 +245,7 @@ Rules:
 
 // What the model gets: the findings, without the take's id or anything else that isn't needed.
 export function userMessage(F: CoachFindings, problems: string[] = []): string {
-  const slim = { song: { id: F.song && F.song.id }, capture: { quality: F.capture && F.capture.quality, headphones: F.capture && F.capture.headphones }, findings: F.findings, drill: F.drill || null };
+  const slim = { song: { id: F.song && F.song.id }, capture: { quality: F.capture && F.capture.quality, headphones: F.capture && F.capture.headphones }, findings: F.findings.map((f) => f.type === 'scoop_onset' && num(f.median_start_cents) && f.median_start_cents !== 0 ? { ...f, slide: f.median_start_cents > 0 ? 'down from above' : 'up from underneath' } : f), drill: F.drill || null };
   return `FINDINGS:\n${JSON.stringify(slim)}` + (problems.length ? `\n\nYour last answer was rejected: ${problems.join('; ')}. Fix those and answer again with JSON only.` : '');
 }
 

@@ -43,7 +43,7 @@ export function paintCoach(host,findings,onNew){
     const c=r&&r.coach;
     // belt and braces: the server has already checked it, and the app checks again before showing anything
     if(!c||validateCoach(bare(c),findings).length)throw new Error('coach answer failed the check');
-    return {...c,state:plain.state,source:'llm'};
+    return {...c,state:plain.state,source:c.source==='llm'?'llm':'template'};
   }).catch(e=>{console.warn('belt: coach',e&&e.message||e);return plain;})
     .then(c=>{if(mine===ticket)draw(host,c,onNew);return c;});
 }

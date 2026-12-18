@@ -236,7 +236,7 @@ async function askClaude(system: string, user: string) {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model: Deno.env.get("COACH_MODEL") || COACH.model, max_tokens: 400, temperature: 0.4, system, messages: [{ role: "user", content: user }] }),
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(3000),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`Anthropic ${r.status}: ${j?.error?.message || "no details"}`);

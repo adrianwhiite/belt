@@ -53,7 +53,7 @@ export function showResults(){
   setSaveState();
   show('result');setCoach(coachPref()&&!quiet,false);cheer(!quiet);paintStats(quiet);
   $('resSave').hidden=true;
-  if(quiet)hideCoach($('resCoach'));else paintCoach($('resCoach'),S.last.findings,()=>$('another').click()); // words about the take, from its findings
+  if(quiet||S.last.saved)hideCoach($('resCoach'));else paintCoach($('resCoach'),S.last.findings,()=>$('another').click()); // words about the take, from its findings
   const sum=x=>x&&{score:Math.round(x.acc*100),accuracy:+x.acc.toFixed(3),cover:+x.cover.toFixed(3),key:x.key};
   labButton($('resLab'),()=>({kind:song.own?'file':'built-in',song:String(song.id),log:take.lab&&take.lab.log,findings:take.findings||null,
     scores:{new:{tracker:take.coach?take.coach.tracker:'none',batch:!!(take.coach&&take.coach.batch),...sum(take.sc)},old:{tracker:'detectPitch',...sum(take.lab?take.lab.old:null)}}}));
