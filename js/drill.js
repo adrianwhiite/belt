@@ -1,6 +1,6 @@
 import {S} from './state.js';
-import {$,pref,reduceMotion} from './util.js';
-import {ctx,ensureCtx,releaseMic,micStream} from './audio.js';
+import {$,pref,reduceMotion,setPref} from './util.js';
+import {ctx,ensureCtx,getMic,releaseMic,micStream} from './audio.js';
 import {captureStart,captureFinish,captureLive} from './capture.js';
 import {DRILL,drillWords as W,retryWords,newDrill,stepDrill,tickDrill,centsFromTarget,noteHz,retryDelta,analyzeTake} from './coach/index.js';
 
@@ -129,7 +129,11 @@ function endDrill(how){
   captureFinish(300).catch(()=>{}); // the drill's frames aren't kept
   phase(how);$('drZone').textContent='';
   words(how==='done'?W.doneHead:W.timeHead,how==='done'?W.doneSub:W.timeSub);
-  buttons(['Retry that part',startRetry],['Not now',()=>closeDrill(false)]);
+  if(D.src.warm){ // a warm-up has no song to go back to
+    if(how==='done')setPref('drillDone','1');
+    words(how==='done'?'Nice warm-up':'Good practice',how==='done'?'Your voice is warm. Pick a song when you’re ready.':'Notes like that get easier each time. Try again tomorrow.');
+    buttons(['Done',()=>closeDrill(false)],['Go again',()=>openWarmup(D.onClose)]);
+  }else buttons(['Retry that part',startRetry],['Not now',()=>closeDrill(false)]);
   $('drPrimary').focus();
 }
 
@@ -218,6 +222,11 @@ export function ytSource({mic,player,headphones}){
 }
 
 /* ---------- opening and closing ---------- */
+// Today's warm-up on its own, with no song behind it: the same Pitch Lock on one easy note. It only listens, and saves nothing.
+export function openWarmup(onClose){
+  const findings={findings:[{id:'warm',note:'A3'}],drill:{type:'pitch_lock',finding_id:'warm',target_note:'A3',tolerance_cents:25,hold_s:1.5,reps:3,retry_seek_s:0}};
+  return openDrill({findings,source:{kind:'warm',warm:true,mic:()=>getMic(true),headphones:()=>false},onClose});
+}
 export function openDrill({findings,source,onClose}){
   const dr=findings&&findings.drill,f=dr&&findings.findings.find(x=>x.id===dr.finding_id),hz=dr&&noteHz(dr.target_note);
   if(!dr||!f||!hz||!source)return false;
@@ -232,7 +241,7 @@ export function openDrill({findings,source,onClose}){
   q('.dr-dots').innerHTML='<i></i>'.repeat(dr.reps);
   words('Listen first','');$('drZone').textContent='';$('drCount').textContent='';
   phase('prep');paint();
-  buttons(null,['Retry that part',()=>startRetry()]);
+  buttons(null,source.warm?null:['Retry that part',()=>startRetry()]);
   const tok=token,maxS=+pref('drillMax',String(DRILL.maxS))||DRILL.maxS;
   (async()=>{
     const ok=await source.mic().catch(()=>false);

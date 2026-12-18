@@ -19,7 +19,7 @@ const TIMEOUT=7000;
 let ticket=0;
 const bare=c=>({headline:c.headline,win:c.win,fix:c.fix,drill_intro:c.drill_intro});
 
-function draw(host,c,onNew,fix){
+function draw(host,c,onNew,fix,song){
   const clean=c.state==='clean',hear=c.state==='abstain';
   host.dataset.state=c.state;host.dataset.source=c.source;host.classList.remove('wait');host.setAttribute('aria-busy','false');
   host.innerHTML=`<p class="cc-kick">Your coach</p><h3 class="cc-head">${esc(c.headline)}</h3>`+
@@ -27,6 +27,7 @@ function draw(host,c,onNew,fix){
     (fix?row('drill',c.drill_intro||DRILL_INTRO,'cc-dr')+'<button class="coach-btn cc-btn cc-fix" type="button">Fix this</button>':'')+
     (clean?'<button class="coach-btn cc-btn" type="button">Pick a harder song</button>':'');
   const b=host.querySelector('.cc-btn');if(b)b.onclick=fix?fix.open:onNew;
+  if(c.state==='coach'&&host.id!=='coachTest')S.coachLast={head:c.headline,fix:c.fix&&c.fix.text||'',song:song&&song.id||'',drill:fix?fix.open:null}; // the Coach tab's "From your last song" strip
   host.hidden=false;host.classList.remove('in');void host.offsetWidth;host.classList.add('in');
 }
 // "Fix this" is offered when the take has a drill and it's about the very thing the card says to fix
@@ -40,7 +41,7 @@ export function paintCoach(host,findings,onNew,onFix){
   const plain=fallbackCoach(findings),fx=fixFor(findings,plain,onFix);
   // a take that needs no words from a model (clean, or too noisy to coach) is answered on the spot, and so is a
   // guest's: nothing waits on the network
-  if(plain.state!=='coach'||!aiOn()){draw(host,plain,onNew,fx);return Promise.resolve(plain);}
+  if(plain.state!=='coach'||!aiOn()){draw(host,plain,onNew,fx,findings.song);return Promise.resolve(plain);}
   host.hidden=false;host.classList.add('wait');host.setAttribute('aria-busy','true');
   host.innerHTML='<p class="cc-kick">Your coach</p><h3 class="cc-head cc-sk" aria-label="Thinking about your take"><i></i></h3><p class="cc-sk2"><i></i><i></i></p>';
   const ask=Promise.race([ai('coach',{findings}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('coach timed out')),TIMEOUT))]);
@@ -50,6 +51,6 @@ export function paintCoach(host,findings,onNew,onFix){
     if(!c||validateCoach(bare(c),findings).length)throw new Error('coach answer failed the check');
     return {...c,state:plain.state,source:c.source==='llm'?'llm':'template'};
   }).catch(e=>{console.warn('belt: coach',e&&e.message||e);return plain;})
-    .then(c=>{if(mine===ticket)draw(host,c,onNew,fx);return c;});
+    .then(c=>{if(mine===ticket)draw(host,c,onNew,fx,findings.song);return c;});
 }
 export const hideCoach=host=>{ticket++;host.hidden=true;host.classList.remove('in','wait');};

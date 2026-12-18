@@ -76,7 +76,7 @@ export function paintBoard(el,list,opts){el.innerHTML=boardHTML(list,opts);el.hi
 
 // the card at the top of the song list
 export function paintChallengeCard(){
-  const el=$('chal');if(!el)return;const c=S.weekly;el.hidden=!c;if(!c)return;
+  const el=$('chal');if(!el)return;const c=S.weekly;el.hidden=!c||!(board&&board.length);if(el.hidden)return; // nobody on the board yet: say nothing, so there's no empty card
   {const b=$('boardSing');if(b)b.textContent=`Sing ${c.title}`;}
   const top=board&&board[0]&&board.find(r=>r.rank===1);
   el.innerHTML=`<span class="ch-ic">${TROPHY}</span><span class="ch-t"><small>Weekly challenge<i>${endsIn()?', '+endsIn().replace(/^E/,'e'):''}</i></small><b>${esc(c.title)}</b></span>
