@@ -16,6 +16,7 @@ import {stageMic,labButton} from './lab.js';
 import {buildBelter,myGenre,openPicker,poseBelter} from './picker.js';
 import {inKeyMode,readySong,tracksFor} from './stage.js';
 import {setSaveState,toast} from './account.js';
+import {paintCoach,hideCoach} from './coachcard.js';
 
 /* ---------- Results ---------- */
 function verdictFor(sc){
@@ -52,6 +53,7 @@ export function showResults(){
   setSaveState();
   show('result');setCoach(coachPref()&&!quiet,false);cheer(!quiet);paintStats(quiet);
   $('resSave').hidden=true;
+  if(quiet||S.last.saved)hideCoach($('resCoach'));else paintCoach($('resCoach'),S.last.findings,()=>$('another').click()); // words about the take, from its findings
   const sum=x=>x&&{score:Math.round(x.acc*100),accuracy:+x.acc.toFixed(3),cover:+x.cover.toFixed(3),key:x.key};
   labButton($('resLab'),()=>({kind:song.own?'file':'built-in',song:String(song.id),log:take.lab&&take.lab.log,findings:take.findings||null,
     scores:{new:{tracker:take.coach?take.coach.tracker:'none',batch:!!(take.coach&&take.coach.batch),...sum(take.sc)},old:{tracker:'detectPitch',...sum(take.lab?take.lab.old:null)}}}));
@@ -75,7 +77,7 @@ function noMic(song){
   $('resStreak').hidden=true;$('result').classList.add('nomic');$('result').classList.remove('quiet');$('quietCard').hidden=true;$('micCard').hidden=false;$('micSteps').hidden=true;
   $('verdict').textContent='Your mic is off';$('sub').textContent='Belt couldn’t hear you, so there’s no score this time.';
   $('demoNote').classList.remove('on');$('resSave').hidden=true;$('shareScore').hidden=true;$('save').hidden=true;
-  show('result');setCoach(false,false);cheer(false);
+  show('result');setCoach(false,false);cheer(false);hideCoach($('resCoach'));
   try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(p=>{if(p.state==='denied')$('micSteps').hidden=false;}).catch(()=>{});}catch(e){}
 }
 $('quietAgain').onclick=()=>$('again').click();

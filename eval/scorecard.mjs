@@ -11,7 +11,7 @@
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyzeTake, validate, SCHEMA, detectAll, Resampler, yinInfer, CONFIG } from '../js/coach/index.js';
+import { analyzeTake, validate, SCHEMA, detectAll, Resampler, yinInfer, CONFIG, fallbackCoach, validateCoach, coachFrom } from '../js/coach/index.js';
 import { swiftF0Infer } from './harness.mjs';
 import { suite, nameOf, CLASS_NAMES, SR } from './suite.mjs';
 import { judge } from './judge.mjs';
@@ -66,12 +66,16 @@ async function main() {
   }
   const tr = arg('tracker') || 'swiftf0', infer = tr === 'yin' ? yinInfer : await swiftF0Infer();
   if (!infer) { console.error('SwiftF0 is not vendored (vendor/swift-f0, vendor/onnxruntime-web)'); process.exit(2); }
-  const t0 = performance.now(), results = [];
+  const t0 = performance.now(), results = [], faith = { shown: 0, ok: 0, kinds: { coach: 0, clean: 0, abstain: 0 } };
   const takes = [...suite(only), ...(arg('no-real') ? [] : realTakes())];
   for (const c of takes) {
     const frames = await framesOf(c, infer), A = analyzeTake({ frames: { ...frames, tracker: tr }, takeId: 'tk_' + c.name.replace(/\W/g, '_'), song: { id: 'eval' }, headphones: c.headphones, introEnd: c.intro_end });
     const errs = validate(A.findings, SCHEMA);
     results.push(judge(c, errs.length ? null : A, frames));
+    if (!errs.length) { // what the coach says about this take must pass its own check (the model is pretended: it answers with the template, so the loop's check is what's tested)
+      const F = A.findings, c1 = fallbackCoach(F), c2 = await coachFrom(F, async () => JSON.stringify({ headline: c1.headline, win: c1.win, fix: c1.fix, drill_intro: c1.drill_intro }));
+      for (const x of [c1, c2]) { faith.shown++; faith.kinds[x.state]++; if (!validateCoach({ headline: x.headline, win: x.win, fix: x.fix, drill_intro: x.drill_intro }, F).length) faith.ok++; }
+    }
   }
   const secs = (performance.now() - t0) / 1000;
 
@@ -114,7 +118,9 @@ async function main() {
   console.log(`\n${'gate'.padEnd(36)}${'target'.padEnd(13)}${'result'.padEnd(30)}`);
   let fail = all.err > 0;
   for (const [name, target, v, pass, txt] of gates) { const p = pass(v); fail ||= !p; console.log(`${name.padEnd(36)}${target.padEnd(13)}${txt.padEnd(30)}${p ? 'PASS' : 'FAIL'}`); }
-  console.log(`${'LLM faithfulness (validator)'.padEnd(36)}${'100%'.padEnd(13)}${'not yet: Milestone 3'.padEnd(30)}`);
+  const fp = faith.shown ? faith.ok === faith.shown : false; fail ||= !fp;
+  console.log(`${'Coach words pass the validator'.padEnd(36)}${'100%'.padEnd(13)}${`${pctS(faith.ok, faith.shown)} (${faith.ok}/${faith.shown}: ${faith.kinds.coach} coach, ${faith.kinds.clean} clean, ${faith.kinds.abstain} abstain)`.padEnd(30)}${fp ? 'PASS' : 'FAIL'}`);
+  console.log('(a real model\'s faithfulness is judged on live answers: every one is validated before it is shown, and a miss becomes the template)');
   console.log(`\nAlso: ${all.stray} trusted frames came from no singing at all; ${all.err} takes failed the schema check.`);
   if (!real.length && !arg('no-real')) console.log('eval/real/: no real takes yet (see eval/README.md to add labelled phone recordings).');
 

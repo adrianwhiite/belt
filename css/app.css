@@ -1910,3 +1910,29 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .lab-btn{font-size:15px;padding:10px 16px}
 .lab-btn[hidden]{display:none}
 .lab-btn:disabled{opacity:.5}
+
+/* The coach card: a glass card on the stage, with a green win and a gold fix, rising in once */
+.coach-card{position:relative;isolation:isolate;overflow:hidden;padding:16px 18px 18px;border-radius:22px;display:flex;flex-direction:column;gap:10px;
+  background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 14px 34px -18px rgba(0,0,0,.6)}
+.coach-card::before{content:"";position:absolute;z-index:-1;inset:-40% -20% auto auto;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--song),transparent);opacity:.2;pointer-events:none}
+.coach-card[data-state=clean]::before{background:radial-gradient(closest-side,var(--gold),transparent);opacity:.26}
+.coach-card[data-state=abstain]::before{background:radial-gradient(closest-side,var(--sky),transparent)}
+.cc-kick{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.cc-head{font-size:22px;font-weight:800;letter-spacing:-.04em;line-height:1.05;text-wrap:balance}
+.cc-row{display:flex;gap:12px;align-items:flex-start;font-size:16px;font-weight:600;line-height:1.35}
+.cc-tx{padding-top:3px}
+.cc-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink);box-shadow:0 0 18px -2px currentColor}
+.cc-ic svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.cc-row.win .cc-ic{background:var(--mint);color:var(--mint)}
+.cc-row.fix .cc-ic{background:var(--gold);color:var(--gold)}
+.cc-row.clean .cc-ic{background:var(--violet);color:var(--violet)}
+.cc-row.clean .cc-ic svg{fill:var(--ink);stroke-width:1.6}
+.cc-row.hear .cc-ic{background:var(--sky);color:var(--sky)}
+.cc-btn{margin-top:4px}
+.coach-card.in{animation:ccIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes ccIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.cc-sk i,.cc-sk2 i{display:block;border-radius:99px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.2),rgba(255,255,255,.08));background-size:200% 100%;animation:ccSk 1.3s linear infinite}
+.cc-sk i{height:22px;width:70%}.cc-sk2{display:flex;flex-direction:column;gap:10px}.cc-sk2 i{height:14px}.cc-sk2 i+i{width:80%}
+@keyframes ccSk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion: reduce){.coach-card.in,.cc-sk i,.cc-sk2 i{animation:none}}
+#yt.quiet .coach-card,#result.quiet .coach-card,#result.nomic .coach-card{display:none}

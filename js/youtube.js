@@ -22,6 +22,7 @@ import {bests,buildBelter,fmtLen,openPicker,paintTonight,poseBelter,renderWheel,
 import {getJSON,pickOwnFile} from './own-setup.js';
 import {polish,speakerClean} from './echo.js';
 import {captureStart,captureFinish,onGrid} from './capture.js';
+import {paintCoach,hideCoach} from './coachcard.js';
 import {findingsFor} from './coach/index.js';
 import {labOn,labButton} from './lab.js';
 import {heardSpeaker,micFor,speakerTip} from './listen.js';
@@ -715,6 +716,7 @@ function paintDone(){
   const ch=S.challenge; // sung from a friend's link: how you did against their score
   if(!h.quiet&&!Y.take.fromSaved&&Y.take.sa&&ch&&ch.yt&&ch.yt.id===Y.id&&ch.score!=null){const d=Y.take.sa.score-ch.score;
     $('ytSub').textContent=d>0?`You beat ${ch.by}’s ${ch.score}. Send it back.`:d===0?`Tied with ${ch.by} at ${ch.score}. Go again?`:`${-d} short of ${ch.by}’s ${ch.score}. Go again?`;$('ytSub').hidden=false;}
+  if(h.quiet||Y.take.fromSaved)hideCoach($('ytCoach'));else paintCoach($('ytCoach'),Y.take.findings,()=>$('ytNew').click());
   $('yt').classList.toggle('quiet',!!h.quiet);$('ytQuietCard').hidden=!h.quiet;streakRow($('ytStreak'),!h.quiet&&!Y.take.fromSaved);
   // Your take and Your stats: closed on a phone, open on a laptop where there's room
   ['ytTakeSec','ytStatsSec'].forEach(i=>$(i).open=isDesk());$('ytStatsSec').querySelectorAll('.bd-rank').forEach(x=>x.remove());$('ytBoard').hidden=true;
