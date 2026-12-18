@@ -66,6 +66,7 @@ def coach_current():
 def stamped(html):
     css = ROOT / 'css/app.css'
     html = re.sub(r'href="/css/app\.css(\?v=[^"]*)?"', f'href="/css/app.css?v={h(css)}"', html)
+    html = re.sub(r'href="/css/tokens\.css(\?v=[^"]*)?"', f'href="/css/tokens.css?v={h(ROOT / "css/tokens.css")}"', html)
     js = sorted((ROOT / 'js').glob('*.js')) + sorted((ROOT / 'js/coach').glob('*.js'))
     imports = {f'/{p.relative_to(ROOT).as_posix()}': f'/{p.relative_to(ROOT).as_posix()}?v={h(p)}' for p in js if p.name != 'main.js'}
     block = ('<script type="importmap">' + json.dumps({'imports': imports}, indent=1) + '</script>\n'

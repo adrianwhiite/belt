@@ -32,8 +32,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=e844411fc6">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/tokens.css?v=8453bc0ce5">
+<link rel="stylesheet" href="/css/app.css?v=7517458d3a">
 </head>
 <body>
 
@@ -590,24 +591,32 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="unlock" id="unlock" aria-hidden="true"></div>
-<div class="drill" id="drill" role="dialog" aria-modal="true" aria-labelledby="drHead" data-phase="prep" data-zone="quiet" hidden>
-  <div class="dr-top"><button class="icon" id="drClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><span class="dr-kick">Fix this</span></div>
+<div class="drill ps" id="drill" role="dialog" aria-modal="true" aria-labelledby="drHead" data-phase="prep" data-zone="quiet" hidden>
+  <header class="dr-top">
+    <div class="dr-left"><button class="dr-x" id="drClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><span class="dr-mark" aria-hidden="true">belt<i>.</i></span></div>
+    <div class="dr-mid"><span class="dr-kick" id="drKick">Pitch lock</span><div class="dr-dots" aria-hidden="true"></div></div>
+    <div class="dr-right" aria-hidden="true"></div>
+  </header>
   <div class="dr-main">
-    <span class="av dr-av" aria-hidden="true"><svg class="belter" id="drMe" data-me="1" data-bust="head" viewBox="4 -2 112 112"></svg></span>
-    <h2 class="dr-head" id="drHead">Lock it in</h2>
-    <p class="dr-sub" id="drSub" aria-live="polite"></p>
-    <div class="dr-ring" id="drProg" role="progressbar" aria-label="How long you’ve held it" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <i class="dr-bloom" aria-hidden="true"></i>
-      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="dr-track" cx="60" cy="60" r="54"/><circle class="dr-fill" id="drRing" cx="60" cy="60" r="54" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
-      <span class="dr-band" aria-hidden="true"></span><span class="dr-orb" id="drOrb" aria-hidden="true"></span>
-      <span class="dr-count" id="drCount" aria-hidden="true"></span>
+    <div class="dr-prompt">
+      <svg class="dr-badge" id="drMe" viewBox="0 0 80 80" aria-hidden="true">
+        <circle class="b-glow" cx="40" cy="40" r="38"/><circle class="b-ring" cx="40" cy="40" r="35"/><circle class="b-face" cx="40" cy="40" r="29"/>
+        <ellipse class="b-cheek" cx="25" cy="48" rx="5" ry="3.2"/><ellipse class="b-cheek" cx="55" cy="48" rx="5" ry="3.2"/>
+        <g class="b-eyes"><circle cx="30" cy="36" r="3.6"/><circle cx="50" cy="36" r="3.6"/></g>
+        <g class="b-happy"><path d="M26 37q4-6 8 0M46 37q4-6 8 0"/></g>
+        <path class="m-smile" d="M31 49q9 8 18 0"/><ellipse class="m-open" cx="40" cy="52" rx="6" ry="7"/><path class="m-grin" d="M30 47q10 13 20 0z"/>
+      </svg>
+      <div class="dr-words"><h2 class="dr-head" id="drHead">Listen first</h2><p class="dr-sub" id="drSub" aria-live="polite"></p></div>
     </div>
-    <p class="dr-zone" id="drZone"></p>
-    <div class="dr-dots" aria-hidden="true"></div>
-    <div class="dr-bar" aria-hidden="true"><i id="drBar"></i></div>
-    <button class="dr-hear" id="drHear" type="button">Hear the note</button>
+    <section class="dr-stage" id="drProg" role="progressbar" aria-label="How long you’ve held it" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <i class="dr-bloom" aria-hidden="true"></i>
+      <div class="dr-pills"><span class="dr-pill dr-mic" aria-hidden="true"><b class="dr-dot"></b>Mic live<span class="dr-wave"><i></i><i></i><i></i><i></i></span></span><span class="dr-pill dr-target" aria-hidden="true">Target note</span></div>
+      <div class="dr-ribbon"><canvas id="drCanvas" aria-hidden="true"></canvas><span class="dr-count" id="drCount" aria-hidden="true"></span></div>
+      <div class="dr-foot"><p class="dr-zone" id="drZone"></p>
+        <div class="dr-hold"><div class="dr-bar" aria-hidden="true"><i id="drBar"></i></div><span class="dr-timer" id="drTimer" aria-hidden="true"></span></div></div>
+    </section>
   </div>
-  <div class="dr-actions"><button class="btn" id="drPrimary" type="button" hidden></button><button class="btn ghost" id="drGhost" type="button" hidden></button></div>
+  <div class="dr-actions"><button class="dr-hear" id="drHear" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hear the note</button><button class="btn-primary" id="drPrimary" type="button" hidden></button><button class="btn-ghost" id="drGhost" type="button" hidden></button></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1"></script>
 <script type="importmap">{
@@ -623,7 +632,7 @@
   "/js/challenge.js": "/js/challenge.js?v=c958e444a6",
   "/js/coachcard.js": "/js/coachcard.js?v=53a96f6803",
   "/js/demo.js": "/js/demo.js?v=282469cf1a",
-  "/js/drill.js": "/js/drill.js?v=a002f838ea",
+  "/js/drill.js": "/js/drill.js?v=de6840838d",
   "/js/echo.js": "/js/echo.js?v=4d6c1b51ad",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/hilite.js": "/js/hilite.js?v=cda2726c64",

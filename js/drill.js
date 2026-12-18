@@ -2,7 +2,6 @@ import {S} from './state.js';
 import {$,pref,reduceMotion} from './util.js';
 import {ctx,ensureCtx,releaseMic,micStream} from './audio.js';
 import {captureStart,captureFinish,captureLive} from './capture.js';
-import {buildBelter,poseBelter} from './picker.js';
 import {DRILL,drillWords as W,retryWords,newDrill,stepDrill,tickDrill,centsFromTarget,noteHz,retryDelta,analyzeTake} from './coach/index.js';
 
 /* "Fix this": a 30-second Pitch Lock drill, then the same part of the song again.
@@ -41,21 +40,51 @@ function words(head,sub){if(head!=null)$('drHead').textContent=head;if(sub!=null
 function buttons(primary,ghost){
   for(const [id,t,fn] of [['drPrimary',...(primary||[])],['drGhost',...(ghost||[])]]){const b=$(id);b.hidden=!t;if(t){b.textContent=t;b.onclick=fn;}}
 }
+const setText=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
+const COL={gold:[255,184,77],coral:[255,107,139],lock:[46,229,157]};
+const mix=(a,b,k)=>a.map((x,i)=>Math.round(x+(b[i]-x)*k)),rgb=(c,al=1)=>`rgba(${c[0]},${c[1]},${c[2]},${al})`;
+// the pitch ribbon: your voice scrolls left from a bright dot. Gold to coral the further off the middle, mint when it sits on the beam.
+function ribbon(sing){
+  const cv=$('drCanvas'),r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);
+  if(!W||!H)return;
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const g=cv.getContext('2d'),now=performance.now(),tol=D.spec.tolerance_cents,cy=H/2,span=H*.4,lead=W*.84,SPAN_MS=4000;
+  g.clearRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.06)';g.fillRect(0,cy-span/2,W,span); // the target beam
+  g.fillStyle='rgba(255,255,255,.22)';g.fillRect(0,cy-1*dpr,W,2*dpr);
+  const h=D.hist;while(h.length&&now-h[0].t>SPAN_MS)h.shift();
+  if(!sing)return;
+  const pt=e=>[lead-(now-e.t)/SPAN_MS*lead,cy-clamp(e.c/(2*tol),-1,1)*span];
+  g.lineCap='round';g.lineWidth=9*dpr;
+  for(let i=1;i<h.length;i++){
+    const a=h[i-1],b=h[i];if(a.c==null||b.c==null)continue;
+    const off=Math.min(1,Math.abs(b.c)/(2*tol)),col=Math.abs(b.c)<=tol?COL.lock:mix(COL.gold,COL.coral,off);
+    const [x0,y0]=pt(a),[x1,y1]=pt(b);g.strokeStyle=rgb(col,Math.max(.1,x1/lead));g.beginPath();g.moveTo(x0*1,y0);g.lineTo(x1,y1);g.stroke();
+  }
+  const e=h[h.length-1];
+  if(e&&e.c!=null){
+    const [x,y]=pt(e),on=Math.abs(e.c)<=tol,col=on?COL.lock:mix(COL.gold,COL.coral,Math.min(1,Math.abs(e.c)/(2*tol)));
+    g.shadowColor=rgb(col,.9);g.shadowBlur=(on?26:14)*dpr;g.fillStyle=rgb(col);g.beginPath();g.arc(x,y,(on?12:10)*dpr,0,7);g.fill();
+    g.shadowBlur=0;g.fillStyle='#fff';g.beginPath();g.arc(x,y,4.5*dpr,0,7);g.fill();
+  }
+}
 function paint(){
   if(!D)return;
-  const st=D.st,tol=D.spec.tolerance_cents,sing=D.phase==='sing'&&D.listening,zone=sing?st.zone:'quiet';
+  const st=D.st,sing=D.phase==='sing'&&D.listening,zone=sing?st.zone:'quiet';
   const d=$('drill');if(d.dataset.zone!==zone)d.dataset.zone=zone;
-  const c=sing&&D.cents!=null?D.cents:0;
-  $('drOrb').style.setProperty('--dy',(-clamp(c/(2*tol),-1,1)*34).toFixed(1)+'%'); // low sits under the middle, high above
-  const frac=D.phase==='sing'?st.held/D.spec.hold_s:D.phase==='done'?1:0;
-  $('drRing').style.strokeDashoffset=(1-clamp(frac,0,1)).toFixed(3);$('drRing').style.opacity=frac>.01?1:0; // a round cap would draw a dot at zero
-  $('drProg').setAttribute('aria-valuenow',String(Math.round(clamp(frac,0,1)*100)));
+  const live=sing||D.phase==='retry'?'1':'0';if(d.dataset.listening!==live)d.dataset.listening=live;
+  D.hist.push({t:performance.now(),c:sing?D.cents:null});
+  ribbon(sing);
+  let frac=D.phase==='sing'?st.held/D.spec.hold_s:D.phase==='done'?1:D.phase==='retry'?(performance.now()-D.rt0)/(D.rsecs*1000):0;
+  frac=clamp(frac,0,1);$('drBar').style.setProperty('--p',frac.toFixed(3));
+  setText($('drTimer'),D.phase==='sing'?st.held.toFixed(1)+' s':'');
+  $('drProg').setAttribute('aria-valuenow',String(Math.round(frac*100)));
   q('.dr-dots').querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i<st.rep));
-  if(sing){
-    const t=zone==='locked'?W.hold:zone==='low'?W.up:zone==='high'?W.down:W.quiet;
-    if($('drZone').textContent!==t)$('drZone').textContent=t;
+  setText($('drKick'),D.phase==='sing'||D.phase==='prep'?`Pitch lock · Rep ${Math.min(st.rep+1,D.spec.reps)} of ${D.spec.reps}`:'Pitch lock');
+  if(sing){ // plain words for where you are: never a note name or a number
+    const T={locked:['Nice lock!','Right on center. Keep it steady.','Locked on'],low:['Hold the note','Slide a little higher','A little low'],high:['Hold the note','Slide a little lower','A little high'],quiet:['Hold the note',W.quiet,'Listening']}[zone];
+    setText($('drHead'),T[0]);setText($('drSub'),T[1]);setText($('drZone'),T[2]);
   }
-  if(D.belter)poseBelter(D.belter,D.cheer?.55+.25*Math.sin(performance.now()/180):0,D.cheer?.5:0,performance.now());
   D.raf=requestAnimationFrame(paint);
 }
 
@@ -66,12 +95,12 @@ function beginRep(){
 }
 function toneThenListen(){
   D.listening=false;D.listenFrom=Infinity;
-  words(null,W.tone);$('drZone').textContent='';
+  words('Listen first',W.tone);$('drZone').textContent='';
   const end=playTone(D.hz);
   // the mic hears the tone too, so Belt only starts listening a moment after it ends
   D.listenFrom=end+.3;
   clearTimeout(D.lt);
-  const tok=D.token;D.lt=setTimeout(()=>{if(D&&D.token===tok&&D.st.phase==='sing'){D.listening=true;words(null,W.listening);$('drZone').textContent=W.quiet;}},Math.max(0,(end-ctx.currentTime)*1000));
+  const tok=D.token;D.lt=setTimeout(()=>{if(D&&D.token===tok&&D.st.phase==='sing'){D.listening=true;words('Hold the note',W.quiet);$('drZone').textContent='Listening';}},Math.max(0,(end-ctx.currentTime)*1000));
   D.timers.push(D.lt);
 }
 // "Hear the note": the tone again, only while singing the drill (not between reps, and never on the retry or result)
@@ -89,7 +118,7 @@ function onLive(m){
     if(D.st.repDone){
       D.listening=false;D.listenFrom=Infinity;D.gap=true;
       if(D.st.phase==='done')return endDrill('done');
-      words(null,W.repDone);$('drZone').textContent='';const tok=D.token;D.timers.push(setTimeout(()=>{if(D&&D.token===tok)beginRep();},900));
+      words('Nice lock!',W.repDone);$('drZone').textContent='';const tok=D.token;D.timers.push(setTimeout(()=>{if(D&&D.token===tok)beginRep();},900));
       return;
     }
   }
@@ -110,7 +139,7 @@ async function startRetry(){
   stopTone();captureLive(null);D.listening=false;D.cheer=false;D.cents=null;
   const f=D.finding,seek=Math.max(0,D.drill.retry_seek_s||0),secs=clamp((f.t_end??f.t_start??seek)-seek+1.5,3,12);
   phase('count');words('Now the real thing',W.getReady);buttons(null,null);$('drZone').textContent='';$('drCount').textContent='';
-  $('drBar').style.transition='none';$('drBar').style.setProperty('--p','0');
+  $('drBar').style.setProperty('--p','0');
   const alive=()=>D&&D.token===tok;
   ensureCtx();if(ctx.state!=='running')try{await ctx.resume();}catch(e){}
   let started=false;
@@ -124,8 +153,7 @@ async function startRetry(){
   let run=null;try{run=await D.src.play(seek,secs);}catch(e){console.warn('belt: retry play',e);}
   if(!alive()){if(run)run.stop();return;}
   if(!started||!run){if(run)run.stop();captureFinish(300).catch(()=>{});return showResult({verdict:'unheard',direction:null},true);}
-  D.run=run;phase('retry');words('Sing it',null);$('drSub').textContent='Belt is listening. Sing that part with the song.';
-  void $('drBar').offsetWidth;$('drBar').style.transition=reduceMotion?'none':`transform ${secs}s linear`;$('drBar').style.setProperty('--p','1');
+  D.run=run;D.rt0=performance.now();D.rsecs=secs;phase('retry');words('Sing it',null);$('drSub').textContent='Belt is listening. Sing that part with the song.';
   await run.done(secs);
   if(!alive()){run.stop();return;}
   phase('measure');words('Listening back',' ');buttons(null,null);
@@ -197,14 +225,14 @@ export function openDrill({findings,source,onClose}){
   ensureCtx();
   const token=(D&&D.token||0)+1;
   D={token,drill:dr,finding:f,hz,src:source,onClose,spec:{tolerance_cents:dr.tolerance_cents,hold_s:dr.hold_s,reps:dr.reps},st:newDrill(),
-     tone:null,timers:[],raf:0,listening:false,listenFrom:Infinity,cents:null,cheer:false,phase:'prep',opened:true,prevFocus:document.activeElement,mic:false,belter:null};
+     tone:null,timers:[],raf:0,listening:false,listenFrom:Infinity,cents:null,cheer:false,phase:'prep',opened:true,prevFocus:document.activeElement,mic:false,hist:[],rt0:0,rsecs:1};
   const d=$('drill');d.hidden=false;d.dataset.zone='quiet';d.dataset.verdict='';d.classList.remove('bloom');
   document.body.classList.add('drill-open');
-  try{const sv=$('drMe');if(!sv._b)buildBelter(sv);D.belter=sv._b;}catch(e){}
+  $('drBar').style.setProperty('--p','0');
   q('.dr-dots').innerHTML='<i></i>'.repeat(dr.reps);
-  words('Lock it in','');$('drZone').textContent='';$('drCount').textContent='';
-  buttons(null,null);phase('prep');paint();
-  buttons(null,['Retry that part',null]);$('drGhost').onclick=()=>startRetry();
+  words('Listen first','');$('drZone').textContent='';$('drCount').textContent='';
+  phase('prep');paint();
+  buttons(null,['Retry that part',()=>startRetry()]);
   const tok=token,maxS=+pref('drillMax',String(DRILL.maxS))||DRILL.maxS;
   (async()=>{
     const ok=await source.mic().catch(()=>false);

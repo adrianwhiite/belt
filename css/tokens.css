@@ -1,0 +1,21 @@
+/* Playful Studio tokens. Scoped to .ps so Home, Songs and the rest keep their current look until they move over.
+   Anything inside a .ps element reads these; --ink, --ink-2, --gold and --display mean the new values only there. */
+.ps{
+  --bg:#131124;--surface-1:#1D1A33;--surface-2:#262242;--stage-frame:#1B1830;
+  --wash-coral:rgba(255,107,139,.20);--wash-gold:rgba(255,184,77,.10);--wash-violet:rgba(120,96,255,.12);
+  --line:rgba(255,255,255,.10);--line-strong:rgba(255,255,255,.18);
+  --ink:#FFFFFF;--ink-2:#BDB8D6;--ink-3:#8C87A8;
+  --coral:#FF6B8B;--gold:#FFB84D;--lock:#2EE59D;--lock-lip:#16A874;
+  --display:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif;
+  --sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --stage-wash:radial-gradient(60% 45% at 14% 0%,var(--wash-coral),transparent 70%),radial-gradient(50% 40% at 92% 12%,var(--wash-gold),transparent 70%),radial-gradient(70% 50% at 50% 100%,var(--wash-violet),transparent 72%),var(--bg);
+  font-family:var(--sans);color:var(--ink);
+}
+/* tactile buttons: a solid lip underneath that squashes when pressed */
+.btn-primary,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 24px;font:800 17px/1 var(--display,inherit);letter-spacing:-.01em;border-radius:20px;cursor:pointer;transition:transform .12s,box-shadow .12s,background .2s}
+.btn-primary{background:#FFFFFF;color:#1A1630;border:0;box-shadow:0 5px 0 #CFC9E6}
+.btn-ghost{background:var(--surface-1,#1D1A33);color:var(--ink,#fff);border:1px solid var(--line-strong,rgba(255,255,255,.18));box-shadow:0 4px 0 rgba(0,0,0,.30)}
+.btn-primary:active{transform:translateY(4px);box-shadow:0 1px 0 #CFC9E6}
+.btn-ghost:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.30)}
+.btn-primary:focus-visible,.btn-ghost:focus-visible{outline:3px solid var(--gold,#FFB84D);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.btn-primary,.btn-ghost{transition:none}.btn-primary:active,.btn-ghost:active{transform:none}}
