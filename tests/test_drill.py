@@ -79,6 +79,13 @@ async def main():
             osc = await pg.evaluate("window.__osc.map(o=>Math.round(o.frequency.value*100)/100)")
             c.ok(any(abs(f - 220) < .5 for f in osc), f'{tag}: a reference tone for the flagged note plays {osc[:2]}')
             await shot(pg, f'drill_{tag}_tone')
+            # "Hear the note": a small button that plays the tone again while singing the drill
+            vis = "getComputedStyle(document.getElementById('drHear')).display!=='none'"
+            n0 = await pg.evaluate("window.__osc.length")
+            c.ok(await pg.evaluate(vis) and (await pg.inner_text('#drHear')) == 'Hear the note', f'{tag}: a "Hear the note" button is there while singing')
+            await pg.click('#drHear'); await pg.wait_for_timeout(300)
+            n1 = await pg.evaluate("window.__osc.length"); osc = await pg.evaluate("window.__osc.slice(-1)[0].frequency.value")
+            c.ok(n1 > n0 and abs(osc - 220) < .5, f'{tag}: tapping it plays the reference tone again ({n0} to {n1})')
             # singing on the note: it locks, the ring fills, the reps tick up
             await pg.wait_for_function("document.getElementById('drill').dataset.zone==='locked'", timeout=20000)
             c.ok(True, f'{tag}: singing on the note reads as locked')
@@ -91,10 +98,13 @@ async def main():
             c.ok(d['dots'] == 3 and d['prim'] == 'Retry that part' and 'got it' in d['head'], f"{tag}: three reps and it's done, with a way on ({d['head']!r}, {d['prim']!r})")
             c.ok(not any(j in d['text'].lower() for j in JARGON) and not NOTE.search(d['text']), f'{tag}: the drill shows no note names, cents or jargon')
             await shot(pg, f'drill_{tag}_done')
+            c.ok(not await pg.evaluate(vis), f'{tag}: no "Hear the note" on the done screen')
             # the same part of the song again, and how it went
             await pg.click('#drPrimary'); await phase(pg, 'count', 8000); await shot(pg, f'drill_{tag}_countin')
             await phase(pg, 'retry', 12000); await pg.wait_for_timeout(1500); await shot(pg, f'drill_{tag}_retry')
+            c.ok(not await pg.evaluate(vis), f'{tag}: no "Hear the note" during the retry')
             await phase(pg, 'result', 40000); await pg.wait_for_timeout(1400)
+            c.ok(not await pg.evaluate(vis), f'{tag}: no "Hear the note" on the result screen')
             d = await pg.evaluate(DRILL)
             c.ok(d['verdict'] == 'locked' and 'nailed' in d['head'].lower() and d['prim'] == 'Done', f"{tag}: singing it on the note earns the celebration ({d['verdict']}, {d['head']!r})")
             c.ok(not any(j in d['text'].lower() for j in JARGON) and not NOTE.search(d['text']), f'{tag}: and the celebration is plain words')
@@ -121,6 +131,24 @@ async def main():
             c.ok(d['dots'] == 0 and 'practice' in d['head'].lower() and d['prim'] == 'Retry that part', f"{tag}: the wrong note never leaves you stuck ({d['head']!r}, {d['prim']!r})")
             await shot(pg, f'drill_{tag}_timeout'); await pg.click('#drClose'); await pg.wait_for_timeout(300)
             await pg.close()
+
+        # closing while the mic permission prompt is still open: the mic that arrives afterwards is let go
+        pg = await page(good, 390, 844); await pg.add_init_script(TRACK); await voice(pg, 0)
+        await pg.add_init_script("""(()=>{const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);window.__gate=null;
+          navigator.mediaDevices.getUserMedia=(...a)=>window.__gate?window.__gate.then(()=>g(...a)):g(...a);})()""")
+        await fresh(pg, '/', {'testNoVideo': '1'}); await to_results(pg)
+        await pg.evaluate("(f)=>{belt.last.findings=f;belt.last.sc.cover=.9;belt.showResults()}", F()); await pg.wait_for_timeout(900)
+        await pg.evaluate("""()=>{window.__gate=new Promise(r=>{window.__open=r});window.__gets=0;const g=navigator.mediaDevices.getUserMedia;
+          navigator.mediaDevices.getUserMedia=(...a)=>{window.__gets++;return g.apply(navigator.mediaDevices,a)};}""")
+        await pg.evaluate("(async()=>{const a=await import('/js/audio.js');a.releaseMic()})()")
+        await fix(pg); await pg.wait_for_timeout(500)
+        d = await pg.evaluate(DRILL); c.ok(not d['hidden'] and d['phase'] == 'prep', f"the drill is waiting on the mic prompt ({d['phase']})")
+        await pg.click('#drClose'); await pg.wait_for_timeout(300)
+        await pg.evaluate("window.__open()"); await pg.wait_for_timeout(1500)
+        st = await idle(pg); c.ok(not st['mic'] and st['unstopped'] == 0, f'closing during a delayed mic request lets go of the mic when it arrives {st}')
+        live = await pg.evaluate("(async()=>{const a=await import('/js/audio.js');return !!a.micStream&&a.micStream.getTracks().some(t=>t.readyState==='live')})()")
+        c.ok(not live and await pg.evaluate("document.getElementById('drill').hidden"), 'no live mic track is left after the drill was closed')
+        c.ok(not pg.errs, f'no page errors {pg.errs[:2]}'); await pg.close()
 
         # a voice a little flat: not locked, but the retry says so in plain words, and closer counts
         pg = await page(flat, 390, 844); await pg.add_init_script(TRACK); await voice(pg, -28); await fresh(pg, '/', {'testNoVideo': '1', 'drillMax': '4'}); await to_results(pg)

@@ -72,7 +72,8 @@ export function showResults(){
 // "Fix this" on the coach card: the drill, then the same part of the song again (nothing from it is saved or scored)
 function fixThis(take){
   const song=take.song;ensureCtx();
-  openDrill({findings:take.findings,source:beltSource(song,{mic:()=>stageMic(getMic,micReport,!$('monitor').checked),tracks:()=>tracksFor(song),headphones:()=>!!$('monitor').checked})});
+  // the mic comes from getMic, not stageMic: the drill must not advance the tester lab's A/B turn or overwrite this take's recorded setting
+  openDrill({findings:take.findings,source:beltSource(song,{mic:()=>getMic(!$('monitor').checked),tracks:()=>tracksFor(song),headphones:()=>!!$('monitor').checked})});
 }
 function openResMore(k){const d=$('resStatsSec');d.open=true;const t=k==='level'?$('resXP'):d;
   setTimeout(()=>t.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'}),60);}

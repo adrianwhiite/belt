@@ -62,12 +62,22 @@ function paint(){
 /* ---------- the drill ---------- */
 function beginRep(){
   if(!D||D.st.phase!=='sing')return;
-  D.listening=false;D.listenFrom=Infinity;phase('sing');
+  D.gap=false;phase('sing');toneThenListen();
+}
+function toneThenListen(){
+  D.listening=false;D.listenFrom=Infinity;
   words(null,W.tone);$('drZone').textContent='';
   const end=playTone(D.hz);
   // the mic hears the tone too, so Belt only starts listening a moment after it ends
   D.listenFrom=end+.3;
-  const tok=D.token;D.timers.push(setTimeout(()=>{if(D&&D.token===tok&&D.st.phase==='sing'){D.listening=true;words(null,W.listening);$('drZone').textContent=W.quiet;}},Math.max(0,(end-ctx.currentTime)*1000)));
+  clearTimeout(D.lt);
+  const tok=D.token;D.lt=setTimeout(()=>{if(D&&D.token===tok&&D.st.phase==='sing'){D.listening=true;words(null,W.listening);$('drZone').textContent=W.quiet;}},Math.max(0,(end-ctx.currentTime)*1000));
+  D.timers.push(D.lt);
+}
+// "Hear the note": the tone again, only while singing the drill (not between reps, and never on the retry or result)
+function hearAgain(){
+  if(!D||D.phase!=='sing'||D.st.phase!=='sing'||D.gap||!D.mic)return;
+  toneThenListen();
 }
 function onLive(m){
   if(!D||D.phase!=='sing'||D.st.phase!=='sing'||!D.listening)return;
@@ -77,7 +87,7 @@ function onLive(m){
     D.cents=ok?centsFromTarget(m.f0[i],D.hz):null;
     stepDrill(D.st,D.spec,DRILL.frameS,D.cents);
     if(D.st.repDone){
-      D.listening=false;D.listenFrom=Infinity;
+      D.listening=false;D.listenFrom=Infinity;D.gap=true;
       if(D.st.phase==='done')return endDrill('done');
       words(null,W.repDone);$('drZone').textContent='';const tok=D.token;D.timers.push(setTimeout(()=>{if(D&&D.token===tok)beginRep();},900));
       return;
@@ -198,8 +208,12 @@ export function openDrill({findings,source,onClose}){
   const tok=token,maxS=+pref('drillMax',String(DRILL.maxS))||DRILL.maxS;
   (async()=>{
     const ok=await source.mic().catch(()=>false);
-    if(!D||D.token!==tok)return;
-    D.mic=true;
+    if(!D||D.token!==tok){
+      // closed (or replaced) while the permission prompt was open: let go of the mic we just got, unless a newer drill already holds it
+      if(ok&&!(D&&D.mic)){try{captureLive(null);if(micStream)releaseMic();}catch(e){}}
+      return;
+    }
+    D.mic=!!ok; // only once the mic is really granted
     if(!ok||!captureStart(ctx.sampleRate,true)){
       phase('nomic');words('Mic is off',W.noMic);buttons(['Close',()=>closeDrill(false)],null);$('drPrimary').focus();return;
     }
@@ -225,6 +239,7 @@ export function closeDrill(quiet){
 }
 export const drillOpen=()=>!!D;
 $('drClose').onclick=()=>closeDrill(false);
+$('drHear').onclick=hearAgain;
 addEventListener('keydown',e=>{if(D&&e.key==='Escape'){e.preventDefault();closeDrill(false);}});
 // leaving for another view or another app ends the drill and lets go of the mic
 addEventListener('belt:screen',()=>{if(D)closeDrill(true);});

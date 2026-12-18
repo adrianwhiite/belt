@@ -1975,6 +1975,10 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .drill[data-phase=retry] .dr-bar{visibility:visible}
 .drill[data-phase=retry] .dr-dots,.drill[data-phase=result] .dr-dots,.drill[data-phase=count] .dr-dots,.drill[data-phase=measure] .dr-dots{display:none}
 .drill[data-phase=retry] .dr-ring,.drill[data-phase=measure] .dr-ring{opacity:.9}
+.dr-hear{display:none;font:inherit;font-size:14px;font-weight:700;color:var(--paper);background:rgba(251,249,255,.08);border:1px solid rgba(251,249,255,.22);border-radius:99px;padding:8px 16px;cursor:pointer;transition:transform .15s,background .2s}
+.dr-hear:active{transform:scale(.97)}
+.dr-hear:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+.drill[data-phase=sing] .dr-hear{display:inline-block}
 .dr-actions{display:grid;gap:10px;padding-top:12px}
 .dr-actions .btn{max-width:420px;margin:0 auto}
 /* the payoff: the five colours bloom behind the ring, once */
