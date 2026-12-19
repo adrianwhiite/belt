@@ -47,7 +47,7 @@ async def run(pw, tag, w, h, s):
     await pg.close()
     # Party lobby, hosted from the laptop
     pg = await open_page(b, w, h, s); await pg.goto(BASE + '/'); await pg.wait_for_timeout(700); await pg.evaluate(ROOM)
-    await pg.click('#modes [data-mode=party]'); await pg.fill('#pName', 'Hana'); await pg.click('#pGo'); await pg.wait_for_selector('.p-tk-l b'); await pg.wait_for_timeout(600)
+    await pg.click('.tab[data-tab=party]'); await pg.fill('#pName', 'Hana'); await pg.click('#pGo'); await pg.wait_for_selector('.p-tk-l b'); await pg.wait_for_timeout(600)
     await shot(pg, n('party'))
     print(tag, 'errors:', pg.errs[:3]); await b.close()
 

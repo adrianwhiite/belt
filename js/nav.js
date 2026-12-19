@@ -9,6 +9,7 @@ import {stopMix} from './results.js';
 import {SONG_BY_ID,closeAuth,closeCast} from './account.js';
 import {closeOwn,loadOwnLibrary} from './own-setup.js';
 import {closeAdd,openShared} from './youtube.js';
+import {closeSettings} from './shell.js';
 
 // Opened from a challenge link? Remember who to beat, then tidy the address bar. Belt's own songs come as
 // ?c=song.score.name; YouTube songs as ?v=VIDEO, with &c=score.name when there's a score to beat (a song's
@@ -39,12 +40,14 @@ function goBack(){
   if(open('addSheet'))return closeAdd();
   if(open('authSheet'))return closeAuth();
   if(open('castSheet'))return closeCast();
+  if(open('setSheet'))return closeSettings();
   if(open('sheet'))return closeSheet();
   const on=document.querySelector('.screen.on').id;
   if(on==='sing')$('quit').click();
   else if(on==='yt'){if($('ytLeave').classList.contains('on'))$('ytStay').click();else if($('yt').classList.contains('big'))$('ytSmall').click();else $('ytQuit').click();}
   else if(on==='result'){stopMix();openPicker();}
   else if(on==='mine')openPicker();
+  else if(on==='coach'){show('home');paintTonight();}
   else if(on==='party')partyBack();
   else if(on==='pick'){if(inParty())openParty();else{show('home');paintTonight();}}
 }
