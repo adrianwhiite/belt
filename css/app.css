@@ -2032,7 +2032,6 @@ body[data-tab]:not([data-tab=""]):not(.drill-open) .appbar{display:flex}
 .wordmark .wm-word{color:var(--paper)}
 .wordmark .wm-mic{display:block;height:.388em;width:.667em;margin-left:.02em;overflow:visible;align-self:baseline}
 .ab-mark{font-size:28px}
-.wel-mark{display:flex;justify-content:center;font-size:30px;margin:2px 0 8px;--wm-bg:#1d1a33}
 .ab-tab{font-size:24px;letter-spacing:-.04em}
 .ab-right{display:flex;align-items:center;gap:8px}
 .ab-streak{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px 0 9px;border-radius:99px;background:rgba(255,184,77,.16);box-shadow:inset 0 0 0 1px rgba(255,184,77,.35);color:var(--gold);font:800 15px/1 var(--display)}
