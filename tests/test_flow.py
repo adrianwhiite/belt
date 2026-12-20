@@ -33,7 +33,7 @@ async def main():
         await pg.evaluate("import('/js/profile.js').then(m=>m.recordPerformance(m.performanceRow(belt.last.song,belt.last.sc,null,0,48000)))")  # preview takes aren't kept, so save this one by hand
         local=await pg.evaluate("JSON.parse(localStorage.getItem('belt.perfs')||'[]')")
         c.ok(len(local)==1 and local[0]['song_id']=='jingle' and local[0]['score'] is not None,f'signed out: take stats wait on this device ({len(local)})')
-        await pg.click('#another');await pg.wait_for_timeout(300);await pg.click('#mineBtn');await pg.wait_for_timeout(500)
+        await pg.click('#another');await pg.wait_for_timeout(300);await pg.click('#homeMe');await pg.wait_for_timeout(500)
         c.ok(await pg.evaluate("document.querySelector('.screen.on').id")=='mine','profile opens')
         await pg.wait_for_selector('#unlock.on',timeout=6000)
         c.ok('New' in await pg.inner_text('#unlock .u-kicker'),'first song shows a new-pin unlock')

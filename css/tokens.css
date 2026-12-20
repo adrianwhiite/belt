@@ -1,5 +1,15 @@
-/* Playful Studio tokens. Scoped to .ps so Home, Songs and the rest keep their current look until they move over.
-   Anything inside a .ps element reads these; --ink, --ink-2, --gold and --display mean the new values only there. */
+/* Playful Studio: Belt's app-wide visual system. Two fonts (Bricolage Grotesque for display, Plus Jakarta Sans for the UI),
+   and nothing serif, cursive or monospace anywhere a singer looks.
+   :root carries the shared palette. In the app's older screens --ink is the dark stage and --paper is the light text.
+   Inside a .ps element (the Pitch Lock drill) --ink flips to white text, so those rules read the other way round. */
+:root{
+  --bg:#131124;--surface-1:#1D1A33;--surface-2:#262242;--stage-frame:#1B1830;
+  --wash-coral:rgba(255,107,139,.20);--wash-gold:rgba(255,184,77,.10);--wash-violet:rgba(120,96,255,.12);
+  --line:rgba(255,255,255,.10);--line-strong:rgba(255,255,255,.18);--ink-3:#8C87A8;--text-2:#BDB8D6;
+  --coral:#FF6B8B;--lock:#2EE59D;--lock-lip:#16A874;
+  --sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --stage-wash:radial-gradient(60% 45% at 14% 0%,var(--wash-coral),transparent 70%),radial-gradient(50% 40% at 92% 12%,var(--wash-gold),transparent 70%),radial-gradient(70% 50% at 50% 100%,var(--wash-violet),transparent 72%),var(--bg);
+}
 .ps{
   --bg:#131124;--surface-1:#1D1A33;--surface-2:#262242;--stage-frame:#1B1830;
   --wash-coral:rgba(255,107,139,.20);--wash-gold:rgba(255,184,77,.10);--wash-violet:rgba(120,96,255,.12);

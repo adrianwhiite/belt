@@ -18,13 +18,13 @@ async def main():
             if i==0:await pg.evaluate("indexedDB.deleteDatabase('belt');localStorage.clear();localStorage.setItem('belt.testNoVideo','1');localStorage.setItem('belt.testSongs','1');localStorage.setItem('belt.pvOff','1')");await pg.reload()
             await pg.wait_for_timeout(600);await pg.evaluate(ROOM);pgs.append(pg)
         h,g=pgs
-        await h.click('#modes [data-mode=party]');await h.fill('#pName','Hana');await h.click('#pGo');await h.wait_for_selector('.p-tk-l b')
+        await h.click('.tab[data-tab=party]');await h.fill('#pName','Hana');await h.click('#pGo');await h.wait_for_selector('.p-tk-l b')
         code=await h.inner_text('.p-tk-l b')
-        await g.click('#modes [data-mode=party]');await g.click('[data-tab=join]');await g.fill('#pName','Gus');await g.fill('#pCode',code);await g.click('#pGo');await g.wait_for_selector('.p-tk-l b',timeout=8000)
+        await g.click('.tab[data-tab=party]');await g.click('[data-tab=join]');await g.fill('#pName','Gus');await g.fill('#pCode',code);await g.click('#pGo');await g.wait_for_selector('.p-tk-l b',timeout=8000)
         await h.wait_for_timeout(400);await h.click('[data-rounds="1"]');await h.click('#pStart');await h.wait_for_timeout(500)
         # the host's turn: a YouTube link
         await h.click('#pSing');await h.wait_for_timeout(600)
-        await h.fill('#q','https://youtu.be/karaoke0001');await h.wait_for_function("document.getElementById('pickGo').textContent==='Sing Test Song'",timeout=6000);await h.click('#pickGo')
+        await h.fill('#q','https://youtu.be/karaoke0001');await h.wait_for_function("document.getElementById('phTitle').textContent==='Test Song'&&!document.getElementById('pickGo').disabled",timeout=6000);await h.click('#pickGo')
         await h.wait_for_function("belt.yt.session&&belt.yt.session.playing",timeout=6000);await h.wait_for_timeout(2500)
         t=await g.inner_text('.p-stage');c.ok('Now singing' in t and 'Test Song' in t and 'Cheers add bonus points' in t,'the room sees a YouTube song, and that cheers add bonus points')
         for _ in range(3):await g.click('[data-cheer="0"]');await g.wait_for_timeout(250)

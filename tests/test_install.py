@@ -15,7 +15,7 @@ async def main():
         c.ok('Add your own song' in await pg.inner_text('#ownBtn'),'the button says Add your own song')
         await pg.click('#ownBtn');await pg.wait_for_timeout(400)
         c.ok(await pg.evaluate("document.getElementById('addSheet').classList.contains('on')"),'and opens Add a song');await pg.click('#addClose')
-        c.ok(await pg.evaluate("getComputedStyle(document.querySelector('.dr-add')).display")=='none','no Add a song row in the phone wheel')
+        c.ok(await pg.evaluate("getComputedStyle(document.querySelector('.dr-add')).display")!='none','the song list ends with an Add a song row on a phone')
         c.ok(await pg.evaluate(OFFER,[1,'prompt',False])==0,'no card after the first song')
         c.ok(await pg.evaluate(OFFER,[2,'',False])==0,'no card where the browser can’t install')
         c.ok(await pg.evaluate(OFFER,[2,'prompt',True])==0,'no card while the save card is showing')
