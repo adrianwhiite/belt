@@ -8,7 +8,7 @@
 // Coordinates fit the Belter frame (120 x 140). Round badges (data-bust="head") use viewBox "4 -2 112 112":
 // head and shoulders without the mic, with the face in the middle of the circle.
 
-const INK='#1d1631',PAPER='#fbf9ff',PINK='#ff5d8f',MINT='#3ddc97',GOLD='#ffc23d',SKY='#4cc9f0';
+const INK='#131124',PAPER='#fbf9ff',PINK='#ff6b8b',MINT='#2ee59d',GOLD='#ffb84d',SKY='#4cc9f0';
 const f=n=>(+n).toFixed(1);
 
 // mouth shapes
@@ -30,7 +30,7 @@ const STAR='M0 -10 L2.9 -3.4 L10 -2.9 L4.6 1.8 L6.3 9 L0 5.2 L-6.3 9 L-4.6 1.8 L
 
 export const CHARS={
   // Vex: narrow and sharp. Half-shut eyes, flat little mouth; sings like she's above it all.
-  vex:{glow:['#3ddc97','#c9a8ff','#ff5d8f'],mood:(L,t,s)=>{const roll=((t/1000+s)%7.5)<1.1;return {top:L>.55?[.5+(L-.55)*1.4,.5+(L-.55)*1.4]:roll?[.3,.3]:[.52,.52],bot:[0,0],look:roll?[0,-3.4]:[Math.sin(t/3000+s)*1.2,.6],brow:roll?[-2,-2]:[0,0],blink:!roll};},
+  vex:{glow:['#2ee59d','#c9a8ff','#ff6b8b'],mood:(L,t,s)=>{const roll=((t/1000+s)%7.5)<1.1;return {top:L>.55?[.5+(L-.55)*1.4,.5+(L-.55)*1.4]:roll?[.3,.3]:[.52,.52],bot:[0,0],look:roll?[0,-3.4]:[Math.sin(t/3000+s)*1.2,.6],brow:roll?[-2,-2]:[0,0],blink:!roll};},
     tilt:-4,bob:.5,
     draw:(id,head)=>{const sk='#f3dfd3',sh='#dcc1b3',hr='#241a3d',lid='#7a5fa8';return `
     ${`<g class="body"><path d="M40 114 C42 100 78 100 80 114 Z" fill="#17112b"/><path d="M26 141 C27 123 37 112 50 109 L70 109 C83 112 93 123 94 141 Z" fill="${hr}"/>
@@ -51,7 +51,7 @@ export const CHARS={
     mouth:o=>{if(o<.1)return {d:'M56 82.5 Q60 81.2 64 82.5 Q60 82.2 56 82.5 Z'};const W=6+o*5,H=2+o*12;return {d:oh(60,81,W,H),t:[60,81+H,W*.36,H*.3]};}},
 
   // Big Lou: wide and square. Tiny eyes, giant moustache, and a mouth that opens like a garage door.
-  lou:{glow:['#ffc23d','#ff7a9c','#f2b38a'],mood:(L,t,s)=>{const wink=((t/1000+s)%6)<.35;return L>.35?{top:[.3,.3],bot:[.42,.42],look:[0,0],brow:[-4,-4]}:{top:[.1,wink?1:.42],bot:[0,wink?0:.12],look:[1.6,.4],brow:[-4.5,1],blink:false};},
+  lou:{glow:['#ffb84d','#ff7a9c','#f2b38a'],mood:(L,t,s)=>{const wink=((t/1000+s)%6)<.35;return L>.35?{top:[.3,.3],bot:[.42,.42],look:[0,0],brow:[-4,-4]}:{top:[.1,wink?1:.42],bot:[0,wink?0:.12],look:[1.6,.4],brow:[-4.5,1],blink:false};},
     tilt:2,bob:1.6,
     draw:(id,head)=>{const sk='#eaa77a',sh='#d48c5e',hr='#2a2026';return `
     ${`<g class="body"><path d="M-2 141 C0 118 16 104 42 101 L78 101 C104 104 120 118 122 141 Z" fill="#8e2440"/><path d="M49 101 L60 126 L71 101 Z" fill="${PAPER}"/>
@@ -91,10 +91,10 @@ export const CHARS={
       const W=10+o*8,H=2+o*11,l=60-W/2,r=60+W/2;return {d:dee(60,y,W,H),t:[60,y+H,W*.3,H*.3],teeth:`M${f(l+1)} ${y-2} h3.6 l-1.8 5.6 Z M${f(r-4.6)} ${y-2} h3.6 l-1.8 5.6 Z`};}},
 
   // Dot: small and round. Giant glasses, giant bun, and the biggest voice in the room.
-  dot:{glow:['#3ddc97','#ff7ab0','#fff1a8'],mood:(L,t,s)=>({top:L>.35?[.5,.5]:[.12,.12],bot:L>.35?[.5,.5]:[.36,.36],look:[0,.5],brow:[-1-L*3,-1-L*3],blink:L<.35}),
+  dot:{glow:['#2ee59d','#ff7ab0','#fff1a8'],mood:(L,t,s)=>({top:L>.35?[.5,.5]:[.12,.12],bot:L>.35?[.5,.5]:[.36,.36],look:[0,.5],brow:[-1-L*3,-1-L*3],blink:L<.35}),
     tilt:0,bob:2.2,
     draw:(id,head)=>{const sk='#7a4b33',sh='#633a26',hr='#ddd6ee';return `
-    ${`<g class="body"><path d="M30 141 C31 126 39 116 50 113 L70 113 C81 116 89 126 90 141 Z" fill="${MINT}"/><path d="M56 113 L60 141 L64 113 Z" fill="#25b87a"/>
+    ${`<g class="body"><path d="M30 141 C31 126 39 116 50 113 L70 113 C81 116 89 126 90 141 Z" fill="${MINT}"/><path d="M56 113 L60 141 L64 113 Z" fill="#1fb883"/>
       ${[[49,112],[54,114.6],[60,115.6],[66,114.6],[71,112]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.3" fill="${PAPER}"/>`).join('')}</g>`}
     <g class="hd">
       <rect x="55" y="88" width="10" height="26" fill="${sh}"/>
@@ -110,7 +110,7 @@ export const CHARS={
     mouth:o=>{if(o<.1)return {d:smile(60,82.5,9)};const W=8+o*12,H=2+o*10.5;return {d:oh(60,80.5,W,H),t:[60,80.5+H,W*.34,H*.3]};}},
 
   // Rio: the pop star. Two big puffs, star shades that never come off, and a full-teeth grin.
-  rio:{glow:['#ff5d8f','#ffc23d','#c6a8ff'],mood:(L,t,s)=>{const p=((t/1000+s)%3.2)/3.2;return {top:[],bot:[],look:[0,0],brow:[-L*3,-L*3],shades:-L*1.5,glint:-30+p*120,spark:L>.7,blink:false};},
+  rio:{glow:['#ff6b8b','#ffb84d','#c6a8ff'],mood:(L,t,s)=>{const p=((t/1000+s)%3.2)/3.2;return {top:[],bot:[],look:[0,0],brow:[-L*3,-L*3],shades:-L*1.5,glint:-30+p*120,spark:L>.7,blink:false};},
     tilt:3,bob:1.4,
     draw:(id,head)=>{const sk='#c68a5e',sh='#ad7248',hr='#4a2378';const sp=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1 Z" fill="#fff"/>`;return `
     ${`<g class="body"><path d="M20 141 C22 124 32 113 46 110 L74 110 C88 113 98 124 100 141 Z" fill="${PINK}"/><path d="M54 109 L60 122 L66 109 Z" fill="${INK}"/>
@@ -156,8 +156,19 @@ export const CHARS={
     mouth:o=>{if(o<.1)return {d:smile(60,80.5,8)};const W=10+o*8,H=2+o*12,y=79.5;return {d:dee(60,y,W,H),t:[60,y+H,W*.32,H*.3],teeth:band(60,y,W*.7,Math.min(2.6,H*.3))};}},
 };
 
+// Sort the drawing into named layers (bg, body, head, accessory) so a part can be animated or swapped on its own.
+// Face and hair stay inside the head layer: the fringe has to sit over the face, so their order matters.
+function layer(svg,C){
+  const NS='http://www.w3.org/2000/svg',mk=(c,kids)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class',c);kids.forEach(k=>g.appendChild(k));return g;};
+  const q=c=>svg.querySelector(':scope > .'+c),bg=document.createElementNS(NS,'circle');
+  bg.setAttribute('cx',60);bg.setAttribute('cy',72);bg.setAttribute('r',54);bg.setAttribute('fill',C.glow[0]);bg.setAttribute('opacity','.12');
+  const body=q('body'),hd=q('hd'),arm=q('arm');
+  svg.append(mk('layer-bg',[bg]),mk('layer-body',[body]),mk('layer-head',[hd]));
+  if(arm)svg.append(mk('layer-accessory',[arm]));
+  svg.querySelectorAll(':scope > defs').forEach(d=>svg.prepend(d));
+}
 export function buildChar(svg,key){
-  const C=CHARS[key]||CHARS.vex,head=svg.dataset.bust==='head',id='c'+Math.random().toString(36).slice(2,8);svg.innerHTML=C.draw(id,head);
+  const C=CHARS[key]||CHARS.vex,head=svg.dataset.bust==='head',id='c'+Math.random().toString(36).slice(2,8);svg.innerHTML=C.draw(id,head);layer(svg,C);
   const q=k=>svg.querySelector(k),qa=k=>[...svg.querySelectorAll(k)];
   const eyesEl=qa('.eye').map(e=>({x:+e.dataset.x,y:+e.dataset.y,rx:+e.dataset.rx,ry:+e.dataset.ry,pup:e.querySelector('.pup'),lt:e.querySelector('.lt'),lb:e.querySelector('.lb'),sh:e.querySelector('.sh')}));
   const b={svg,char:C,hd:q('.hd'),eyes:eyesEl,brows:qa('.brow'),mouth:q('.mouth'),mclip:q('.mclip'),tongue:q('.tongue'),teeth:q('.teeth'),arm:q('.arm'),shades:q('.shades'),glint:q('.glint'),spark:q('.spark'),wheat:q('.wheat'),seed:Math.random()*10,sm:0};
