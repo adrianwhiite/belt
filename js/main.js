@@ -19,6 +19,7 @@
 //   toons      singers drawn in code, so mouths and faces move smoothly
 //   state      values several parts change (S.current, S.run, S.last, S.user...)
 import './util.js';
+import './logo.js';
 import './songs.js';
 import './audio.js';
 import './picker.js';

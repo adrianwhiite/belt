@@ -24,7 +24,7 @@ async def main():
         L=await pg.evaluate("import('/js/lane.js').then(m=>{const loop=m.LANE_LOOP(),seen={},hits=[];for(let t=0;t<loop;t+=.05){const v=m.voiceAt(t);if(v.note)hits.push(v.hit);}const notes=new Set();for(let t=0;t<loop;t+=.05){const v=m.voiceAt(t);if(v.note)notes.add(v.note.w+v.note.a+'|'+v.hit);}const arr=[...notes];return {notes:arr.length,off:arr.filter(x=>x.endsWith('false')).length,lines:m.LANE_PHRASES}})")
         c.ok(L['notes']>=12 and 1<=L['off']<=L['notes']//4,f"about one note in five lands off and stays dark ({L['off']} of {L['notes']})")
         c.ok(not await pg.query_selector('.hs-lyric'),'no caption under the pitch ribbon')
-        c.ok(await pg.inner_text('.hero-h')=='Hit every note.' and await pg.is_visible('#go'),'a first visit: the headline and one Start singing button')
+        c.ok(await pg.inner_text('.hero-h')=='Hit every note' and await pg.is_visible('#go'),'a first visit: the headline and one Start singing button')
         await pg.wait_for_selector('.jump-it',timeout=6000)
         c.ok('Espresso' in await pg.inner_text('#jumpList'),'Jump back in offers the first starter songs')
         c.ok(await pg.evaluate("document.getElementById('home').scrollWidth<=innerWidth"),'no sideways scrolling at 390px')

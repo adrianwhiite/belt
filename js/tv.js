@@ -41,7 +41,7 @@ export async function startTV(code){
   D.code=cleanCode(code)||cleanCode(pref('tvCode',''))||newCode();setPref('tvCode',D.code);
   $('tvCode').textContent=D.code.split('').join(' ');
   const url=location.origin+'/?join='+D.code;$('tvQr').innerHTML=qrSVG(url);$('tvUrl').textContent=location.host||'letsbelt.com';
-  ['tvMe','tvCheer'].forEach(i=>{$(i).dataset.genre='vex';buildBelter($(i));});
+  ['tvMe','tvCheer'].forEach(i=>{$(i).dataset.genre='rio';buildBelter($(i));});
   view('wait');
   try{D.ch=await open(D.code,tvGot);}catch(e){$('tvWaitNote').textContent='Can’t reach Belt right now. Check this screen’s internet connection.';return;}
   send(D.ch,{t:'here'});

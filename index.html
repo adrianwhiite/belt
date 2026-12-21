@@ -23,7 +23,8 @@
 <meta name="twitter:description" content="Sing any song, get scored and level up. Free karaoke right in your browser.">
 <meta name="twitter:image" content="https://letsbelt.com/og.jpg?v=d3a231ca">
 <meta name="twitter:image:alt" content="Belt: karaoke anywhere. Sing any song, get scored, level up.">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -34,12 +35,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/tokens.css?v=eb1c441278">
-<link rel="stylesheet" href="/css/app.css?v=ab0562bd25">
+<link rel="stylesheet" href="/css/app.css?v=08c00acc8e">
 </head>
 <body>
 
 <header class="appbar" id="appbar">
-  <h1 class="ab-title" id="abTitle"><span class="ab-mark" id="abMark">belt<i>.</i></span><span class="ab-tab" id="abTab" hidden></span></h1>
+  <h1 class="ab-title" id="abTitle"><span class="ab-mark wordmark" id="abMark" data-wordmark></span><span class="ab-tab" id="abTab" hidden></span></h1>
   <nav class="tabs" id="tabs" aria-label="Main">
     <button class="tab" data-tab="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>Home</span></button>
     <button class="tab" data-tab="songs" aria-label="Songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="16.5" cy="15.5" r="2.6"/></svg><span>Songs</span></button>
@@ -58,7 +59,7 @@
   <div class="hv">
     <button class="tonight" id="tonight" hidden><i id="tonightDot"></i><span><small id="tonightLabel">Tonight’s pick</small><b id="tonightTitle"></b></span><em>Sing it</em></button>
     <article class="hero-card">
-      <h2 class="hero-h">Hit <span>every note.</span></h2>
+      <h2 class="hero-h">Hit <span>every note</span></h2>
       <p class="hero-sub">Live pitch coaching on any song you love.</p>
       <div class="hero-lane" id="hdemo" aria-hidden="true"></div>
       <div class="modes one" id="modes"><button class="btn-primary" id="go" data-mode="karaoke">Start singing</button></div>
@@ -662,7 +663,7 @@
   "/js/bars.js": "/js/bars.js?v=8b9799de30",
   "/js/capture-worklet.js": "/js/capture-worklet.js?v=41e4ed4105",
   "/js/capture.js": "/js/capture.js?v=41c74ae7b9",
-  "/js/challenge.js": "/js/challenge.js?v=1656c81484",
+  "/js/challenge.js": "/js/challenge.js?v=ce05069e3f",
   "/js/coachcard.js": "/js/coachcard.js?v=b584d7e2f8",
   "/js/demo.js": "/js/demo.js?v=f0fccb55ef",
   "/js/drill.js": "/js/drill.js?v=7095d1fe93",
@@ -674,12 +675,13 @@
   "/js/lane.js": "/js/lane.js?v=e1aa59cd2d",
   "/js/listen.js": "/js/listen.js?v=f9fba125b9",
   "/js/live.js": "/js/live.js?v=6830f1988a",
+  "/js/logo.js": "/js/logo.js?v=8ea3a2906e",
   "/js/modes.js": "/js/modes.js?v=6e353cc30b",
   "/js/nav.js": "/js/nav.js?v=a7a8bcec52",
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
-  "/js/party.js": "/js/party.js?v=b8bb35f0c1",
-  "/js/picker.js": "/js/picker.js?v=2436059cb8",
+  "/js/party.js": "/js/party.js?v=0254c430a5",
+  "/js/picker.js": "/js/picker.js?v=b367589c5b",
   "/js/pitch-worker.js": "/js/pitch-worker.js?v=a5b1529518",
   "/js/posters.js": "/js/posters.js?v=3257292a68",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
@@ -694,9 +696,9 @@
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/streak.js": "/js/streak.js?v=729d4521c7",
   "/js/titles.js": "/js/titles.js?v=6ac75f3e58",
-  "/js/toons.js": "/js/toons.js?v=ddc0cb8aca",
+  "/js/toons.js": "/js/toons.js?v=eaeb6bd84c",
   "/js/track.js": "/js/track.js?v=19803cba71",
-  "/js/tv.js": "/js/tv.js?v=f21badf03e",
+  "/js/tv.js": "/js/tv.js?v=30cafc9a2d",
   "/js/util.js": "/js/util.js?v=bcb2afc34b",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
   "/js/youtube.js": "/js/youtube.js?v=8666269b70",
@@ -712,6 +714,6 @@
   "/js/coach/yin.js": "/js/coach/yin.js?v=3742ae5bd9"
  }
 }</script>
-<script type="module" src="/js/main.js?v=2b32b70de8"></script>
+<script type="module" src="/js/main.js?v=7c600f4a9d"></script>
 </body>
 </html>

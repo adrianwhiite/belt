@@ -88,7 +88,7 @@ export function poseBelter(b,loud,lift,t){
 }
 
 
-export const myGenre=()=>{const g=pref('genre','');return GENRES[g]&&!GENRES[g].legacy?g:OLD_TO_CAST[g]||'vex';};
+export const myGenre=()=>{const g=pref('genre','');return GENRES[g]&&!GENRES[g].legacy?g:OLD_TO_CAST[g]||'rio';};
 export function paintMe(){document.querySelectorAll('svg.belter[data-me]').forEach(s=>{s.dataset.genre=myGenre();buildBelter(s);});
   // the profile glows in your singer's colours
   const g=(CHARS[GENRES[myGenre()].char]||{}).glow;if(g)g.forEach((c,i)=>$('mine').style.setProperty('--m'+(i+1),c));}

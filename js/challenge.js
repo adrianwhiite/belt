@@ -57,7 +57,7 @@ const TROPHY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h3v2
 function rows(list,{you}={}){
   const top=list.filter(r=>r.rank<=5),me=list.find(r=>r.is_me&&r.rank>5);
   const row=r=>`<li class="bd-r${r.is_me?' me':''}${r.rank===1?' first':''}"><span class="bd-n">${r.rank}</span>
-    <span class="bd-av"><svg class="belter" data-genre="${esc(r.belter||'vex')}" data-bust="head" viewBox="4 -2 112 112"></svg></span>
+    <span class="bd-av"><svg class="belter" data-genre="${esc(r.belter||'rio')}" data-bust="head" viewBox="4 -2 112 112"></svg></span>
     <b>${r.is_me?(you||'You'):esc(r.name)}</b><em>${r.score}</em></li>`;
   return `<ol class="bd-list">${top.map(row).join('')}${me?`<li class="bd-gap" aria-hidden="true">···</li>${row(me)}`:''}</ol>`;
 }
