@@ -206,7 +206,7 @@ function view(){
         ${tie?'':CROWN}${bust(w.av)}<small class="p-kick">${tie?'What a finish':'Winner'}</small><h3>${tie?'It’s a tie at the top':esc(w.name)+' wins the party'}</h3><p class="p-pts"><b>${w.pts}</b> points</p></div>
       ${sec('Final scores','',board(st))}
       ${isHost?'<button class="btn p-go" id="pAgain">Play again</button>':`<p class="p-note">${esc(hostName)} can start another round.</p>`}<button class="p-link" id="pLeave">Leave the party</button>`;}
-  if(st.phase==='result'&&st.last){const lp=st.players[st.last.id]||{name:'',av:'vex'};
+  if(st.phase==='result'&&st.last){const lp=st.players[st.last.id]||{name:'',av:'rio'};
     return `<div class="p-stage done" style="--song:${tint(lp.name)}"><div class="p-spot" aria-hidden="true"></div>${bust(lp.av)}<small class="p-kick">${esc(st.last.song)}</small><h3>${esc(lp.name)}</h3>
         <p class="p-pts"><b>+${st.last.pts}</b> points</p><p class="p-sub">${esc(crowdFor(st.last.score))}${st.last.cheers!=null?` · ${st.last.cheers} ${st.last.cheers===1?'cheer':'cheers'}`:''}</p></div>
       ${nextStrip(st)}${sec('Scoreboard',round,board(st))}`;}

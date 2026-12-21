@@ -114,8 +114,7 @@ export const CHARS={
       <path class="brow" d="M44 51 Q50 48 56 50.5" fill="none" stroke="${hs}" stroke-width="2.8" stroke-linecap="round"/><path class="brow" d="M64 50.5 Q70 48 76 51" fill="none" stroke="${hs}" stroke-width="2.8" stroke-linecap="round"/>
       ${eyes(id,51,69,66,6,7,sk)}${mouthParts(id)}`,
     front:`<path d="M33 64 C31 42 44 30 60 30 C76 30 89 42 87 64 C82 49 72 41 60 41 C48 41 38 49 33 64 Z" fill="${hr}"/><path d="M60 41 C52 41 44 46 38 54" fill="none" stroke="${hs}" stroke-width="2" stroke-linecap="round"/><ellipse cx="60" cy="33.5" rx="10" ry="3.6" fill="${PINK}"/>`,
-    acc:`<circle cx="33" cy="77" r="3.2" fill="${GOLD}"/><circle cx="87" cy="77" r="3.2" fill="${GOLD}"/>
-      <circle cx="50" cy="66" r="10.4" fill="${SKY}" opacity=".16"/><circle cx="70" cy="66" r="10.4" fill="${SKY}" opacity=".16"/>
+    acc:`<circle cx="50" cy="66" r="10.4" fill="${SKY}" opacity=".16"/><circle cx="70" cy="66" r="10.4" fill="${SKY}" opacity=".16"/>
       <circle cx="50" cy="66" r="10.4" fill="none" stroke="${PINK}" stroke-width="3.6"/><circle cx="70" cy="66" r="10.4" fill="none" stroke="${PINK}" stroke-width="3.6"/><path d="M60.4 65 H59.6" stroke="${PINK}" stroke-width="3.4"/>
       <path d="M42 60 Q45 57.5 48.5 57.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`});},
     mouth:o=>{if(o<.1)return {d:smile(60,82.5,9)};const W=8+o*12,H=2+o*10.5;return {d:oh(60,80.5,W,H),t:[60,80.5+H,W*.34,H*.3]};}},
@@ -136,8 +135,7 @@ export const CHARS={
       ${mouthParts(id,'#d6336c')}`,
     front:`<path d="M36 60 C34 36 46 24 60 24 C74 24 86 36 84 60 C80 46 72 38 60 36 C48 38 40 46 36 60 Z" fill="${hr}"/>
       <ellipse cx="42" cy="42" rx="6.4" ry="3.8" fill="${GOLD}" transform="rotate(-40 42 42)"/><ellipse cx="78" cy="42" rx="6.4" ry="3.8" fill="${GOLD}" transform="rotate(40 78 42)"/>`,
-    acc:`<circle cx="36" cy="80" r="6" fill="none" stroke="${GOLD}" stroke-width="2.2"/><circle cx="84" cy="80" r="6" fill="none" stroke="${GOLD}" stroke-width="2.2"/>
-      <g class="shades"><clipPath id="${id}st">${[48,72].map(x=>`<path transform="translate(${x} 63)" d="${STAR}"/>`).join('')}</clipPath>
+    acc:`<g class="shades"><clipPath id="${id}st">${[48,72].map(x=>`<path transform="translate(${x} 63)" d="${STAR}"/>`).join('')}</clipPath>
       <path d="M56 62 Q60 60 64 62" fill="none" stroke="${GOLD}" stroke-width="2.4"/>
       ${[48,72].map(x=>`<path transform="translate(${x} 63)" d="${STAR}" fill="${INK}" stroke="${GOLD}" stroke-width="2.4" stroke-linejoin="round"/>`).join('')}
       <g clip-path="url(#${id}st)"><path class="glint" d="M30 80 L40 80 L52 46 L42 46 Z M44 80 L48 80 L60 46 L56 46 Z" fill="#fff" opacity=".85"/></g>
@@ -173,7 +171,7 @@ function stage(svg,C){
   svg.prepend(g);
 }
 export function buildChar(svg,key){
-  const C=CHARS[key]||CHARS.vex,head=svg.dataset.bust==='head',id='c'+Math.random().toString(36).slice(2,8);svg.innerHTML=C.draw(id,head);stage(svg,C);
+  const C=CHARS[key]||CHARS.rio,head=svg.dataset.bust==='head',id='c'+Math.random().toString(36).slice(2,8);svg.innerHTML=C.draw(id,head);stage(svg,C);
   const q=k=>svg.querySelector(k),qa=k=>[...svg.querySelectorAll(k)];
   const eyesEl=qa('.eye').map(e=>({x:+e.dataset.x,y:+e.dataset.y,rx:+e.dataset.rx,ry:+e.dataset.ry,pup:e.querySelector('.pup'),lt:e.querySelector('.lt'),lb:e.querySelector('.lb'),sh:e.querySelector('.sh')}));
   const b={svg,char:C,hd:q('.hd'),eyes:eyesEl,brows:qa('.brow'),mouth:q('.mouth'),mclip:q('.mclip'),tongue:q('.tongue'),teeth:q('.teeth'),arm:q('.arm'),shades:q('.shades'),glint:q('.glint'),spark:q('.spark'),wheat:q('.wheat'),seed:Math.random()*10,sm:0};

@@ -17,7 +17,7 @@ async def main():
         for w, h, tag in ((390, 844, 'phone'), (375, 667, 'se'), (1440, 900, 'desktop')):
             pg = await stage_page(b, w, h); await pg.wait_for_timeout(900)
             # Home: one hero, one button, no old second button
-            c.ok(await pg.inner_text('.hero-h') == 'Hit every note.', f'{tag}: Home says Hit every note.')
+            c.ok(await pg.inner_text('.hero-h') == 'Hit every note', f'{tag}: Home says Hit every note')
             c.ok(await pg.inner_text('#go') == 'Start singing' and await pg.locator('#modes button').count() == 1, f'{tag}: Home has one Start singing button')
             c.ok('Pitch Lock' in await pg.inner_text('#todayCard') and await pg.inner_text('#warmUp') == 'Warm up', f'{tag}: today’s coach drill card with a Warm up button')
             await pg.wait_for_selector('.jump-it'); names = await pg.eval_on_selector_all('.jump-it b', 'e=>e.map(x=>x.textContent)')
