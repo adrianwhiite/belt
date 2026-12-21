@@ -1,5 +1,5 @@
 """The home hero card: a karaoke pitch lane with one original lyric line filling word by word, and one Start singing
-button. Under it: today's coach drill, and Jump back in (the first two starter songs, or the songs you sang last with
+button. Under it: today's coach drill, and Popular to sing for a first-timer (a classic and a modern hit) or Jump back in ( or the songs you sang last with
 your best). No sideways scrolling."""
 import asyncio,sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +26,9 @@ async def main():
         c.ok(not await pg.query_selector('.hs-lyric'),'no caption under the pitch ribbon')
         c.ok(await pg.inner_text('.hero-h')=='Hit every note' and await pg.is_visible('#go'),'a first visit: the headline and one Start singing button')
         await pg.wait_for_selector('.jump-it',timeout=6000)
-        c.ok('Espresso' in await pg.inner_text('#jumpList'),'Jump back in offers the first starter songs')
+        nm=await pg.eval_on_selector_all('.jump-it b','e=>e.map(x=>x.textContent)')
+        c.ok(await pg.inner_text('#homeStrip h3')=='Popular to sing' and await pg.get_attribute('#homeStrip','aria-label')=='Popular to sing','a first-timer sees Popular to sing')
+        c.ok(nm==['Don’t Stop Believin’','Espresso'] and not await pg.query_selector('.jump-it .chip-best'),f'it offers one classic and one modern hit, no Best badge ({nm})')
         c.ok(await pg.evaluate("document.getElementById('home').scrollWidth<=innerWidth"),'no sideways scrolling at 390px')
         sug='Espresso'
         await pg.click('#go');await pg.wait_for_timeout(1500)
@@ -37,6 +39,9 @@ async def main():
         await pg.evaluate("([c,rows])=>{rows[0].created_at=new Date(Date.now()-864e5).toISOString();localStorage.setItem('belt.testChallenge',JSON.stringify(c));localStorage.setItem('belt.perfs',JSON.stringify(rows));}",[CH,ROWS]);await pg.reload();await pg.wait_for_timeout(2000)
         await pg.wait_for_selector('.jump-it .chip-best',timeout=6000)
         c.ok('Espresso' in await pg.inner_text('.jump-it') and 'Best' in await pg.inner_text('.jump-it .chip-best'),'coming back: your last song first, with your best')
+        nm=await pg.eval_on_selector_all('.jump-it b','e=>e.map(x=>x.textContent)')
+        c.ok(await pg.inner_text('#homeStrip h3')=='Jump back in' and await pg.get_attribute('#homeStrip','aria-label')=='Jump back in','coming back: the card says Jump back in')
+        c.ok(len(nm)==2 and nm[1]=='Don’t Stop Believin’' and await pg.locator('.jump-it .chip-best').count()==1,f'one song sung: a classic fills slot two, with no Best badge ({nm})')
         await pg.click('.jump-it');await pg.wait_for_timeout(2500)
         c.ok(await pg.evaluate("document.getElementById('yt').classList.contains('on')"),'tapping it starts the song')
         await pg.close()

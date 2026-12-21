@@ -54,10 +54,26 @@ export async function paintHome(){
   for(const r of [...rows].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))){
     if(picks.length>=2)break;if(seen.has(r.song_id))continue;seen.add(r.song_id);const it=itemFor(r);if(it)picks.push({it,row:best.get(r.song_id)});}
   const st=(S.yt&&S.yt.starters?S.yt.starters():[]).filter(e=>e.yt&&e.yt.ok&&!picks.some(p=>p.it===e));
-  for(const e of st){if(picks.length>=2)break;picks.push({it:e,row:null});}
+  const first=!rows.length; // nobody has sung yet: offer a classic and a modern hit, not "jump back in"
+  const norm=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").trim();
+  const has=(e,g)=>(e.yt&&e.yt.genres||[]).includes(g);
+  const named=(t,a)=>st.find(e=>norm(e.title)===norm(t)&&(!a||norm(e.artist).includes(norm(a))));
+  if(first){
+    const classic=named('Don’t Stop Believin’','Journey')||st.find(e=>has(e,'Classics'));
+    const modern=named('Espresso','Sabrina')||st.find(e=>has(e,'New hits')&&e!==classic);
+    for(const e of [classic,modern])if(e)picks.push({it:e,row:null});
+    for(const e of st){if(picks.length>=2)break;if(!picks.some(p=>p.it===e))picks.push({it:e,row:null});}
+  }else if(picks.length===1){
+    // one song sung so far: pair it with a classic if it's a new hit, a new hit otherwise
+    const want=has(picks[0].it,'New hits')?'Classics':'New hits';
+    const e=st.find(x=>has(x,want))||st[0];if(e)picks.push({it:e,row:null});
+  }
+  for(const e of st){if(picks.length>=2)break;if(!picks.some(p=>p.it===e))picks.push({it:e,row:null});}
   // the song list may still be arriving: look again shortly
   if(picks.length<2&&tries++<6)setTimeout(()=>{if(me===painting)paintHome();},900);
-  const list=$('jumpList');$('homeStrip').hidden=!picks.length;
+  const head=first?'Popular to sing':'Jump back in',strip=$('homeStrip');
+  strip.setAttribute('aria-label',head);const h3=strip.querySelector('h3');if(h3)h3.textContent=head;
+  const list=$('jumpList');strip.hidden=!picks.length;
   list.innerHTML=picks.map(({it,row},i)=>`<button class="jump-it" type="button" data-i="${i}"><span class="jump-art">${poster(it)}</span><span class="jump-t"><b>${esc(it.title||'')}</b><small>${esc(it.artist||'')}</small></span>${row&&row.score!=null?`<span class="chip-best">Best ${Math.round(row.score)}</span>`:''}</button>`).join('');
   list.onclick=e=>{const b=e.target.closest('.jump-it');if(b)singItem(picks[+b.dataset.i].it);};
 }
