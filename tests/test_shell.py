@@ -21,7 +21,7 @@ async def main():
             c.ok(await pg.inner_text('#go') == 'Start singing' and await pg.locator('#modes button').count() == 1, f'{tag}: Home has one Start singing button')
             c.ok('Pitch Lock' in await pg.inner_text('#todayCard') and await pg.inner_text('#warmUp') == 'Warm up', f'{tag}: today’s coach drill card with a Warm up button')
             await pg.wait_for_selector('.jump-it'); names = await pg.eval_on_selector_all('.jump-it b', 'e=>e.map(x=>x.textContent)')
-            c.ok(names[:2] == ['Espresso', 'Pink Pony Club'], f'{tag}: Jump back in offers the first two starter songs ({names})')
+            c.ok(names[:2] == ['Don’t Stop Believin’', 'Espresso'], f'{tag}: a first-timer gets Popular to sing: a classic and a modern hit ({names})')
             c.ok(await pg.is_visible('#abMark') and await pg.is_visible('#abGear') and await pg.is_visible('#homeMe'), f'{tag}: the top bar has the wordmark, profile and settings')
             tabs = await pg.eval_on_selector('#tabs', "e=>({pos:getComputedStyle(e).position,top:e.getBoundingClientRect().top,h:innerHeight})")
             c.ok((tabs['top'] > tabs['h'] / 2) if w < 900 else (tabs['top'] < 80), f'{tag}: the tabs sit {"along the bottom" if w < 900 else "in the top bar"}')
