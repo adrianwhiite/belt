@@ -11,7 +11,7 @@ async def main():
     srv=serve();c=Check('demo')
     async with async_playwright() as pw:
         b=await browser(pw,mic=True)
-        pg=await page(b);await pg.goto(BASE+'/');await pg.evaluate("localStorage.clear();indexedDB.deleteDatabase('belt')");await pg.reload();await pg.wait_for_timeout(1500)
+        pg=await page(b);await pg.goto(BASE+'/');await pg.evaluate("localStorage.clear();localStorage.setItem('belt.entered','1');indexedDB.deleteDatabase('belt')");await pg.reload();await pg.wait_for_timeout(1500)
         c.ok(await pg.evaluate(VIS,'#hdemo'),'phone: the pitch ribbon sits in the hero card')
         c.ok(await pg.evaluate("belt.humming"),'the bars hum while home is on screen')
         px=lambda t:pg.evaluate(f"(()=>{{belt.demoAt({t});const c=document.querySelector('#hdemo canvas'),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;let n=0,s=0;for(let i=3;i<d.length;i+=16){{if(d[i]>0){{n++;s+=i%997;}}}}return [n,s]}})()")
