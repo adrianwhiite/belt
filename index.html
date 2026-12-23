@@ -35,29 +35,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/tokens.css?v=eb1c441278">
-<link rel="stylesheet" href="/css/app.css?v=f587b2872f">
+<link rel="stylesheet" href="/css/app.css?v=46414d333e">
 <script>
 // Decide at once, before anything paints, whether this visit gets the front door (so Home never flashes first).
 // Only a first visit gets it: not entered or welcomed before, no takes here, no saved sign-in, not a shared or special link.
 (function(){try{var d=document.documentElement,L=localStorage,g=function(k){return L.getItem('belt.'+k)},p=[],t=0,k;
   try{p=JSON.parse(g('perfs')||'[]')||[]}catch(e){}
   for(k in L)if(/^sb-.*-auth-token$/.test(k))t=1;
-  if(g('entered')!=='1'&&g('welcomed')!=='1'&&!p.length&&!t&&!/[?&](tv|mic|room|party|join|screen|c|v|from|tester)(=|&|$)/.test(location.search))d.classList.add('splashing')}catch(e){}})();
+  if(L.getItem('belt_seen_splash_v1')!=='1'&&g('entered')!=='1'&&g('welcomed')!=='1'&&!p.length&&!t&&!/[?&](tv|mic|room|party|join|screen|c|v|from|tester)(=|&|$)/.test(location.search))d.classList.add('splashing')}catch(e){}})();
 </script>
 </head>
 <body>
 
 <section id="splash" aria-label="Welcome to Belt">
-  <canvas class="sp-lane" id="spLane" aria-hidden="true"></canvas>
   <div class="sp-main">
-    <div class="sp-medal" aria-hidden="true"><svg class="belter" id="spRio" data-genre="rio" viewBox="0 -4 120 140"></svg></div>
     <div class="sp-mark wordmark" data-wordmark></div>
-    <h1 class="sp-h"><span>Sing any song</span><span>Hit <b>every note</b></span></h1>
-    <p class="sp-sub">Live pitch coaching right in your browser</p>
+    <h1 class="sp-h">Sing any song on pitch</h1>
+    <canvas class="sp-lane" id="spLane" aria-hidden="true"></canvas>
   </div>
   <div class="sp-cta">
-    <button class="btn-primary" id="splashTry" type="button">Try a song free</button>
-    <button class="btn-ghost" id="splashAuth" type="button">Log in or sign up</button>
+    <button class="btn-primary" id="splashTry" type="button">Get started</button>
+    <button class="btn-ghost" id="splashAuth" type="button">Log in</button>
   </div>
 </section>
 
@@ -714,7 +712,7 @@
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/shell.js": "/js/shell.js?v=fd899bc658",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
-  "/js/splash.js": "/js/splash.js?v=6b492d100e",
+  "/js/splash.js": "/js/splash.js?v=a6119606c2",
   "/js/stage.js": "/js/stage.js?v=32c0bb29a7",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/streak.js": "/js/streak.js?v=729d4521c7",

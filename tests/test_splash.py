@@ -1,5 +1,5 @@
-"""The front door: a first-time, signed-out visitor lands on the Splash (Rio, the wordmark, one line, two buttons) instead of Home.
-Try a song free goes to Home for good; Log in or sign up opens the sign-in sheet above it; returning visitors and shared links skip it.
+"""The front door: a first-time, signed-out visitor lands on the Splash (the wordmark, one line, a pitch lane, two buttons) instead of Home.
+Get started goes to Home for good; Log in opens the sign-in sheet above it; returning visitors and shared links skip it.
 Phone and desktop, no sideways scroll. Never touches real Google."""
 import asyncio, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,9 +22,9 @@ async def main():
         for w, h, tag in ((390, 844, 'phone'), (1440, 900, 'desktop')):
             pg = await cold(b, w, h)
             c.ok(await pg.evaluate(SHOWN, 'splash'), f'{tag}: a first visit lands on the front door')
-            c.ok((await pg.inner_text('.sp-h')).split() == 'Sing any song Hit every note'.split(), f'{tag}: it says Sing any song, Hit every note')
-            c.ok(await pg.evaluate(SHOWN, 'spRio') and await pg.evaluate(SHOWN, 'spLane') and await pg.locator('#splash .sp-mark svg').count() == 1, f'{tag}: Rio, the pitch ribbon and the belt wordmark are there')
-            c.ok(await pg.inner_text('#splashTry') == 'Try a song free' and await pg.inner_text('#splashAuth') == 'Log in or sign up', f'{tag}: two buttons, Try a song free and Log in or sign up')
+            c.ok((await pg.inner_text('.sp-h')) == 'Sing any song on pitch', f'{tag}: it says Sing any song on pitch')
+            c.ok(not await pg.evaluate("!!document.getElementById('spRio')") and await pg.evaluate(SHOWN, 'spLane') and await pg.locator('#splash .sp-mark svg').count() == 1, f'{tag}: the pitch lane and the belt wordmark are there, and no Rio')
+            c.ok(await pg.inner_text('#splashTry') == 'Get started' and await pg.inner_text('#splashAuth') == 'Log in', f'{tag}: two buttons, Get started and Log in')
             c.ok(not await pg.is_visible('#appbar') and not await pg.is_visible('#tabs'), f'{tag}: no top bar or tabs behind it')
             c.ok(await pg.evaluate(NOSIDE), f'{tag}: nothing scrolls sideways')
             r = await pg.evaluate("()=>{const s=document.getElementById('splash').getBoundingClientRect();return [s.width,s.height,innerWidth,innerHeight]}")
@@ -35,16 +35,17 @@ async def main():
             await shot(pg, f'splash_{tag}')
             # log in: the sign-in sheet opens above the splash; Not now leaves us here
             await pg.click('#splashAuth'); await pg.wait_for_timeout(600)
-            c.ok(await pg.evaluate("document.getElementById('authSheet').classList.contains('on')") and await pg.evaluate(TOP), f'{tag}: Log in or sign up opens the sign-in sheet above the splash')
+            c.ok(await pg.evaluate("document.getElementById('authSheet').classList.contains('on')") and await pg.evaluate(TOP), f'{tag}: Log in opens the sign-in sheet above the splash')
             await shot(pg, f'splash_{tag}_auth')
             await pg.evaluate("document.getElementById('scrim').click()"); await pg.wait_for_timeout(500)
             c.ok(not await pg.evaluate("document.getElementById('authSheet').classList.contains('on')") and await pg.evaluate(SHOWN, 'splash'), f'{tag}: closing it stays on the front door')
             # try a song: Home, for good
             await pg.click('#splashTry'); await pg.wait_for_timeout(900)
-            c.ok(not await pg.evaluate(SHOWN, 'splash') and await pg.is_visible('#go') and await pg.is_visible('#appbar'), f'{tag}: Try a song free lands on Home with the bars back')
+            c.ok(not await pg.evaluate(SHOWN, 'splash') and await pg.is_visible('#go') and await pg.is_visible('#appbar'), f'{tag}: Get started lands on Home with the bars back')
             c.ok(await pg.evaluate("localStorage.getItem('belt.entered')=='1'&&localStorage.getItem('belt.welcomed')=='1'"), f'{tag}: it remembers you came in, so no welcome card follows')
             await pg.reload(); await pg.wait_for_timeout(700)
             c.ok(not await pg.evaluate(SHOWN, 'splash') and await pg.is_visible('#go'), f'{tag}: after a reload it stays on Home')
+            c.ok(await pg.evaluate("localStorage.getItem('belt_seen_splash_v1')=='1'"), f'{tag}: it remembers the front door was seen')
             c.ok(not pg.errs, f'{tag}: no page errors {pg.errs[:2]}')
             await pg.close()
         # signing in from the splash counts as entering

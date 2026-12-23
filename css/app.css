@@ -517,7 +517,7 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
   background:linear-gradient(160deg,#3a2a66,#241a40 60%) padding-box,linear-gradient(135deg,var(--pink),var(--violet) 45%,var(--sky)) border-box;border:1.5px solid transparent;box-shadow:0 18px 50px -20px rgba(155,138,255,.7)}
 .p-tk-l{position:relative;display:grid;gap:6px;justify-items:start;min-width:0}
 .p-tk-l small{font-size:13px;font-weight:700;color:var(--muted)}
-.p-tk-l b{font-size:clamp(30px,9vw,40px);font-weight:800;letter-spacing:.1em;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#fff,#ffd6e4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(255,93,143,.45))}
+.p-tk-l b{font-size:clamp(30px,9vw,40px);font-weight:800;letter-spacing:.1em;line-height:1;font-variant-numeric:tabular-nums;color:#FBF9FF}
 .p-chip{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(251,249,255,.12);color:#e6e0ff}
 .p-inv{min-height:44px;width:auto;padding:0 18px;font-size:15px;font-weight:800;margin-top:6px}
 .p-qr{position:relative;display:grid;gap:6px;justify-items:center}
@@ -573,7 +573,7 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 .p-song{font-size:17px;font-weight:800;color:#f1edff}.p-song span{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-top:2px}
 .p-sub{font-size:15px;font-weight:600;color:#d9d3f0}
 .p-pts{font-size:18px;font-weight:700;color:#f1edff}
-.p-pts b{display:block;font-size:64px;font-weight:800;letter-spacing:-.05em;line-height:1;background:linear-gradient(180deg,#fff3c4,var(--gold) 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,176,32,.5))}
+.p-pts b{display:block;font-size:64px;font-weight:800;letter-spacing:-.05em;line-height:1;color:#FBF9FF}
 .p-stage .p-line{min-height:44px;margin-top:8px;font-size:18px;font-weight:800;line-height:1.25;text-wrap:balance}
 .p-stage .p-score{font-size:48px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:var(--song);text-shadow:0 0 24px color-mix(in srgb,var(--song) 60%,transparent)}
 .p-stage .btn{margin-top:12px}
@@ -1352,7 +1352,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   #home .bar0 .kicker{visibility:hidden}
   #home .mark{font-size:180px;margin-top:0}
   #home .home-line{display:block;font-size:44px;font-weight:800;letter-spacing:-.035em;line-height:1.05;margin-top:16px;
-    background:linear-gradient(90deg,#fff 0%,#ffd6e4 60%,#ffd27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+    color:#FBF9FF}
   /* the bars become part of the logo: a slim, dancing strip under the name instead of a second big graphic */
   #home .meter{display:none}
   /* the demo sits under the name, sized to the screen so Start singing never drops below the fold */
@@ -2065,7 +2065,7 @@ body[data-tab]:not([data-tab=""]) :is(#home,#pick,#coach,#party){padding-top:cal
 /* Home */
 .hero-card{position:relative;overflow:hidden;border-radius:26px;padding:22px 20px 20px;background:linear-gradient(160deg,rgba(255,107,139,.2),rgba(155,138,255,.1) 55%,rgba(255,184,77,.08)),var(--surface-1);box-shadow:inset 0 0 0 1px var(--line-strong),0 24px 50px -30px rgba(0,0,0,.8)}
 .hero-h{font:800 44px/.98 var(--display);letter-spacing:-.045em;text-wrap:balance}
-.hero-h span{background:linear-gradient(95deg,var(--gold),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-h span{color:#FBF9FF}
 .hero-sub{font:600 16.5px/1.35 var(--sans);color:rgba(251,249,255,.78);margin:10px 0 0;max-width:30ch}
 .hero-lane{position:relative;display:block;height:104px;margin:14px -8px 12px;pointer-events:none}
 .hero-card .modes{margin:0}
@@ -2280,36 +2280,23 @@ body[data-tab=songs]:not([data-tab=""]):not(.drill-open) .toast{bottom:calc(env(
 #party #partyBody{padding-top:10px}
 
 /* ======================================================================================================
-   Splash: the front door for a first visit. Full-bleed stage, Rio in a glowing medallion, the wordmark, one line,
+   Splash: the front door for a first visit. Flat stage indigo and space: the wordmark, one line, a small pitch lane,
    two buttons. Sits above the top bar and tabs (z 20) and below the sheets (z 31), so the sign-in sheet opens on top of it.
    ====================================================================================================== */
 #splash{display:none}
 html.splashing #splash{display:flex}
 html.splashing .appbar,html.splashing .tabs{display:none!important}
-#splash{position:fixed;inset:0;z-index:25;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;color:#fbf9ff;
-  padding:calc(env(safe-area-inset-top) + 20px) 22px calc(env(safe-area-inset-bottom) + 28px);transition:opacity .38s ease,transform .38s ease;
-  background:radial-gradient(80% 50% at 50% 30%,rgba(255,107,139,.30),transparent 70%),radial-gradient(60% 40% at 88% 78%,rgba(255,184,77,.20),transparent 70%),radial-gradient(70% 45% at 8% 70%,rgba(155,138,255,.26),transparent 70%),#131124}
+#splash{position:fixed;inset:0;z-index:25;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;color:#fbf9ff;background:#131124;
+  padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 28px);transition:opacity .38s ease,transform .38s ease}
 #splash.out{opacity:0;transform:scale(1.03);pointer-events:none}
-.sp-lane{position:absolute;left:0;right:0;top:62%;width:100%;height:20%;opacity:.3;pointer-events:none;z-index:0}
-.sp-main,.sp-cta{position:relative;z-index:1;width:100%;max-width:440px}
-.sp-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;min-height:0}
-.sp-medal{position:relative;width:min(44vw,184px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.22),rgba(255,255,255,.05) 62%,transparent 64%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
-/* the glow is a round gradient, not a wide box-shadow, so it never shows a square edge */
-.sp-medal::before{content:'';position:absolute;left:50%;top:50%;width:190%;aspect-ratio:1;margin:-95% 0 0 -95%;border-radius:50%;pointer-events:none;z-index:-1;
-  background:radial-gradient(circle,rgba(255,107,139,.40) 0,rgba(155,138,255,.22) 36%,transparent 70%);animation:spGlow 4s ease-in-out infinite}
-.sp-medal svg{width:82%;height:82%;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))}
-@keyframes spGlow{50%{opacity:.78;transform:scale(1.08)}}
-.sp-mark{font-size:76px;margin-top:4px}
-.sp-h{font:800 34px/1 var(--display);letter-spacing:-.04em;width:100%;max-width:none}
-.sp-h span{display:block;white-space:nowrap}
-.sp-h b{display:inline;font:inherit;background:linear-gradient(95deg,var(--gold),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sp-sub{font-size:16px;font-weight:600;color:rgba(251,249,255,.68)}
-.sp-cta{display:flex;flex-direction:column;gap:14px;flex:none}
-#splash .btn-primary{color:#1A1630}
-#splash .btn-ghost{background:rgba(251,249,255,.07);color:#fbf9ff;border-color:rgba(251,249,255,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sp-main{flex:1;min-height:0;width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.sp-mark{font-size:76px}
+.sp-h{font:800 22px/1.15 var(--display);letter-spacing:-.02em;color:#fbf9ff}
+.sp-lane{display:block;width:100%;height:150px;margin-top:28px;pointer-events:none}
+.sp-cta{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px;flex:none}
+#splash .btn-primary{background:var(--pink);color:#1A1630;box-shadow:none}
+#splash .btn-ghost{background:transparent;color:#fbf9ff;border:1.5px solid rgba(251,249,255,.3)}
 #splash :focus-visible{outline:3px solid #fbf9ff;outline-offset:3px}
-@media (max-height:700px){.sp-medal{width:112px}.sp-mark{font-size:60px}.sp-h{font-size:28px}.sp-main{gap:10px}}
-@media (min-width:900px){.sp-medal{width:210px}.sp-mark{font-size:92px}.sp-h{font-size:48px}.sp-sub{font-size:18px}.sp-main,.sp-cta{max-width:460px}.sp-lane{top:66%;height:22%}
-  #splash{justify-content:center;gap:36px}.sp-main{flex:0 0 auto}}
-@media (prefers-reduced-motion:reduce){.sp-medal::before{animation:none}#splash{transition:none}}
+@media (max-height:700px){.sp-mark{font-size:60px}.sp-lane{height:110px;margin-top:14px}.sp-h{font-size:20px}}
+@media (min-width:900px){.sp-mark{font-size:92px}.sp-h{font-size:26px}.sp-lane{height:170px}#splash{justify-content:center;gap:40px}.sp-main{flex:0 0 auto}}
+@media (prefers-reduced-motion:reduce){#splash{transition:none}}
