@@ -24,7 +24,7 @@ async def main():
             c.ok(await pg.evaluate(SHOWN, 'splash'), f'{tag}: a first visit lands on the front door')
             c.ok((await pg.inner_text('.sp-h')) == 'Sing any song on pitch', f'{tag}: it says Sing any song on pitch')
             c.ok(not await pg.evaluate("!!document.getElementById('spRio')") and await pg.evaluate(SHOWN, 'spLane') and await pg.locator('#splash .sp-mark svg').count() == 1, f'{tag}: the pitch lane and the belt wordmark are there, and no Rio')
-            c.ok(await pg.locator('#spWall svg.poster').count() == 36 and (await pg.inner_text('#spLyric')).strip() != '' and 'ON PITCH' in await pg.inner_text('.sp-on'), f'{tag}: a wall of song posters and a live card with a lyric line and ON PITCH')
+            c.ok(await pg.locator('#spWall svg.poster').count() == 60 and (await pg.inner_text('#spLyric')).strip() != '' and 'ON PITCH' in await pg.inner_text('.sp-on'), f'{tag}: a wall of song posters and a live card with a lyric line and ON PITCH')
             c.ok(await pg.evaluate("()=>{const r=document.getElementById('splashTry').getBoundingClientRect(),q=document.getElementById('splashAuth').getBoundingClientRect(),k=document.querySelector('.sp-card').getBoundingClientRect();return r.bottom<=innerHeight&&q.bottom<=innerHeight&&k.top>=0&&document.getElementById('splash').scrollHeight<=innerHeight+1}"), f'{tag}: card and buttons fit, nothing clipped, no scroll')
             c.ok(await pg.inner_text('#splashTry') == 'Get started' and await pg.inner_text('#splashAuth') == 'Log in', f'{tag}: two buttons, Get started and Log in')
             c.ok(not await pg.is_visible('#appbar') and not await pg.is_visible('#tabs'), f'{tag}: no top bar or tabs behind it')

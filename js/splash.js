@@ -20,9 +20,9 @@ const SONGS=[['Espresso','Sabrina Carpenter'],['Pink Pony Club','Chappell Roan']
 const STILL=2.5; // mid-phrase, a note lit: the calm frame for reduced motion
 let lane=null,lastKey='';
 function build(){
-  const one=SONGS.map(([title,artist])=>`<div class="sp-p">${poster({title,artist})}</div>`).join('');
+  // 20 tiles a copy (12 songs, then the first 8 again) so a copy is whole rows at 4 columns and at 5
+  const one=Array.from({length:20},(_,i)=>SONGS[i%12]).map(([title,artist])=>`<div class="sp-p">${poster({title,artist})}</div>`).join('');
   $('spWall').innerHTML=one+one+one; // three copies, so the drift loops without a seam
-  $('spArt').innerHTML=poster({title:'Espresso',artist:'Sabrina Carpenter'});
   lane=pitchLane($('spLane'),{edge:true,floor:.8});
 }
 function paint(t){
