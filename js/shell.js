@@ -3,7 +3,7 @@
 import {S} from './state.js';
 import {$,esc,pref,reduceMotion,setPref} from './util.js';
 import {show} from './audio.js';
-import {openPicker,openWelcome,paintMe,paintTonight,poseBelter,singItem,stopPreview,wash} from './picker.js';
+import {openPicker,openWelcome,paintMe,paintTonight,singItem,stopPreview,wash} from './picker.js';
 import {openParty} from './party.js';
 import {openMine} from './account.js';
 import {streakNow} from './profile.js';
@@ -65,7 +65,7 @@ function paintCoachTab(){
   const last=S.coachLast,sk=PATH.map(([n,d,live],i)=>`<li class="path-it${live?' live':''}"><span class="path-n">${live&&played()?tick:i+1}</span><span class="path-t"><b>${esc(n)}</b><small>${esc(d)}</small></span>${live?'<button class="pill-warm" data-drill="1" type="button">Start</button>':`<span class="soon">${lockIc}Coming soon</span>`}</li>`).join('');
   $('coachBody').innerHTML=`
     <article class="upnext">
-      <div class="un-art" aria-hidden="true"><svg class="belter" id="coachBelter" data-me="1" data-mic="none" viewBox="0 -4 120 140"></svg></div>
+      <div class="un-art" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12 18 6"/></svg></div>
       <div class="un-main"><span class="today-kick">Up next</span><h2>Pitch Lock</h2><p>45 sec · Warm-up</p>
         <button class="btn-primary" id="coachStart" type="button">Start drill</button></div>
     </article>
@@ -79,10 +79,4 @@ function paintCoachTab(){
     const id=String(last.song||''),yid=id.startsWith('yt:')?id.slice(3):'',pool=S.yt?[...S.yt.saved(),...S.yt.starters()]:[];
     const it=pool.find(e=>e.yt&&e.yt.id===yid);if(it)singItem(it);else wash(lg,()=>openPicker());};
 }
-// the Belter on the Up next card nods along, like on the profile
-function idle(t){
-  if($('coach').classList.contains('on')){const s=$('coachBelter');if(s&&s._b&&!reduceMotion)poseBelter(s._b,Math.max(0,Math.sin(t/420))*.5,Math.max(0,Math.sin(t/1500)),t);}
-  requestAnimationFrame(idle);
-}
-requestAnimationFrame(idle);
 paintBar('home');
