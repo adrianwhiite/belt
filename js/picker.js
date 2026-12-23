@@ -211,12 +211,10 @@ function matchScore(c,q){
   }
   return sc;
 }
-let query='',welT=0;
+let query='';
 export function renderWheel(keep){
   const raw=$('q').value.trim(),link=S.yt&&S.yt.linkItem(raw);
   const own=mine(),st=starterSongs(),first=!own.length,all=[...own,...st]; // the starter songs always stay, after yours
-  // first visit: say hello once
-  if(first&&pref('welcomed','0')!=='1'&&$('pick').classList.contains('on')&&!welT)welT=setTimeout(()=>{welT=0;if($('pick').classList.contains('on')&&!mine().length)openWelcome();},450);
   // nothing here at all (no shelf either, say offline on a first visit): an empty stage that says how to fill it
   const empty=!all.length&&!link;$('pick').classList.toggle('no-songs',empty);$('pick').classList.toggle('shelf',first&&!empty);
   if(empty){drum.innerHTML='';wheel.innerHTML='';rows=[];focusIdx=-1;VIEW=[];paintPreview(null);return;}
@@ -433,7 +431,7 @@ export function paintAuth(){const inn=!!S.user;$('homeSignIn').hidden=inn||!S.sb
 // the record and its glow hang off the right edge on purpose; never let that scroll the picker sideways
 $('pick').addEventListener('scroll',e=>{if(e.target.scrollLeft)e.target.scrollLeft=0;});
 
-// First visit: a short welcome that says how Belt works. It comes back from "How does Belt work?".
+// A short card that says how Belt works. Only opens from "How does Belt work?".
 let welFrom=null;
 export function openWelcome(){
   const w=$('welcome');if(!w.hidden)return;
@@ -444,7 +442,7 @@ export function closeWelcome(then){
   const w=$('welcome');if(w.hidden)return;setPref('welcomed','1');w.classList.remove('on');
   setTimeout(()=>{w.hidden=true;if(then)then();else if(welFrom&&welFrom.focus)welFrom.focus();},reduceMotion?0:220);
 }
-$('welGo').onclick=()=>closeWelcome(()=>{if(!starterSongs().length&&S.yt)S.yt.openAdd();else $('pickGo').focus({preventScroll:true});});
+$('welGo').onclick=()=>closeWelcome();
 $('welLater').onclick=()=>closeWelcome(()=>S.yt&&S.yt.openAdd());
 $('emptyHow').onclick=openWelcome;
 $('welcome').addEventListener('click',e=>{if(e.target.id==='welcome')closeWelcome();});

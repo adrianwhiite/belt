@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/tokens.css?v=eb1c441278">
-<link rel="stylesheet" href="/css/app.css?v=707ec8304e">
+<link rel="stylesheet" href="/css/app.css?v=511cac2ee7">
 <script>
 // Decide at once, before anything paints, whether this visit gets the front door (so Home never flashes first).
 // Only a first visit gets it: not entered or welcomed before, no takes here, no saved sign-in, not a shared or special link.
@@ -549,18 +549,14 @@
 
 <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welT" aria-describedby="welSub" hidden>
   <div class="wel-card">
-    <div class="wel-hero" aria-hidden="true">
-      <i class="wel-spark s1"></i><i class="wel-spark s2"></i><i class="wel-spark s3"></i><i class="wel-note n1">♪</i><i class="wel-note n2">♫</i>
-      <span class="wel-me"><svg class="belter" data-me="1" viewBox="0 -4 120 140"></svg></span>
-    </div>
-    <h3 id="welT">Welcome to Belt</h3>
-    <p class="wel-sub" id="welSub">Karaoke anywhere. Here’s how it works.</p>
+    <h3 id="welT">How Belt works</h3>
+    <p class="wel-sub" id="welSub">Three steps, no experience needed.</p>
     <ol class="wel-steps">
-      <li style="--c:#ff5d8f"><span class="wel-n" aria-hidden="true">1</span><div><b>Pick a song</b><small>Start with one of ours, or add your own: a YouTube link, or a song from your phone (MP3, M4A, WAV or AAC).</small></div></li>
-      <li style="--c:#ffb547"><span class="wel-n" aria-hidden="true">2</span><div><b>Sing along</b><small>The words scroll by and Belt listens. No experience needed.</small></div></li>
-      <li style="--c:#3ddc97"><span class="wel-n" aria-hidden="true">3</span><div><b>See how you did</b><small>Get your score and hear yourself back. Your songs stay saved here for next time.</small></div></li>
+      <li><span class="wel-n" aria-hidden="true">1</span><div><b>Pick a song</b><small>Start with one of ours, or add your own: a YouTube link, or a song from your phone (MP3, M4A, WAV or AAC).</small></div></li>
+      <li><span class="wel-n" aria-hidden="true">2</span><div><b>Sing along</b><small>The words scroll by and Belt listens. No experience needed.</small></div></li>
+      <li><span class="wel-n" aria-hidden="true">3</span><div><b>See how you did</b><small>Get your score and hear yourself back. Your songs stay saved here for next time.</small></div></li>
     </ol>
-    <button class="btn ink wel-go" id="welGo">Let’s Belt!</button>
+    <button class="btn-primary wel-go" id="welGo">Got it</button>
     <button class="text-btn" id="welLater">Add my own song</button>
   </div>
 </div>
@@ -710,7 +706,7 @@
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
   "/js/party.js": "/js/party.js?v=0254c430a5",
-  "/js/picker.js": "/js/picker.js?v=b367589c5b",
+  "/js/picker.js": "/js/picker.js?v=7e8f78e730",
   "/js/pitch-worker.js": "/js/pitch-worker.js?v=a5b1529518",
   "/js/posters.js": "/js/posters.js?v=3257292a68",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
@@ -719,7 +715,7 @@
   "/js/results.js": "/js/results.js?v=39ec5037b7",
   "/js/reveal.js": "/js/reveal.js?v=1908197aaf",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
-  "/js/shell.js": "/js/shell.js?v=fd899bc658",
+  "/js/shell.js": "/js/shell.js?v=4372bb7c32",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
   "/js/splash.js": "/js/splash.js?v=44756f9284",
   "/js/stage.js": "/js/stage.js?v=32c0bb29a7",
@@ -744,6 +740,6 @@
   "/js/coach/yin.js": "/js/coach/yin.js?v=3742ae5bd9"
  }
 }</script>
-<script type="module" src="/js/main.js?v=8e953c9b6d"></script>
+<script type="module" src="/js/main.js?v=65478f7134"></script>
 </body>
 </html>
