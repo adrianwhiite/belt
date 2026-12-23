@@ -2284,19 +2284,45 @@ body[data-tab=songs]:not([data-tab=""]):not(.drill-open) .toast{bottom:calc(env(
    two buttons. Sits above the top bar and tabs (z 20) and below the sheets (z 31), so the sign-in sheet opens on top of it.
    ====================================================================================================== */
 #splash{display:none}
-html.splashing #splash{display:flex}
+html.splashing #splash{display:grid}
 html.splashing .appbar,html.splashing .tabs{display:none!important}
-#splash{position:fixed;inset:0;z-index:25;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;color:#fbf9ff;background:#131124;
-  padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 28px);transition:opacity .38s ease,transform .38s ease}
+/* phone: about 58% stage window over 42% wordmark and buttons; desktop: stage left, lockup right */
+#splash{position:fixed;inset:0;z-index:25;grid-template-rows:58fr 42fr;overflow:hidden;color:#fbf9ff;background:#131124;transition:opacity .38s ease,transform .38s ease}
 #splash.out{opacity:0;transform:scale(1.03);pointer-events:none}
-.sp-main{flex:1;min-height:0;width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
-.sp-mark{font-size:76px}
-.sp-h{font:800 22px/1.15 var(--display);letter-spacing:-.02em;color:#fbf9ff}
-.sp-lane{display:block;width:100%;height:150px;margin-top:28px;pointer-events:none}
-.sp-cta{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px;flex:none}
-#splash .btn-primary{background:var(--pink);color:#1A1630;box-shadow:none}
-#splash .btn-ghost{background:transparent;color:#fbf9ff;border:1.5px solid rgba(251,249,255,.3)}
+.sp-stage{grid-row:1;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 16px 6px}
+.sp-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(19,17,36,.35) 0,rgba(19,17,36,0) 30%,rgba(19,17,36,.55) 62%,#131124 100%)}
+.sp-tilt{position:absolute;inset:-25%;transform:rotate(-6deg);opacity:.55}
+.sp-wall{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-bottom:12px;animation:spDrift 45s linear infinite}
+.sp-wall .sp-p{aspect-ratio:1;border-radius:22%;overflow:hidden}
+@keyframes spDrift{to{transform:translateY(-33.3333%)}}
+html:not(.splashing) .sp-wall{animation-play-state:paused}
+.sp-card{position:relative;z-index:1;width:100%;max-width:420px;padding:12px 14px 14px;border-radius:20px;background:rgba(29,26,51,.94);border:1px solid rgba(251,249,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.sp-top{display:flex;align-items:center;gap:10px}
+.sp-art{flex:none;width:40px;height:40px;border-radius:10px;overflow:hidden}
+.sp-song{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.sp-song b{font:800 15px/1.1 var(--display);letter-spacing:-.02em}
+.sp-song small{font:600 13px/1.1 var(--sans);color:var(--muted,#b9b3d6)}
+.sp-on{flex:none;display:flex;align-items:center;gap:6px;font:800 13px/1 var(--sans);letter-spacing:.06em;color:#2EE59D}
+.sp-on i{width:8px;height:8px;border-radius:50%;background:#2EE59D}
+.sp-lane{display:block;width:100%;height:104px;margin-top:6px;pointer-events:none}
+.sp-lyric{margin:2px 0 0;min-height:22px;text-align:center;font:800 17px/1.2 var(--display);letter-spacing:-.02em;color:rgba(251,249,255,.4)}
+.sp-lyric .on{color:#fbf9ff}
+.sp-lock{grid-row:2;width:100%;max-width:520px;margin:0 auto;padding:8px 22px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+.sp-id{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left}
+.sp-mark{font-size:44px}
+.sp-h{font:800 22px/1.1 var(--display);letter-spacing:-.03em;color:#fbf9ff}
+.sp-cta{display:flex;flex-direction:column;gap:12px}
+#splash .btn-primary,#splash .btn-ghost{border-radius:99px}
+#splash .btn-primary{background:#fbf9ff;color:#131124}
+#splash .btn-ghost{background:transparent;color:#fbf9ff;border:1.25px solid rgba(251,249,255,.28);box-shadow:none}
 #splash :focus-visible{outline:3px solid #fbf9ff;outline-offset:3px}
-@media (max-height:700px){.sp-mark{font-size:60px}.sp-lane{height:110px;margin-top:14px}.sp-h{font-size:20px}}
-@media (min-width:900px){.sp-mark{font-size:92px}.sp-h{font-size:26px}.sp-lane{height:170px}#splash{justify-content:center;gap:40px}.sp-main{flex:0 0 auto}}
-@media (prefers-reduced-motion:reduce){#splash{transition:none}}
+@media (max-height:700px){.sp-mark{font-size:38px}.sp-h{font-size:20px}.sp-lock{gap:14px;padding-top:4px}.sp-id{gap:4px}.sp-cta{gap:10px}#splash .btn-primary,#splash .btn-ghost{min-height:50px}.sp-lane{height:84px}.sp-card{padding:10px 12px 12px}}
+@media (min-width:900px){
+  html.splashing #splash{grid-template-columns:55fr 45fr;grid-template-rows:1fr}
+  .sp-stage{grid-row:1;grid-column:1;align-items:center;padding:24px 32px}
+  .sp-stage::after{background:linear-gradient(90deg,rgba(19,17,36,.3) 0,rgba(19,17,36,0) 25%,rgba(19,17,36,.6) 70%,#131124 100%)}
+  .sp-card{max-width:460px}.sp-lane{height:130px}
+  .sp-lock{grid-row:1;grid-column:2;align-self:center;max-width:420px;padding:0 32px;gap:36px;margin:0 auto}
+  .sp-mark{font-size:52px}.sp-h{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){#splash{transition:none}.sp-wall{animation:none}}

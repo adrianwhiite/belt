@@ -73,7 +73,7 @@ export function authFor(kind){
   $('authSub').textContent=kind==='own'?'Belt uses your account to take out the vocals and sync every word.':kind==='hello'?'Save your takes and add your own songs. You can also just start singing.':'Sign in once and your saved takes will be here next time.';
   openAuth();
 }
-function openAuth(){$('scrim').classList.add('on');$('authSheet').classList.add('on');$('google').focus();googleButton();}
+function openAuth(){$('scrim').classList.add('on');$('authSheet').inert=false;$('authSheet').classList.add('on');$('google').focus();googleButton();}
 // Google's own sign-in button: you sign in on letsbelt.com and Google hands Belt a token, so the
 // Google screen names our site instead of the sign-in server's address. If Google's script can't
 // load, the regular "Continue with Google" button (a redirect through Supabase) stays.

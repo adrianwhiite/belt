@@ -1,4 +1,4 @@
-"""The front door: a first-time, signed-out visitor lands on the Splash (the wordmark, one line, a pitch lane, two buttons) instead of Home.
+"""The front door: a first-time, signed-out visitor lands on the Splash (a wall of song posters, a live stage card, the wordmark, one line, two buttons) instead of Home.
 Get started goes to Home for good; Log in opens the sign-in sheet above it; returning visitors and shared links skip it.
 Phone and desktop, no sideways scroll. Never touches real Google."""
 import asyncio, sys, os, json
@@ -19,26 +19,31 @@ async def main():
     srv = serve(); c = Check('splash')
     async with async_playwright() as pw:
         b = await browser(pw, mic=True)
-        for w, h, tag in ((390, 844, 'phone'), (1440, 900, 'desktop')):
+        for w, h, tag in ((390, 844, 'phone'), (375, 667, 'se'), (360, 640, 'small'), (1440, 900, 'desktop')):
             pg = await cold(b, w, h)
             c.ok(await pg.evaluate(SHOWN, 'splash'), f'{tag}: a first visit lands on the front door')
             c.ok((await pg.inner_text('.sp-h')) == 'Sing any song on pitch', f'{tag}: it says Sing any song on pitch')
             c.ok(not await pg.evaluate("!!document.getElementById('spRio')") and await pg.evaluate(SHOWN, 'spLane') and await pg.locator('#splash .sp-mark svg').count() == 1, f'{tag}: the pitch lane and the belt wordmark are there, and no Rio')
+            c.ok(await pg.locator('#spWall svg.poster').count() == 36 and (await pg.inner_text('#spLyric')).strip() != '' and 'ON PITCH' in await pg.inner_text('.sp-on'), f'{tag}: a wall of song posters and a live card with a lyric line and ON PITCH')
+            c.ok(await pg.evaluate("()=>{const r=document.getElementById('splashTry').getBoundingClientRect(),q=document.getElementById('splashAuth').getBoundingClientRect(),k=document.querySelector('.sp-card').getBoundingClientRect();return r.bottom<=innerHeight&&q.bottom<=innerHeight&&k.top>=0&&document.getElementById('splash').scrollHeight<=innerHeight+1}"), f'{tag}: card and buttons fit, nothing clipped, no scroll')
             c.ok(await pg.inner_text('#splashTry') == 'Get started' and await pg.inner_text('#splashAuth') == 'Log in', f'{tag}: two buttons, Get started and Log in')
             c.ok(not await pg.is_visible('#appbar') and not await pg.is_visible('#tabs'), f'{tag}: no top bar or tabs behind it')
             c.ok(await pg.evaluate(NOSIDE), f'{tag}: nothing scrolls sideways')
             r = await pg.evaluate("()=>{const s=document.getElementById('splash').getBoundingClientRect();return [s.width,s.height,innerWidth,innerHeight]}")
             c.ok(r[0] >= r[2] - 1 and r[1] >= r[3] - 1, f'{tag}: it fills the whole screen')
-            if w < 500:
+            c.ok(await pg.evaluate("()=>document.getElementById('authSheet').inert"), f'{tag}: the closed sign-in sheet is out of Tab reach')
+            if w < 500 and h > 800:
                 bt = await pg.evaluate("()=>{const r=document.getElementById('splashTry').getBoundingClientRect();return [r.width,innerWidth,r.top,innerHeight]}")
                 c.ok(bt[0] > bt[1] * .8 and bt[2] > bt[3] / 2, f'{tag}: the buttons are full width near the bottom')
             await shot(pg, f'splash_{tag}')
             # log in: the sign-in sheet opens above the splash; Not now leaves us here
             await pg.click('#splashAuth'); await pg.wait_for_timeout(600)
             c.ok(await pg.evaluate("document.getElementById('authSheet').classList.contains('on')") and await pg.evaluate(TOP), f'{tag}: Log in opens the sign-in sheet above the splash')
+            c.ok(not await pg.evaluate("document.getElementById('authSheet').inert"), f'{tag}: it can be tabbed into once open')
             await shot(pg, f'splash_{tag}_auth')
             await pg.evaluate("document.getElementById('scrim').click()"); await pg.wait_for_timeout(500)
             c.ok(not await pg.evaluate("document.getElementById('authSheet').classList.contains('on')") and await pg.evaluate(SHOWN, 'splash'), f'{tag}: closing it stays on the front door')
+            c.ok(await pg.evaluate("document.getElementById('authSheet').inert"), f'{tag}: and the sheet is out of Tab reach again')
             # try a song: Home, for good
             await pg.click('#splashTry'); await pg.wait_for_timeout(900)
             c.ok(not await pg.evaluate(SHOWN, 'splash') and await pg.is_visible('#go') and await pg.is_visible('#appbar'), f'{tag}: Get started lands on Home with the bars back')
