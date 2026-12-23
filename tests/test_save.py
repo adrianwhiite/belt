@@ -21,10 +21,10 @@ FAKE_SB=r"""
   window.supabase={createClient:()=>fake};})();
 """
 async def sing_starter(pg,c,secs):
-    try:await pg.click('#pickGo',timeout=6000)
+    try:await pg.click('#dlist .dr[aria-selected=true] .dr-sing',timeout=6000)
     except Exception:
-        await shot(pg,'save_debug');print('DEBUG',await pg.evaluate("[document.querySelector('.screen.on').id,getComputedStyle(document.getElementById('pickGo')).visibility,document.getElementById('pickGo').getBoundingClientRect().toJSON()]"));raise
-    if 0:await pg.click('#pickGo');await pg.wait_for_selector('#yt.on',timeout=8000)
+        await shot(pg,'save_debug');print('DEBUG',await pg.evaluate("[document.querySelector('.screen.on').id,getComputedStyle(document.querySelector('.dr-sing')).visibility]"));raise
+    if 0:await pg.click('#dlist .dr[aria-selected=true] .dr-sing');await pg.wait_for_selector('#yt.on',timeout=8000)
     await pg.wait_for_function("belt.yt.session&&belt.yt.session.playing",timeout=8000);await pg.wait_for_timeout(secs*1000)
     await pg.click('#ytDone');await pg.wait_for_function("document.getElementById('yt').dataset.mode==='done'",timeout=30000)
 async def main():

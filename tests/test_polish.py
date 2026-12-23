@@ -81,8 +81,8 @@ async def main():
             pg = await stage_page(bn, w, h)
             await pg.evaluate("(()=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('Permission denied','NotAllowedError'));})()")
             await pg.click('#go'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(1000)
-            await pg.click('#pickGo'); await pg.wait_for_selector('#toast.on', timeout=8000); await pg.wait_for_timeout(400)
-            t, go, msg = await pg.evaluate("[document.getElementById('toast').getBoundingClientRect().toJSON(),document.getElementById('pickGo').getBoundingClientRect().toJSON(),document.getElementById('toast').textContent]")
+            await pg.click('#dlist .dr[aria-selected=true] .dr-sing'); await pg.wait_for_selector('#toast.on', timeout=8000); await pg.wait_for_timeout(400)
+            t, go, msg = await pg.evaluate("[document.getElementById('toast').getBoundingClientRect().toJSON(),document.querySelector('#dlist .dr[aria-selected=true] .dr-sing').getBoundingClientRect().toJSON(),document.getElementById('toast').textContent]")
             clear = t['bottom'] <= go['top'] or t['top'] >= go['bottom'] or t['right'] <= go['left'] or t['left'] >= go['right']
             c.ok(clear and t['left'] >= 0 and t['right'] <= w, f'{tag}: the blocked-mic toast sits clear of the Sing button (toast bottom {t["bottom"]:.0f}, button top {go["top"]:.0f})')
             c.ok('web address' in msg and 'try again' in msg, f'{tag}: and says how to turn the mic back on ({msg})')

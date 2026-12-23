@@ -226,7 +226,7 @@ export function renderWheel(keep){
   if(!VIEW.length){
     drum.innerHTML=`<p class="none">No songs match “${esc($('q').value.trim())}”<small>${S.filter==='all'?'Try fewer letters, or another word from the title, artist or lyrics.':'Try All, or fewer letters.'}</small></p>`;
     wheel.innerHTML='';rows=[];focusIdx=-1;
-    const go=$('pickGo');go.disabled=true;go.textContent='No match yet';$('fLen').textContent='–';$('fLvlT').textContent='–';$('fBest').textContent='–';document.querySelectorAll('#fLvl i').forEach(x=>x.classList.remove('on'));
+    $('fLen').textContent='–';$('fLvlT').textContent='–';$('fBest').textContent='–';document.querySelectorAll('#fLvl i').forEach(x=>x.classList.remove('on'));
     return;
   }
   drum.innerHTML=VIEW.map(c=>`<div class="wi${c.yt?' yt':c.song?'':' wide'}"><b>${esc(c.title)}</b><small>${metaOf(c)}</small></div>`).join('');
@@ -244,9 +244,12 @@ function rowOf(c,i){
   const bars=L?`<span class="lvl">${[1,2,3,4,5].map(j=>`<i class="${j<=L?'on':''}"></i>`).join('')}</span>`:'';
   const tag=yt&&yt.ok&&!yt.kara?'<span class="tag-x tag-v">With singer</span>':'';
   const mark=poster(c);
+  // the Sing pill shows on the selected row: Sing, or what a YouTube link needs (Checking the video, Try again, Find a karaoke version)
+  const lab=yt?(yt.goOff||c.goOff||c.act?c.go:'Sing'):'Sing',off=yt?!!c.goOff:!s;
+  const act=s||yt?`<span class="dr-act"><span class="dr-eq" aria-hidden="true"><i></i><i></i><i></i></span><button class="dr-sing${lab.length>8?' long':''}" type="button" tabindex="-1" data-sing="1"${off?' disabled':''}>${esc(lab)}</button></span>`:'';
   return `<div class="dr${!s&&!(yt&&yt.ok)?' off':''}" role="option" id="dopt${i}" data-i="${i}" aria-selected="false" style="--c:${c.color}">
     <span class="dr-art">${mark}</span><span class="dr-t"><b>${esc(c.title)}${yt&&yt.explicit?'<span class="tag-x">Explicit</span>':''}</b><small>${esc(by)}${tag}</small></span>
-    <span class="dr-l">${bars}${esc(lvl)}</span><span class="dr-b">${best!=null?best+(yt?'':'%'):''}</span></div>`;
+    <span class="dr-l">${bars}${esc(lvl)}</span><span class="dr-b">${best!=null?best+(yt?'':'%'):''}</span>${act}<i class="dr-prog" aria-hidden="true"></i></div>`;
 }
 // "Add your own song" and "Sing on your TV": below the list on a tall phone, and at the very end of the list on a short one (iPhone SE), so they're always reachable
 const foot=document.querySelector('.pick-foot'),footHome=foot.parentNode,shortScreen=matchMedia('(max-height:720px)');
@@ -255,7 +258,10 @@ shortScreen.addEventListener('change',placeFoot);
 function drawList(){dlist.hidden=!VIEW.length;dlist.innerHTML=VIEW.length?`<div class="dr-h" aria-hidden="true"><span></span><span>Song</span><span>Difficulty</span><span>Best</span></div>`+VIEW.map(rowOf).join('')+ADD_ROW:'';placeFoot();}
 // the last row of the list: add a song of your own, from YouTube or your files
 const ADD_ROW=`<button class="dr dr-add" type="button" data-add="1"><span class="dr-art add-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span><span class="dr-t"><b>Add a song</b><small>From YouTube or your files</small></span></button>`;
-dlist.onclick=e=>{const r=e.target.closest('.dr');if(!r)return;if(r.dataset.add){$('ownBtn').click();return;}const i=+r.dataset.i;if(i===focusIdx)choose();else setFocus(i);};
+// a tap on a row picks it (and its preview starts); the Sing pill on that row sings it
+dlist.onclick=e=>{const r=e.target.closest('.dr');if(!r)return;if(r.dataset.add){$('ownBtn').click();return;}const i=+r.dataset.i;
+  if(e.target.closest('.dr-sing')){if(i!==focusIdx)setFocus(i);choose();return;}
+  if(i!==focusIdx)setFocus(i);};
 dlist.ondblclick=e=>{const r=e.target.closest('.dr');if(r&&!r.dataset.add)choose();};
 dlist.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const i=Math.max(0,Math.min(VIEW.length-1,focusIdx+(e.key==='ArrowDown'?1:-1)));setFocus(i);}else if(e.key==='Enter')choose();};
 // Long titles shrink to fit on one line when they're in focus, so nothing gets cut off.
@@ -270,18 +276,6 @@ function setFacts(c){
   $('fLvlT').textContent=s?LEVELS[L-1]:'Locked';
   document.querySelectorAll('#fLvl i').forEach((x,j)=>x.classList.toggle('on',j<L));
   const b=s?bests()[s.id]:null;$('fBest').textContent=b!=null?b+'%':'–';
-}
-// The banner that stays put above the list: the song's poster, its name, how hard it is and your best.
-function paintHero(c){
-  const s=c.song,yt=c.yt,L=levelFor(c),len=yt?(yt.dur||yt.len?fmtLen(yt.dur||yt.len):''):s?fmtLen(lenOf(s)):'';
-  const h=$('pickHero');h.style.setProperty('--c',c.color);h.style.setProperty('--c2',artOf(c).b);
-  $('phArt').innerHTML=poster(c);$('phTitle').textContent=c.title;$('phBy').textContent=c.artist||(yt&&yt.ok?'':yt?'':s&&s.own?'Your song':'');
-  $('phVibe').textContent=[L?LEVELS[L-1]:'',len].filter(Boolean).join(' · ')||(yt&&yt.ok?'Sing it to rate it':'');
-  const b=bests(),best=yt?b['yt:'+yt.id]:s?b[s.id]:null,pb=$('phBest');pb.hidden=best==null;if(best!=null)pb.textContent='Best '+best+(yt?'':'%');
-  // a song you pasted from YouTube wears a small YouTube badge (the starter songs come from YouTube too, but they're Belt's)
-  $('phTags').innerHTML=yt&&yt.ok&&!yt.starter?YT_ICON+'YouTube':'';$('phTags').hidden=!$('phTags').innerHTML;
-  $('pick').classList.toggle('ph-yt',!!(yt&&!yt.starter));
-  const pv_=$('phPv');pv_.hidden=!s; // only songs with a preview get the control
 }
 function paintWheel(){
   wheelRaf=0;const pos=wheel.scrollTop/IH;
@@ -302,8 +296,7 @@ function setFocus(idx){
     const r=$('dopt'+idx);if(r){r.setAttribute('aria-selected','true');dlist.setAttribute('aria-activedescendant','dopt'+idx);r.scrollIntoView({block:'nearest'});}
     $('pick').style.setProperty('--focus',c.color);
     wheel.setAttribute('aria-activedescendant','opt'+idx);
-    setFacts(c);paintHero(c);
-    const go=$('pickGo');go.disabled=c.yt?!!c.goOff:!c.song;go.textContent=c.yt?(c.goOff||c.act?c.go:'Sing this song'):c.song?'Sing this song':'Coming with the licensed catalog';
+    setFacts(c);
     paintPreview(c);
     if(pv.on)followPreview();else warmPreview(c);
     if(navigator.vibrate&&!isDesk())try{navigator.vibrate(6);}catch(e){}
@@ -344,13 +337,13 @@ function paintPreview(c){
 {const g=$('grooves');let h='';for(let r=56;r<97.6;r+=.55)h+=`<circle r="${r.toFixed(2)}" stroke-opacity="${(.035+.035*Math.abs(Math.sin(r*1.7)*Math.cos(r*.31))).toFixed(3)}"/>`;
   for(const r of [67,78.5,88])h+=`<circle r="${r}" stroke="#000" stroke-opacity=".4" stroke-width=".8"/>`;g.innerHTML=h;}
 function previewIcon(on){$('previewIcon').setAttribute('d',on?'M8 6h3v12H8zM13 6h3v12h-3z':'M9 6.5v11l9-5.5z');}
-function paintMute(){const m=pvMuted(),b=$('pvMute');{const p=$('phPv');p.setAttribute('aria-pressed',String(!m&&pv.on));p.textContent=!m&&pv.on?'Previewing':'Preview';}b.setAttribute('aria-pressed',String(m));b.setAttribute('aria-label',m?'Turn previews on':'Mute previews');
+function paintMute(){const m=pvMuted(),b=$('pvMute');b.setAttribute('aria-pressed',String(m));b.setAttribute('aria-label',m?'Turn previews on':'Mute previews');
   $('pvMuteIcon').setAttribute('d',m?'M16 9l5 6M21 9l-5 6':'M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12');}
 function silencePreview(){
   cancelAnimationFrame(pv.raf);clearTimeout(pv.timer);pv.tok++;
   if(pv.nodes){const {g,srcs}=pv.nodes,t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.25);
     srcs.forEach(x=>{try{x.stop(t+.3);}catch(e){}});pv.nodes=null;}
-  $('previewProg').style.strokeDasharray='0 100';const d=$('preview');d.classList.remove('wait','playing');pv.song=null;$('pick').style.setProperty('--pulse','0');
+  $('previewProg').style.strokeDasharray='0 100';dlist.querySelectorAll('.pv-live').forEach(r=>{r.classList.remove('pv-live');r.style.removeProperty('--pv');});const d=$('preview');d.classList.remove('wait','playing');pv.song=null;$('pick').style.setProperty('--pulse','0');
 }
 export function stopPreview(){silencePreview();pv.on=false;const d=$('preview');d.classList.remove('on');d.setAttribute('aria-pressed','false');previewIcon(false);paintPreview(VIEW[focusIdx]);}
 async function playPreview(song){
@@ -366,6 +359,8 @@ async function playPreview(song){
   pv.nodes={g,srcs};pv.t0=t;
   let slow=0,beat=0;const pick=$('pick');
   const tick=()=>{const f=Math.min(1,Math.max(0,(ctx.currentTime-pv.t0)/len));$('previewProg').style.strokeDasharray=`${(f*100).toFixed(2)} 100`;
+    // the same 0 to 1 on the song's row: a coral edge, the equalizer, and a slim bar along the bottom
+    const row=dlist.querySelector('.dr[aria-selected=true]'),cur=VIEW[focusIdx];if(row&&cur&&cur.song===song){row.classList.add('pv-live');row.style.setProperty('--pv',f.toFixed(4));}
     if(!reduceMotion){an.getByteFrequencyData(bins);const e=(bins[1]+bins[2]+bins[3]+bins[4])/1020;slow=slow*.96+e*.04;
       beat=Math.max(Math.min(1,Math.max(0,e-slow)*5),beat*.88);pick.style.setProperty('--pulse',beat.toFixed(3));}
     if(f<1)pv.raf=requestAnimationFrame(tick);else if(tok===pv.tok)silencePreview();};
@@ -396,9 +391,7 @@ function toggleMute(){
   else{setPref('pvOff','0');startPreviews();clearTimeout(pv.timer);const c=VIEW[focusIdx];if(c&&c.song)playPreview(c.song);}
   paintMute();
 }
-$('preview').onclick=toggleMute;$('pvMute').onclick=toggleMute;$('phPv').onclick=()=>{toggleMute();};
-$('pickGo').onclick=choose;
-export function openPicker(keep){ensureCtx();show('pick');renderChips();showChallenge();if(focusIdx<0||keep||!VIEW.length)renderWheel(keep||CATALOG.find(c=>c.song&&c.song.own)||CATALOG.find(c=>c.song&&c.song.id==='jingle'));else{paintWheel();if(VIEW[focusIdx])setFacts(VIEW[focusIdx]);} // back from a song: your new best shows
+$('preview').onclick=toggleMute;$('pvMute').onclick=toggleMute;export function openPicker(keep){ensureCtx();show('pick');renderChips();showChallenge();if(focusIdx<0||keep||!VIEW.length)renderWheel(keep||CATALOG.find(c=>c.song&&c.song.own)||CATALOG.find(c=>c.song&&c.song.id==='jingle'));else{paintWheel();if(VIEW[focusIdx])setFacts(VIEW[focusIdx]);} // back from a song: your new best shows
   paintMute();startPreviews();paintMute();}
 // The next page washes over this one as a circle that grows out of whatever you tapped,
 // while the page underneath eases back and dims.
