@@ -9,6 +9,9 @@ import {pitchLane} from './lane.js';
 
 const root=document.documentElement,on=()=>root.classList.contains('splashing');
 let raf=0,lane=null,rio=null,gone=false;
+// keep Tab and screen readers off everything behind the splash (the sign-in sheet isn't in this list, so it still works)
+const behind=()=>document.querySelectorAll('.screen,.appbar,.tabs');
+const hold=v=>behind().forEach(e=>e.inert=v);
 
 function frame(now){
   raf=0;if(!on()||document.hidden)return;
@@ -23,11 +26,12 @@ const run=()=>{if(!raf&&on()&&!document.hidden&&!reduceMotion)raf=requestAnimati
 function enter(){
   if(gone)return;gone=true;setPref('entered','1');setPref('welcomed','1');
   const s=$('splash');s.classList.add('out');
-  setTimeout(()=>{root.classList.remove('splashing');s.classList.remove('out');if(raf)cancelAnimationFrame(raf);raf=0;
+  setTimeout(()=>{root.classList.remove('splashing');hold(false);s.classList.remove('out');if(raf)cancelAnimationFrame(raf);raf=0;
     const g=$('go');if(g&&g.offsetParent)g.focus({preventScroll:true});},reduceMotion?0:380);
 }
 
 if(on()){
+  hold(true);
   rio=buildBelter($('spRio'));
   lane=pitchLane($('spLane'),{edge:true,floor:.8,crossSecs:9});
   lane.draw(4); // reduced motion: a calm still frame

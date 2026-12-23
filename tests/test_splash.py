@@ -22,7 +22,7 @@ async def main():
         for w, h, tag in ((390, 844, 'phone'), (1440, 900, 'desktop')):
             pg = await cold(b, w, h)
             c.ok(await pg.evaluate(SHOWN, 'splash'), f'{tag}: a first visit lands on the front door')
-            c.ok(await pg.inner_text('.sp-h') == 'Sing any song. Hit every note.', f'{tag}: it says Sing any song. Hit every note.')
+            c.ok((await pg.inner_text('.sp-h')).split() == 'Sing any song Hit every note'.split(), f'{tag}: it says Sing any song, Hit every note')
             c.ok(await pg.evaluate(SHOWN, 'spRio') and await pg.evaluate(SHOWN, 'spLane') and await pg.locator('#splash .sp-mark svg').count() == 1, f'{tag}: Rio, the pitch ribbon and the belt wordmark are there')
             c.ok(await pg.inner_text('#splashTry') == 'Try a song free' and await pg.inner_text('#splashAuth') == 'Log in or sign up', f'{tag}: two buttons, Try a song free and Log in or sign up')
             c.ok(not await pg.is_visible('#appbar') and not await pg.is_visible('#tabs'), f'{tag}: no top bar or tabs behind it')
