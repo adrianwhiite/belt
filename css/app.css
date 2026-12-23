@@ -2301,15 +2301,15 @@ html.splashing .appbar,html.splashing .tabs{display:none!important}
 .sp-medal svg{width:82%;height:82%;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))}
 @keyframes spGlow{50%{opacity:.78;transform:scale(1.08)}}
 .sp-mark{font-size:76px;margin-top:4px}
-.sp-h{font:800 34px/1 var(--display);letter-spacing:-.04em;max-width:11em}
-.sp-h span{display:block}
-.sp-h b{display:block;font:inherit;background:linear-gradient(95deg,var(--gold),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp-h{font:800 34px/1 var(--display);letter-spacing:-.04em;width:100%;max-width:none}
+.sp-h span{display:block;white-space:nowrap}
+.sp-h b{display:inline;font:inherit;background:linear-gradient(95deg,var(--gold),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sp-sub{font-size:16px;font-weight:600;color:rgba(251,249,255,.68)}
 .sp-cta{display:flex;flex-direction:column;gap:14px;flex:none}
 #splash .btn-primary{color:#1A1630}
 #splash .btn-ghost{background:rgba(251,249,255,.07);color:#fbf9ff;border-color:rgba(251,249,255,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #splash :focus-visible{outline:3px solid #fbf9ff;outline-offset:3px}
 @media (max-height:700px){.sp-medal{width:112px}.sp-mark{font-size:60px}.sp-h{font-size:28px}.sp-main{gap:10px}}
-@media (min-width:900px){.sp-medal{width:210px}.sp-mark{font-size:92px}.sp-h{font-size:48px;max-width:12em}.sp-sub{font-size:18px}.sp-main,.sp-cta{max-width:460px}.sp-lane{top:66%;height:22%}
+@media (min-width:900px){.sp-medal{width:210px}.sp-mark{font-size:92px}.sp-h{font-size:48px}.sp-sub{font-size:18px}.sp-main,.sp-cta{max-width:460px}.sp-lane{top:66%;height:22%}
   #splash{justify-content:center;gap:36px}.sp-main{flex:0 0 auto}}
 @media (prefers-reduced-motion:reduce){.sp-medal::before{animation:none}#splash{transition:none}}

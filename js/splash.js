@@ -10,7 +10,7 @@ import {pitchLane} from './lane.js';
 const root=document.documentElement,on=()=>root.classList.contains('splashing');
 let raf=0,lane=null,rio=null,gone=false;
 // keep Tab and screen readers off everything behind the splash (the sign-in sheet isn't in this list, so it still works)
-const behind=()=>document.querySelectorAll('.screen,.appbar,.tabs');
+const behind=()=>document.querySelectorAll('.screen,.appbar,.tabs,.sheet:not(#authSheet)');
 const hold=v=>behind().forEach(e=>e.inert=v);
 
 function frame(now){
