@@ -11,6 +11,7 @@
 //   ai         the belt-ai server function (separation, word timing)
 //   nav        challenge links and the back button
 //   shell      the top bar, the four tabs, the Coach tab and settings
+//   splash     the front door for a first visit: Rio, the pitch ribbon, Try a song free and Log in or sign up
 //   modes      ways to play: the home screen's buttons, and hooks for each mode
 //   party      sing with friends, each on your own phone: the live room, turns and scoreboard
 //   youtube    sing along to a YouTube link: YouTube's player, your voice and highlights on top
@@ -32,6 +33,7 @@ import './ai.js';
 import './nav.js';
 import './modes.js';
 import './shell.js';
+import './splash.js';
 import './party.js';
 import './youtube.js';
 import './tv.js';

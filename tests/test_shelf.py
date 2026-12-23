@@ -87,7 +87,7 @@ async def main():
         await pg.click('#chips [data-f=Starter]');await pg.wait_for_timeout(400)
         names=await pg.evaluate("[...document.querySelectorAll('#drum .wi b')].map(b=>b.textContent)")
         c.ok(names==['Espresso','Mr. Brightside'],f'still there under Starter songs {names}')
-        p2=await b.new_page();await p2.goto(BASE+'/');await p2.wait_for_timeout(1500)
+        p2=await b.new_page();await p2.add_init_script(ENTERED);await p2.goto(BASE+'/');await p2.wait_for_timeout(1500)
         c.ok(await p2.evaluate("window.__events.filter(e=>e.name==='visit').length")==1,'a new visit is counted once')
         await p2.reload();await p2.wait_for_timeout(1200)
         c.ok(await p2.evaluate("window.__events.filter(e=>e.name==='visit').length")==0,'and not again on a reload in the same tab')

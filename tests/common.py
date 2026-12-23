@@ -20,9 +20,12 @@ async def browser(pw,mic=False):
 
 # Tests sing on headphones unless they say otherwise, so Headphones or speaker? doesn't stop them
 NO_ASK="try{if(!localStorage.getItem('belt.listen'))localStorage.setItem('belt.listen','phones')}catch(e){}"
-async def page(b,w=390,h=844,scale=2):
+# ...and they've been through the front door already (the splash test opens pages with door=True to see it)
+ENTERED="try{if(!localStorage.getItem('belt.entered'))localStorage.setItem('belt.entered','1')}catch(e){}"
+async def page(b,w=390,h=844,scale=2,door=False):
     pg=await b.new_page(viewport={'width':w,'height':h},device_scale_factor=scale)
     await pg.add_init_script(NO_ASK)
+    if not door:await pg.add_init_script(ENTERED)
     pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append(str(e)))
     await pg.route('https://fonts.googleapis.com/**',lambda r:r.abort())
     await pg.route('https://cdn.jsdelivr.net/**',lambda r:r.abort())
@@ -31,7 +34,7 @@ async def page(b,w=390,h=844,scale=2):
 async def fresh(pg,path='/',prefs=None):
     """Open Belt with empty storage (and optional belt.* prefs)."""
     await pg.goto(BASE+path)
-    js="indexedDB.deleteDatabase('belt');localStorage.clear();localStorage.setItem('belt.testSongs','1');"+''.join(f"localStorage.setItem('belt.{k}',{json.dumps(v)});" for k,v in (prefs or {}).items())
+    js="indexedDB.deleteDatabase('belt');localStorage.clear();localStorage.setItem('belt.entered','1');localStorage.setItem('belt.testSongs','1');"+''.join(f"localStorage.setItem('belt.{k}',{json.dumps(v)});" for k,v in (prefs or {}).items())
     await pg.evaluate(js);await pg.reload();await pg.wait_for_timeout(600)
 
 def shot(pg,name):return pg.screenshot(path=os.path.join(OUT,name+'.png'))

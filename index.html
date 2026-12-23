@@ -35,9 +35,31 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/tokens.css?v=eb1c441278">
-<link rel="stylesheet" href="/css/app.css?v=08c00acc8e">
+<link rel="stylesheet" href="/css/app.css?v=d2021da9c4">
+<script>
+// Decide at once, before anything paints, whether this visit gets the front door (so Home never flashes first).
+// Only a first visit gets it: not entered or welcomed before, no takes here, no saved sign-in, not a shared or special link.
+(function(){try{var d=document.documentElement,L=localStorage,g=function(k){return L.getItem('belt.'+k)},p=[],t=0,k;
+  try{p=JSON.parse(g('perfs')||'[]')||[]}catch(e){}
+  for(k in L)if(/^sb-.*-auth-token$/.test(k))t=1;
+  if(g('entered')!=='1'&&g('welcomed')!=='1'&&!p.length&&!t&&!/[?&](tv|mic|room|party|join|screen|c|v|from|tester)(=|&|$)/.test(location.search))d.classList.add('splashing')}catch(e){}})();
+</script>
 </head>
 <body>
+
+<section id="splash" aria-label="Welcome to Belt">
+  <canvas class="sp-lane" id="spLane" aria-hidden="true"></canvas>
+  <div class="sp-main">
+    <div class="sp-medal" aria-hidden="true"><svg class="belter" id="spRio" data-genre="rio" viewBox="0 -4 120 140"></svg></div>
+    <div class="sp-mark wordmark" data-wordmark></div>
+    <h1 class="sp-h">Sing any song. Hit every note.</h1>
+    <p class="sp-sub">Live pitch coaching right in your browser</p>
+  </div>
+  <div class="sp-cta">
+    <button class="btn-primary" id="splashTry" type="button">Try a song free</button>
+    <button class="btn-ghost" id="splashAuth" type="button">Log in or sign up</button>
+  </div>
+</section>
 
 <header class="appbar" id="appbar">
   <h1 class="ab-title" id="abTitle"><span class="ab-mark wordmark" id="abMark" data-wordmark></span><span class="ab-tab" id="abTab" hidden></span></h1>
@@ -692,6 +714,7 @@
   "/js/save.js": "/js/save.js?v=c3a1aae884",
   "/js/shell.js": "/js/shell.js?v=fd899bc658",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
+  "/js/splash.js": "/js/splash.js?v=b20a7602fe",
   "/js/stage.js": "/js/stage.js?v=32c0bb29a7",
   "/js/state.js": "/js/state.js?v=bf88b1bb63",
   "/js/streak.js": "/js/streak.js?v=729d4521c7",
@@ -714,6 +737,6 @@
   "/js/coach/yin.js": "/js/coach/yin.js?v=3742ae5bd9"
  }
 }</script>
-<script type="module" src="/js/main.js?v=7c600f4a9d"></script>
+<script type="module" src="/js/main.js?v=8e953c9b6d"></script>
 </body>
 </html>
