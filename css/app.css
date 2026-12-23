@@ -1613,9 +1613,9 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 
 /* The weekly challenge: a card at the top of the song list, and the board (on results and in its own sheet) */
 .chal{display:flex;align-items:center;gap:12px;width:100%;max-width:520px;margin:10px auto 0;padding:10px 14px 10px 10px;border-radius:20px;text-align:left;color:var(--paper);flex-shrink:0;
-  background:radial-gradient(120% 140% at 0% 0%,rgba(255,176,32,.32),transparent 60%),linear-gradient(100deg,#2d2150,#1d1631);box-shadow:0 12px 26px -16px rgba(29,22,49,.9),inset 0 0 0 1px rgba(255,210,122,.35)}
+  background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line-strong)}
 .chal[hidden]{display:none}
-.ch-ic,.bd-ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:13px;color:#1d1631;background:linear-gradient(150deg,#ffe08a,var(--gold));box-shadow:0 0 18px -2px rgba(255,176,32,.7)}
+.ch-ic,.bd-ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:13px;color:#1d1631;background:var(--gold);box-shadow:none}
 .ch-ic svg,.bd-ic svg{width:24px;height:24px}
 .ch-t{flex:1;min-width:0;display:grid}
 .ch-t small,.ch-s small,.bd-h small{font-size:12.5px;font-weight:700;color:#ffd27a}
@@ -1925,25 +1925,8 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .dr-dots i.on{background:var(--lock);box-shadow:0 2px 0 var(--lock-lip)}
 .drill[data-phase=retry] .dr-dots,.drill[data-phase=result] .dr-dots,.drill[data-phase=count] .dr-dots,.drill[data-phase=measure] .dr-dots{display:none}
 .dr-main{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:18px 0}
-/* prompt: the Belter badge beside the words */
+/* prompt: the heading and subtitle */
 .dr-prompt{display:flex;align-items:center;gap:14px}
-.dr-badge{width:68px;height:68px;flex:none;overflow:visible}
-.b-glow{fill:var(--rc);opacity:.22;filter:blur(3px);transition:fill .3s}
-.b-ring{fill:none;stroke:var(--rc);stroke-width:5;transition:stroke .3s}
-.b-face{fill:#FFE3C8}
-.b-jacket{fill:#2B2650}.b-collar{fill:#fff}.b-hair{fill:#3A2A4D}.b-phones .b-band{fill:none;stroke:var(--coral);stroke-width:4.5;stroke-linecap:round}.b-phones .b-cup{fill:var(--coral);stroke:#D94F70;stroke-width:1.5}
-.b-cheek{fill:#FF9FB2;opacity:.55}
-.b-eyes circle{fill:#1A1630}.b-happy path,.m-smile{fill:none;stroke:#1A1630;stroke-width:3.2;stroke-linecap:round}
-.m-open{fill:#1A1630}.m-grin{fill:#1A1630}
-.b-happy,.m-open,.m-grin{display:none}
-.drill[data-zone=low] .m-smile,.drill[data-zone=high] .m-smile{display:none}
-.drill[data-zone=low] .m-open,.drill[data-zone=high] .m-open{display:block}
-.drill[data-zone=locked] .b-eyes,.drill[data-phase=done] .b-eyes,.drill[data-phase=result][data-verdict=locked] .b-eyes,.drill[data-phase=result][data-verdict=closer] .b-eyes{display:none}
-.drill[data-zone=locked] .b-happy,.drill[data-phase=done] .b-happy,.drill[data-phase=result][data-verdict=locked] .b-happy,.drill[data-phase=result][data-verdict=closer] .b-happy{display:block}
-.drill[data-zone=locked] .m-smile,.drill[data-phase=done] .m-smile,.drill[data-phase=result][data-verdict=locked] .m-smile,.drill[data-phase=result][data-verdict=closer] .m-smile{display:none}
-.drill[data-zone=locked] .m-grin,.drill[data-phase=done] .m-grin,.drill[data-phase=result][data-verdict=locked] .m-grin,.drill[data-phase=result][data-verdict=closer] .m-grin{display:block}
-.drill[data-zone=locked] .dr-badge,.drill.bloom .dr-badge{animation:drHop .5s cubic-bezier(.3,1.6,.5,1)}
-@keyframes drHop{0%{transform:scale(.9)}100%{transform:scale(1)}}
 .dr-words{min-width:0}
 .dr-head{font:800 clamp(28px,8vw,36px)/1 var(--display);letter-spacing:-.04em;text-wrap:balance}
 .dr-sub{margin-top:6px;font:600 16px/1.35 var(--sans);color:var(--ink-2);min-height:22px;text-wrap:balance}
@@ -1989,11 +1972,10 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   .drill > *{max-width:760px}
   .dr-mark{display:block}
   .dr-prompt{flex-direction:column;text-align:center;gap:12px}
-  .dr-badge{width:76px;height:76px}
   .dr-ribbon{height:clamp(200px,32vh,300px)}
   .dr-stage{padding:16px}
 }
-@media (prefers-reduced-motion:reduce){.drill.bloom .dr-bloom{animation:none;opacity:.4}.drill[data-zone=locked] .dr-badge,.drill.bloom .dr-badge{animation:none}.dr-wave i{animation:none!important}.dr-bar i,.dr-bar::after,.dr-dots i,.dr-x,.dr-hear{transition:none}}
+@media (prefers-reduced-motion:reduce){.drill.bloom .dr-bloom{animation:none;opacity:.4}.dr-wave i{animation:none!important}.dr-bar i,.dr-bar::after,.dr-dots i,.dr-x,.dr-hear{transition:none}}
 
 /* ======================================================================================================
    Playful Studio shell: top bar, four tabs, Home, Songs and Coach. One dark stage (--bg), surfaces one step up,
