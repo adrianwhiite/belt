@@ -508,7 +508,7 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 .p-hero{position:relative;padding:6px 0 4px}
 .p-hero.intro .p-spot{inset:-40px -20px auto;height:200px;--song:var(--violet);opacity:.6}
 .p-hero h2,.p-hero p{position:relative}
-.p-go{box-shadow:0 10px 30px -8px rgba(255,93,143,.55),0 0 0 1px rgba(255,255,255,.4) inset;background:linear-gradient(180deg,#fff,#efe9ff)}
+.p-go{box-shadow:none;background:var(--paper)}
 .p-go:disabled{box-shadow:none;background:rgba(251,249,255,.14);color:var(--muted)}
 
 /* the ticket: the code, invite, and a QR anyone in the room can scan */
@@ -1905,7 +1905,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 /* Fix this: the drill. A dark stage that warms up as you lock in, then the same part of the song again */
 .cc-row.cc-dr .cc-ic{background:var(--violet);color:var(--violet)}
 .cc-fix{align-self:flex-start;margin-top:2px}
-.drill{--rc:var(--gold);position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;isolation:isolate;overflow-y:auto;background:var(--stage-wash);
+.drill{--rc:var(--gold);position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;isolation:isolate;overflow-y:auto;background:var(--bg);
   padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 28px)}
 .drill > *{width:100%;max-width:520px;flex-shrink:0}
 .drill[data-zone=low],.drill[data-zone=high]{--rc:var(--coral)}
@@ -2051,7 +2051,7 @@ body[data-tab]:not([data-tab=""]) :is(#home,#pick,#coach,#party){padding-top:cal
 .today,.jump{border-radius:22px;padding:16px;background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line)}
 .today-kick{display:block;font:800 13px/1 var(--sans);letter-spacing:0;color:var(--gold);margin-bottom:10px}
 .today-top{display:flex;align-items:center;gap:12px}
-.today-ic{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(140deg,var(--lock),#14b87a);color:#0d3a28;box-shadow:0 4px 0 var(--lock-lip)}
+.today-ic{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--lock);color:#0d3a28;box-shadow:0 4px 0 var(--lock-lip)}
 .today-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .today h3{font:800 20px/1.1 var(--display);letter-spacing:-.03em}
 .today h3 small{font:700 13px var(--sans);color:var(--text-2);letter-spacing:0;margin-left:6px}
@@ -2148,7 +2148,7 @@ body[data-tab]:not([data-tab=""]) :is(#home,#pick,#coach,#party){padding-top:cal
 #pick .alt-row{display:flex;gap:8px;justify-content:center}
 #pick .own-btn{min-height:40px;font:700 14px var(--sans);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line-strong);background:transparent}
 #pick .none{color:var(--text-2);padding:20px 4px;font:700 17px var(--display)}
-#pick .chal{background:linear-gradient(100deg,rgba(255,184,77,.16),rgba(155,138,255,.12)),var(--surface-1)}
+#pick .chal{background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line-strong)}
 /* short phones (iPhone SE): the banner folds to one row so the list stays comfortable to browse */
 @media (max-height:720px){
   .pick-hero{grid-template-columns:56px 1fr;padding:10px;gap:4px 10px;border-radius:22px}
