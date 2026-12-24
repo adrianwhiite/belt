@@ -8,7 +8,7 @@ from test_drill import VOICE
 
 OVER = "(sel)=>{const r=document.querySelector(sel).getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom}}"
 CLIP = """()=>{const bad=[],W=innerWidth;document.querySelectorAll('.screen.on *,.appbar *,.tabs *').forEach(e=>{const r=e.getBoundingClientRect();
-  if(r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'&&(r.right>W+1||r.left<-1)&&!e.closest('.chips,.dlist,svg,.hero-lane,.hdemo'))bad.push(e.className||e.tagName)});return bad.slice(0,5)}"""
+  if(r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'&&(r.right>W+1||r.left<-1)&&!e.closest('.chips,.dlist,svg,.hero-lane,.hdemo,.tr-rail,.tr-vens'))bad.push(e.className||e.tagName)});return bad.slice(0,5)}"""
 
 async def main():
     srv = serve(); c = Check('shell')
@@ -65,11 +65,31 @@ async def main():
             await pg.fill('#q', ''); await pg.wait_for_timeout(300)
             # Coach
             await pg.click('.tab[data-tab=coach]'); await pg.wait_for_timeout(500)
-            c.ok('up next' in (await pg.inner_text('.upnext')).lower() and 'Pitch Lock' in await pg.inner_text('.upnext'), f'{tag}: Coach leads with Up next: Pitch Lock')
-            items = await pg.eval_on_selector_all('.path-it b', 'e=>e.map(x=>x.textContent)')
-            c.ok(items == ['Pitch Lock', 'Clean Start', 'Steady Hold', 'Even Phrase', 'Step & Jump', 'Easy Top'], f'{tag}: the 6-drill path ({items})')
-            c.ok(await pg.locator('.soon').count() == 5, f'{tag}: five drills say Coming soon')
-            c.ok(not await pg.is_visible('.last-strip'), f'{tag}: no From your last song strip before a coached take')
+            c.ok(await pg.is_visible('#trPlate') and 'bed-1.webp' in await pg.get_attribute('#trPlate', 'src'), f'{tag}: Coach shows the Bedroom, stage 1')
+            c.ok(await pg.is_visible('#trSprite') and 'rio-idle' in await pg.get_attribute('#trSprite', 'src'), f'{tag}: Rio stands in the room')
+            c.ok('Bedroom' in await pg.inner_text('#trTitle') and '+ Desk' not in await pg.inner_text('#trSub') and 'Starter bedroom' in await pg.inner_text('#trSub'), f'{tag}: the header names the stage')
+            c.ok('Pitch Lock' in await pg.inner_text('#trName') and await pg.inner_text('#coachStart') == 'Start', f'{tag}: the action bar offers Pitch Lock')
+            c.ok(await pg.locator('.tr-stop').count() == 7, f'{tag}: six stops and the Boss Gig')
+            c.ok(not await pg.is_visible('.last-strip'), f'{tag}: no From your last song strip')
+            await pg.click('.tr-stop[data-i="2"]'); await pg.wait_for_timeout(900)
+            c.ok('bed-3.webp' in await pg.get_attribute('#trPlate', 'src'), f'{tag}: picking a stop changes the room')
+            c.ok('Coming soon' in await pg.inner_text('#trMeta'), f'{tag}: a lesson that is not built says Coming soon')
+            await pg.click('#coachStart', force=True); await pg.wait_for_timeout(300)
+            c.ok(not await pg.evaluate("document.body.classList.contains('drill-open')"), f'{tag}: Coming soon does not open a drill')
+            await shot(pg, f'shell_{tag}_coach_mid')
+            await pg.click('.tr-stop.boss'); await pg.wait_for_timeout(900)
+            c.ok('rio-belt' in await pg.get_attribute('#trSprite', 'src') and await pg.inner_text('#coachStart') == 'Play Gig', f'{tag}: the Boss Gig has Rio belting and Play Gig')
+            await shot(pg, f'shell_{tag}_coach_boss')
+            await pg.click('#setlistBtn'); await pg.wait_for_timeout(600)
+            c.ok(await pg.locator('.tr-sec').count() == 5, f'{tag}: Setlist has five sections')
+            await shot(pg, f'shell_{tag}_coach_setlist')
+            await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500)
+            c.ok(not await pg.evaluate("document.getElementById('tour').classList.contains('sheet-on')"), f'{tag}: Escape closes Setlist')
+            await pg.click('.tr-stop[data-i="0"]'); await pg.wait_for_timeout(700)
+            await pg.click('#coachStart'); await pg.wait_for_timeout(600)
+            c.ok(await pg.is_visible('#drill'), f'{tag}: Start on Pitch Lock opens the drill')
+            await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500)
+            if await pg.is_visible('#drill'): await pg.click('#drill .dr-x'); await pg.wait_for_timeout(500)
             c.ok(not await pg.evaluate(CLIP), f'{tag}: nothing on Coach runs off the side')
             await shot(pg, f'shell_{tag}_coach')
             # Party: no old Home link and no second Party heading under the top bar's title

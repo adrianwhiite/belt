@@ -9,6 +9,7 @@ import {openMine} from './account.js';
 import {streakNow} from './profile.js';
 import {FLAME} from './streak.js';
 import {drillOpen,openWarmup} from './drill.js';
+import {LESSONS,SETLIST,SPRITES,VENUES,isDone,poseFor,reached,stopLesson,unlocked} from './tour.js';
 
 const SCREEN_TAB={home:'home',pick:'songs',coach:'coach',party:'party'};
 const TITLES={songs:'Songs',coach:'Coach',party:'Party'};
@@ -46,37 +47,93 @@ $('setPv').onchange=()=>{setPref('pvOff',$('setPv').checked?'0':'1');if(!$('setP
 $('setHow').onclick=()=>{closeSettings();setTimeout(openWelcome,reduceMotion?0:240);};
 
 /* ---------- Home: the warm-up card starts Pitch Lock right here ---------- */
-const warm=()=>{if(drillOpen())return;openWarmup(()=>{});};
-$('warmUp').onclick=warm;
+$('warmUp').onclick=()=>{if(drillOpen())return;openWarmup(()=>{});};
 
-/* ---------- Coach tab ---------- */
-// The six-step path. Pitch Lock is live; the rest say plainly that they're coming.
-const PATH=[
-  ['Pitch Lock','Hold a steady note on the beam',true],
-  ['Clean Start','Land the first note of a line'],
-  ['Steady Hold','Keep a long note from wobbling'],
-  ['Even Phrase','Sing a whole line at the same strength'],
-  ['Step & Jump','Move between notes with confidence'],
-  ['Easy Top','Reach your high notes without strain']];
-const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+/* ---------- Coach tab: the Tour (a pixel-art room that grows as you practise) ---------- */
+// Data lives in js/tour.js. This only draws it: the room, Rio, the path, the action bar and the Setlist.
 const lockIc='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
-const played=()=>pref('drillDone','0')==='1';
-function paintCoachTab(){
-  const last=S.coachLast,sk=PATH.map(([n,d,live],i)=>`<li class="path-it${live?' live':''}"><span class="path-n">${live&&played()?tick:i+1}</span><span class="path-t"><b>${esc(n)}</b><small>${esc(d)}</small></span>${live?'<button class="pill-warm" data-drill="1" type="button">Start</button>':`<span class="soon">${lockIc}Coming soon</span>`}</li>`).join('');
+const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const T={v:0,s:0,open:false};
+const pad=n=>String(n).padStart(2,'0');
+const venue=()=>VENUES[T.v];
+const plateOf=(v,stop)=>v.plate(Math.min(stop+1,v.plates));
+// Starting a drill: only Pitch Lock is real. Others never open anything.
+const warm=()=>{if(drillOpen())return;openWarmup(()=>{if(document.querySelector('#coach.on'))paintCoachTab(true);});};
+
+function paintCoachTab(keep){
+  if(!keep){T.s=reached(venue())-1;T.open=false;}
+  const v=venue(),av=SPRITES[pref('avatar','rio')]||SPRITES.rio;
+  const rail=v.stops.map((st,i)=>{const L=stopLesson(st),done=!L.boss&&isDone(L.id);
+    return `<li><button type="button" class="tr-stop${done?' done':''}${L.boss?' boss':''}" data-i="${i}" aria-label="${L.boss?'Boss Gig':`Stop ${i+1}, ${esc(L.title)}`}${done?', done':''}">${done?tick:L.boss?'★ Boss Gig':pad(i+1)}</button></li>`;}).join('');
+  const sets=SETLIST.map(sec=>{const done=sec.ids.filter(isDone).length;
+    return `<section class="tr-sec"><h4><span>${sec.n} ${esc(sec.name)}</span><em>${sec.custom?'Custom':`${done} / ${sec.ids.length}`}</em></h4><ul>${sec.ids.map(id=>{const L=LESSONS[id];
+      return `<li><button type="button" class="tr-row" data-id="${id}"><b>${esc(L.title)}</b>${isDone(id)?`<span class="ok">${tick}Done</span>`:L.live?`<span>${L.min} min</span>`:`<span class="soon">${lockIc}Coming soon</span>`}</button></li>`;}).join('')}</ul></section>`;}).join('');
+  const vens=VENUES.map((x,i)=>{const open=unlocked(i);return `<button type="button" class="tr-ven${i===T.v?' on':''}" data-v="${i}"${open?'':' disabled'}>${open?'':lockIc}${esc(x.name)}</button>`;}).join('');
   $('coachBody').innerHTML=`
-    <article class="upnext">
-      <div class="un-art" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12 18 6"/></svg></div>
-      <div class="un-main"><span class="today-kick">Up next</span><h2>Pitch Lock</h2><p>45 sec · Warm-up</p>
-        <button class="btn-primary" id="coachStart" type="button">Start drill</button></div>
-    </article>
-    ${last?`<section class="last-strip" aria-label="From your last song"><span class="today-kick">From your last song</span><h3>${esc(last.head)}</h3>${last.fix?`<p>${esc(last.fix)}</p>`:''}<button class="pill-warm" id="lastGo" type="button">${last.drill&&!String(last.song).startsWith('yt:')?'Fix this':'Sing it again'}</button></section>`:''}
-    <section class="path" aria-label="Your 6-drill path"><h3>Your 6-drill path</h3><ol>${sk}</ol></section>`;
+    <div class="tour" id="tour">
+      <div class="tr-room" id="trRoom"><img class="tr-plate" id="trPlate" alt="" draggable="false"></div>
+      <div class="tr-who" id="trWho"><i aria-hidden="true"></i><img id="trSprite" alt="Rio, your singer" draggable="false"></div>
+      <header class="tr-top"><div><h2 id="trTitle"></h2><p id="trSub"></p></div><button type="button" class="tr-set" id="setlistBtn" aria-haspopup="dialog">Setlist</button></header>
+      <div class="tr-bottom">
+        <ol class="tr-rail" id="trRail" aria-label="Your path">${rail}</ol>
+        <div class="tr-bar"><div class="tr-info"><b id="trName"></b><small id="trMeta"></small></div><button type="button" class="btn-primary" id="coachStart">Start</button></div>
+      </div>
+      <div class="tr-scrim" id="trScrim"></div>
+      <div class="tr-sheet" id="trSheet" role="dialog" aria-modal="true" aria-label="Setlist" aria-hidden="true">
+        <div class="tr-sh-h"><h3>Setlist</h3><button type="button" class="tr-x" id="trClose" aria-label="Close Setlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="tr-vens" id="trVens">${vens}</div>
+        <div class="tr-list">${sets}</div>
+      </div>
+    </div>`;
   paintMe();
-  $('coachStart').onclick=warm;
-  $('coachBody').querySelector('[data-drill]').onclick=warm;
-  const lg=$('lastGo');if(lg)lg.onclick=()=>{
-    if(last.drill&&!String(last.song).startsWith('yt:'))return last.drill();
-    const id=String(last.song||''),yid=id.startsWith('yt:')?id.slice(3):'',pool=S.yt?[...S.yt.saved(),...S.yt.starters()]:[];
-    const it=pool.find(e=>e.yt&&e.yt.id===yid);if(it)singItem(it);else wash(lg,()=>openPicker());};
+  draw(false);
+  const rl=$('trRail');
+  rl.onclick=e=>{const b=e.target.closest('.tr-stop');if(b)pick(+b.dataset.i);};
+  $('coachStart').onclick=()=>{const L=stopLesson(venue().stops[T.s]);if(L.live)warm();else{const m=$('trMeta');m.classList.remove('nudge');void m.offsetWidth;m.classList.add('nudge');}};
+  $('setlistBtn').onclick=()=>sheet(true);$('trClose').onclick=()=>sheet(false);$('trScrim').onclick=()=>sheet(false);
+  $('trVens').onclick=e=>{const b=e.target.closest('.tr-ven');if(b&&!b.disabled)goVenue(+b.dataset.v);};
+  $('trSheet').querySelector('.tr-list').onclick=e=>{const b=e.target.closest('.tr-row');if(!b)return;
+    const id=b.dataset.id,i=venue().stops.indexOf(id);
+    if(i>=0){sheet(false);pick(i);}else if(LESSONS[id].live){sheet(false);warm();}};
+  swipe($('tour'));
+}
+// Show the selected stop: the plate (crossfading), Rio's pose, the words and the action bar.
+function draw(fade){
+  const v=venue(),n=v.stops.length,st=v.stops[T.s],L=stopLesson(st),last=!!L.boss,av=SPRITES[pref('avatar','rio')]||SPRITES.rio;
+  const src=plateOf(v,T.s),room=$('trRoom'),cur=$('trPlate');
+  if(cur.getAttribute('src')!==src){
+    if(fade&&!reduceMotion&&cur.getAttribute('src')){const nx=cur.cloneNode();nx.removeAttribute('id');nx.className='tr-plate fade';nx.src=src;room.appendChild(nx);
+      const done=()=>{cur.src=src;nx.remove();};nx.decode?nx.decode().catch(()=>{}).then(()=>{nx.classList.add('in');setTimeout(done,420);}):done();}
+    else cur.src=src;
+  }
+  const pose=poseFor(T.s+1,last);
+  $('trSprite').src=av[pose];$('tour').dataset.pose=pose;$('tour').dataset.venue=v.id;
+  const an=v.anchor;$('trWho').style.cssText=`bottom:${an.bottom}%;height:${an.height}%`;
+  $('trTitle').textContent=`${v.name} · Stage ${T.s+1}`;
+  $('trSub').textContent=`${T.s+1}/${n} · ${v.unlocks[Math.min(T.s,v.unlocks.length-1)]}`;
+  $('trName').textContent=last?'Boss Gig':`${pad(T.s+1)} ${L.title}`;
+  const m=$('trMeta');m.classList.remove('nudge');
+  if(L.live)m.textContent=`${L.min} min · ${L.cat}`;
+  else m.innerHTML=`<span class="soon">${lockIc}Coming soon</span>`;
+  const go=$('coachStart');go.textContent=last?'Play Gig':'Start';go.setAttribute('aria-disabled',L.live?'false':'true');go.classList.toggle('soon-btn',!L.live);
+  document.querySelectorAll('#trRail .tr-stop').forEach((b,i)=>{const on=i===T.s;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  const on=document.querySelector('#trRail .tr-stop.on');if(on)requestAnimationFrame(()=>{const r=$('trRail');r.scrollTo({left:on.offsetLeft-(r.clientWidth-on.offsetWidth)/2,behavior:reduceMotion?'auto':'smooth'});});
+}
+function pick(i){if(i===T.s)return;T.s=i;draw(true);}
+function goVenue(i){if(i===T.v||!unlocked(i))return;T.v=i;sheet(false);paintCoachTab();}
+function sheet(on){
+  T.open=on;const sh=$('trSheet');if(!sh)return;
+  $('tour').classList.toggle('sheet-on',on);sh.setAttribute('aria-hidden',on?'false':'true');
+  if(on)$('trClose').focus();else if(document.activeElement&&sh.contains(document.activeElement))$('setlistBtn').focus();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&T.open&&$('trSheet')){e.stopPropagation();sheet(false);}},true);
+// A sideways swipe on the room moves between the venues you've opened.
+function swipe(el){
+  let x0=null,y0=0;
+  el.addEventListener('pointerdown',e=>{x0=e.target.closest('.tr-rail,.tr-sheet,.tr-bar,button')?null:e.clientX;y0=e.clientY;});
+  el.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    for(let i=T.v+(dx<0?1:-1);i>=0&&i<VENUES.length;i+=dx<0?1:-1){if(unlocked(i)){goVenue(i);break;}}});
+  el.addEventListener('pointercancel',()=>{x0=null;});
 }
 paintBar('home');
