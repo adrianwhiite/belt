@@ -245,7 +245,7 @@ function rowOf(c,i){
   const tag=yt&&yt.ok&&!yt.kara?'<span class="tag-x tag-v">With singer</span>':'';
   const mark=poster(c);
   // the Sing pill shows on the selected row: Sing, or what a YouTube link needs (Checking the video, Try again, Find a karaoke version)
-  const lab=yt?(yt.goOff||c.goOff||c.act?c.go:'Sing'):'Sing',off=yt?!!c.goOff:!s;
+  const lab=yt?(c.goOff||c.act?c.go:'Sing'):'Sing',off=yt?!!c.goOff:!s;
   const act=s||yt?`<span class="dr-act"><span class="dr-eq" aria-hidden="true"><i></i><i></i><i></i></span><button class="dr-sing${lab.length>8?' long':''}" type="button" tabindex="-1" data-sing="1"${off?' disabled':''}>${esc(lab)}</button></span>`:'';
   return `<div class="dr${!s&&!(yt&&yt.ok)?' off':''}" role="option" id="dopt${i}" data-i="${i}" aria-selected="false" style="--c:${c.color}">
     <span class="dr-art">${mark}</span><span class="dr-t"><b>${esc(c.title)}${yt&&yt.explicit?'<span class="tag-x">Explicit</span>':''}</b><small>${esc(by)}${tag}</small></span>
