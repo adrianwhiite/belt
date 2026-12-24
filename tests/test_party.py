@@ -4,7 +4,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 ROOM="""()=>{belt.sb={channel:t=>{const bc=new BroadcastChannel(t);let cb;return {_bc:bc,on(a,b,f){cb=f;return this},subscribe(f){bc.onmessage=e=>cb&&cb({payload:e.data});setTimeout(()=>f('SUBSCRIBED'),20);return this},send(m){bc.postMessage(m.payload);return Promise.resolve('ok')}}},removeChannel(c){c._bc.close()}};}"""
 async def turn(pg):
-    await pg.click('#pSing');await pg.wait_for_timeout(700);await pg.click('#pickGo');await pg.wait_for_selector('#start:not([disabled])',timeout=30000)
+    await pg.click('#pSing');await pg.wait_for_timeout(700);await pg.click('#dlist .dr[aria-selected=true] .dr-sing');await pg.wait_for_selector('#start:not([disabled])',timeout=30000)
     await pg.click('#start');await pg.wait_for_timeout(400);await pg.click('#readyGo');await pg.wait_for_timeout(9000)
 async def main():
     srv=serve();c=Check('party')

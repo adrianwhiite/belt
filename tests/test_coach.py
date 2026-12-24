@@ -36,7 +36,7 @@ def runtime_errors(msgs): return [m for m in msgs if any(k in m.lower() for k in
 
 async def sing_belt_song(pg):
     """Sing a few seconds of the first starter song with the fake mic, then finish: the take's coach summary."""
-    await pg.click('#go'); await pg.wait_for_timeout(1000); await pg.click('#pickGo'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
+    await pg.click('#go'); await pg.wait_for_timeout(1000); await pg.click('#dlist .dr[aria-selected=true] .dr-sing'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
     await pg.click('#start'); await pg.wait_for_timeout(500); await pg.click('#readyGo'); await pg.wait_for_timeout(5000)
     await pg.click('#quit'); await pg.wait_for_timeout(300); await pg.evaluate("belt.run.stopT=12"); await pg.click('#qFinish')
     await pg.wait_for_selector('#result.on', timeout=60000); await pg.wait_for_timeout(600)
@@ -118,7 +118,7 @@ async def main():
             c.ok(r == ['A', 'B', 'A'], f'{tag}: speaker takes alternate A and B {r}')
             await pg.evaluate("localStorage.setItem('belt.abN','0')")
             await pg.evaluate("localStorage.setItem('belt.testNoVideo','1')")
-            await pg.click('#go'); await pg.wait_for_timeout(1000); await pg.click('#pickGo'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
+            await pg.click('#go'); await pg.wait_for_timeout(1000); await pg.click('#dlist .dr[aria-selected=true] .dr-sing'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
             await pg.click('#start'); await pg.wait_for_timeout(500); await pg.click('#readyGo'); await pg.wait_for_timeout(2500)
             await pg.click('#quit'); await pg.wait_for_timeout(300); await pg.evaluate("belt.run.stopT=12"); await pg.click('#qFinish')
             await pg.wait_for_selector('#result.on', timeout=60000); await pg.wait_for_timeout(600)

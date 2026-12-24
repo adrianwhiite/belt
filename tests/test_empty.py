@@ -26,7 +26,7 @@ async def main():
         await pg.reload();await pg.click('#go');await pg.wait_for_timeout(1600)
         c.ok(not await pg.is_visible('#welcome'),'the welcome stays away until asked for')
         c.ok(await pg.evaluate("document.getElementById('pick').classList.contains('no-songs')"),'with no songs, the picker shows an empty setlist')
-        c.ok(await pg.is_visible('#emptyAdd') and not await pg.is_visible('#pickGo') and not await pg.is_visible('.chips'),'one clear way forward: Add your first song')
+        c.ok(await pg.is_visible('#emptyAdd') and not await pg.is_visible('#dlist .dr-sing') and not await pg.is_visible('.chips'),'one clear way forward: Add your first song')
         c.ok(await pg.evaluate("getComputedStyle(document.querySelector('.ghosts')).pointerEvents")=='none','the faded rows behind it can’t be picked')
         await shot(pg,'pick_empty')
         await pg.click('#emptyAdd');await pg.wait_for_timeout(400)

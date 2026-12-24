@@ -45,9 +45,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('setSheet').class
 $('setPv').onchange=()=>{setPref('pvOff',$('setPv').checked?'0':'1');if(!$('setPv').checked)stopPreview();};
 $('setHow').onclick=()=>{closeSettings();setTimeout(openWelcome,reduceMotion?0:240);};
 
-/* ---------- Home: the warm-up card starts Pitch Lock right here ---------- */
+/* ---------- Home: the warm-up row opens the Coach tab; the Coach tab's own buttons start Pitch Lock ---------- */
 const warm=()=>{if(drillOpen())return;openWarmup(()=>{});};
-$('warmUp').onclick=warm;
+$('warmUp').onclick=()=>show('coach');
 
 /* ---------- Coach tab ---------- */
 // The six-step path. Pitch Lock is live; the rest say plainly that they're coming.

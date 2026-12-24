@@ -43,7 +43,7 @@ async def main():
         off=await tv.evaluate("belt.tv.screen.off");c.ok(off is not None and abs(off)<200,f'the TV has matched its clock to the phone ({off} ms)')
 
         await ph.click('#tvPick');await ph.wait_for_timeout(500)
-        await ph.click('#pickGo');await ph.wait_for_selector('#start:not([disabled])',timeout=30000)
+        await ph.click('#dlist .dr[aria-selected=true] .dr-sing');await ph.wait_for_selector('#start:not([disabled])',timeout=30000)
         await ph.click('#start');await ph.wait_for_timeout(400)
         await tv.wait_for_function("document.getElementById('tv').dataset.view==='sing'",timeout=5000)
         c.ok(len(await tv.inner_text('#tvTitle'))>0,'the TV shows the song as soon as it’s picked')

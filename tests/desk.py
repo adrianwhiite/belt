@@ -31,7 +31,7 @@ async def run(pw, tag, w, h, s):
     pg = await open_page(b, w, h, s); await fresh(pg, prefs={'testNoVideo': '1', 'welcomed': '1'}); await pg.wait_for_timeout(500)
     await shot(pg, n('home'))
     await pg.click('#go'); await pg.wait_for_timeout(1000); await shot(pg, n('pick'))
-    await pg.click('#pickGo'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
+    await pg.click('#dlist .dr[aria-selected=true] .dr-sing'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
     await pg.click('#start'); await pg.wait_for_timeout(500); await pg.click('#readyGo'); await pg.wait_for_timeout(6500); await shot(pg, n('sing'))
     await pg.click('#quit'); await pg.wait_for_timeout(300); await pg.evaluate("belt.run.stopT=12"); await pg.click('#qFinish')
     await pg.wait_for_selector('#result.on', timeout=60000); await pg.wait_for_timeout(800); await shot(pg, n('nomic'))

@@ -169,7 +169,7 @@ async function choose(e){
   if(e.act==='find')return window.open('https://www.youtube.com/results?search_query='+encodeURIComponent([e.yt.find&&e.yt.find.artist,e.yt.find&&e.yt.find.name,'karaoke'].filter(Boolean).join(' ')),'_blank','noopener');
   if(e.act==='retry'){$('q').dispatchEvent(new Event('input'));return;}
   if(!e.yt.ok)return;
-  const y=e.yt;if(y.starter)track('starter_picked',{song:y.name});singYT({id:y.id,name:y.name,artist:y.artist,kara:y.kara,dur:y.dur||knownDur(y.id),starter:!!y.starter,sid:y.sid||null,explicit:!!y.explicit,offset:y.offset||0},$('pickGo'));
+  const y=e.yt;if(y.starter)track('starter_picked',{song:y.name});singYT({id:y.id,name:y.name,artist:y.artist,kara:y.kara,dur:y.dur||knownDur(y.id),starter:!!y.starter,sid:y.sid||null,explicit:!!y.explicit,offset:y.offset||0},document.querySelector('#dlist .dr[aria-selected=true] .dr-sing'));
 }
 
 /* ---------- Add a song: From YouTube or From your files ---------- */

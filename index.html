@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/tokens.css?v=eb1c441278">
-<link rel="stylesheet" href="/css/app.css?v=ca510d203d">
+<link rel="stylesheet" href="/css/app.css?v=c0cb0ebf30">
 <script>
 // Decide at once, before anything paints, whether this visit gets the front door (so Home never flashes first).
 // Only a first visit gets it: not entered or welcomed before, no takes here, no saved sign-in, not a shared or special link.
@@ -80,29 +80,18 @@
     <span class="ab-streak" id="abStreak" hidden></span>
     <button class="signin" id="homeSignIn" hidden>Sign in</button>
     <button class="ab-me" id="homeMe" aria-label="Your profile"><svg class="belter" id="abMe" data-me="1" data-bust="head" viewBox="4 -2 112 112" aria-hidden="true"></svg></button>
-    <button class="ab-gear" id="abGear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
+    <button class="ab-gear" id="abGear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2.8h3.6l.5 2.3 1.5.7 2-1.3 2.5 2.5-1.3 2 .7 1.5 2.3.5v3.6l-2.3.5-.7 1.5 1.3 2-2.5 2.5-2-1.3-1.5.7-.5 2.3h-3.6l-.5-2.3-1.5-.7-2 1.3-2.5-2.5 1.3-2-.7-1.5-2.3-.5v-3.6l2.3-.5.7-1.5-1.3-2 2.5-2.5 2 1.3 1.5-.7z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
   </div>
 </header>
 
 <section id="home" class="screen on" aria-label="Home">
   <div class="hv">
     <button class="tonight" id="tonight" hidden><i id="tonightDot"></i><span><small id="tonightLabel">Tonight’s pick</small><b id="tonightTitle"></b></span><em>Sing it</em></button>
-    <article class="hero-card">
-      <h2 class="hero-h">Hit <span>every note</span></h2>
-      <p class="hero-sub">Live pitch coaching on any song you love.</p>
+    <div class="home-stage">
+      <p class="home-tag">Live pitch coaching on any song you love.</p>
       <div class="hero-lane" id="hdemo" aria-hidden="true"></div>
       <div class="modes one" id="modes"><button class="btn-primary" id="go" data-mode="karaoke">Start singing</button></div>
-    </article>
-    <div class="hv-row">
-      <article class="today" id="todayCard">
-        <span class="today-kick">Today’s coach drill</span>
-        <div class="today-top"><span class="today-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12 18 6"/></svg></span><div><h3>Pitch Lock <small>45 sec</small></h3><p>Hold steady notes before you sing</p></div></div>
-        <button class="pill-warm" id="warmUp">Warm up</button>
-      </article>
-      <section class="jump" id="homeStrip" aria-label="Popular to sing">
-        <h3>Popular to sing</h3>
-        <div class="jump-list" id="jumpList"></div>
-      </section>
+      <button class="warm-row" id="warmUp" type="button"><span>2-min warm-up</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button>
     </div>
     <button class="home-tv" id="homeTV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5"/><path d="M8 20.5h8"/></svg>Use this screen as the TV</button>
     <nav class="legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
@@ -116,13 +105,6 @@
 <section id="pick" class="screen" aria-label="Pick a song">
   <div class="beams" aria-hidden="true"><i></i><i></i></div>
   <div class="yt-probe" id="ytProbe" aria-hidden="true"></div>
-  <div class="pick-hero" id="pickHero">
-    <div class="ph-art" id="phArt" aria-hidden="true"></div>
-    <div class="ph-main"><span class="ph-tags" id="phTags"></span><h2 id="phTitle">Songs</h2><p class="ph-by" id="phBy"></p>
-      <p class="ph-meta"><span id="phVibe"></span><span class="ph-best" id="phBest" hidden></span></p></div>
-    <button class="ph-pv" id="phPv" type="button" aria-pressed="false" hidden>Preview</button>
-    <button class="btn-primary" id="pickGo">Sing this song</button>
-  </div>
   <header class="pick-head">
     <button class="icon" id="pickBack" aria-label="Back to start"><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 5.5 4.5 12l6.5 6.5"/></svg></button>
     <h2>Pick a song</h2>
@@ -676,7 +658,7 @@
   "/js/capture.js": "/js/capture.js?v=41c74ae7b9",
   "/js/challenge.js": "/js/challenge.js?v=ce05069e3f",
   "/js/coachcard.js": "/js/coachcard.js?v=b584d7e2f8",
-  "/js/demo.js": "/js/demo.js?v=991ed163a5",
+  "/js/demo.js": "/js/demo.js?v=7d0eb94882",
   "/js/drill.js": "/js/drill.js?v=7095d1fe93",
   "/js/echo.js": "/js/echo.js?v=4d6c1b51ad",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
@@ -692,7 +674,7 @@
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
   "/js/party.js": "/js/party.js?v=0254c430a5",
-  "/js/picker.js": "/js/picker.js?v=7e8f78e730",
+  "/js/picker.js": "/js/picker.js?v=362fae0aca",
   "/js/pitch-worker.js": "/js/pitch-worker.js?v=a5b1529518",
   "/js/posters.js": "/js/posters.js?v=3257292a68",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
@@ -701,7 +683,7 @@
   "/js/results.js": "/js/results.js?v=39ec5037b7",
   "/js/reveal.js": "/js/reveal.js?v=1908197aaf",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
-  "/js/shell.js": "/js/shell.js?v=4372bb7c32",
+  "/js/shell.js": "/js/shell.js?v=914c2df3f9",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
   "/js/splash.js": "/js/splash.js?v=44756f9284",
   "/js/stage.js": "/js/stage.js?v=32c0bb29a7",
@@ -713,7 +695,7 @@
   "/js/tv.js": "/js/tv.js?v=30cafc9a2d",
   "/js/util.js": "/js/util.js?v=bcb2afc34b",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=8666269b70",
+  "/js/youtube.js": "/js/youtube.js?v=d9ccf57722",
   "/js/coach/coach.js": "/js/coach/coach.js?v=026fe78440",
   "/js/coach/config.js": "/js/coach/config.js?v=4043702b89",
   "/js/coach/drill.js": "/js/coach/drill.js?v=1212ddf4e0",

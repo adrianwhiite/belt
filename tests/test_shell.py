@@ -1,4 +1,4 @@
-"""The app shell: the top bar, the four tabs, Home (hero, today's drill, Jump back in), the Songs banner and list, the Coach tab,
+"""The app shell: the top bar, the four tabs, Home (one Start singing, a warm-up row), the Songs list with its live preview row, the Coach tab,
 and the Warm up drill. On a phone, an iPhone SE and a desktop, on the real starter songs. Never touches real YouTube or Google."""
 import asyncio, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,11 +17,12 @@ async def main():
         for w, h, tag in ((390, 844, 'phone'), (375, 667, 'se'), (1440, 900, 'desktop')):
             pg = await stage_page(b, w, h); await pg.wait_for_timeout(900)
             # Home: one hero, one button, no old second button
-            c.ok(await pg.inner_text('.hero-h') == 'Hit every note', f'{tag}: Home says Hit every note')
+            c.ok(not await pg.query_selector('.hero-card, .hero-h, #todayCard, #homeStrip, .jump-it'), f'{tag}: Home has no hero card, coach box or quick-pick strip')
+            c.ok(await pg.evaluate("(()=>{const l=document.getElementById('hdemo'),b=l.parentElement;return getComputedStyle(b).boxShadow==='none'&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)'})()"), f'{tag}: the pitch lane floats on the background with no card behind it')
             c.ok(await pg.inner_text('#go') == 'Start singing' and await pg.locator('#modes button').count() == 1, f'{tag}: Home has one Start singing button')
-            c.ok('Pitch Lock' in await pg.inner_text('#todayCard') and await pg.inner_text('#warmUp') == 'Warm up', f'{tag}: today’s coach drill card with a Warm up button')
-            await pg.wait_for_selector('.jump-it'); names = await pg.eval_on_selector_all('.jump-it b', 'e=>e.map(x=>x.textContent)')
-            c.ok(names[:2] == ['Don’t Stop Believin’', 'Espresso'], f'{tag}: a first-timer gets Popular to sing: a classic and a modern hit ({names})')
+            c.ok((await pg.inner_text('#warmUp')).strip() == '2-min warm-up', f'{tag}: one slim 2-min warm-up row under Start singing')
+            gear = await pg.evaluate("(()=>{const s=document.querySelector('#abGear svg');return {paths:s.querySelectorAll('path').length,circles:s.querySelectorAll('circle').length,rays:s.querySelector('path').getAttribute('d').includes('M12 2.8v2.4'),vb:s.getAttribute('viewBox'),stroke:getComputedStyle(s).fill==='none'}})()")
+            c.ok(not gear['rays'] and gear['circles'] == 1 and gear['vb'] == '0 0 24 24' and gear['stroke'], f'{tag}: the settings button draws a gear (toothed outline and a centre ring), not sun rays {gear}')
             c.ok(await pg.is_visible('#abMark') and await pg.is_visible('#abGear') and await pg.is_visible('#homeMe'), f'{tag}: the top bar has the wordmark, profile and settings')
             tabs = await pg.eval_on_selector('#tabs', "e=>({pos:getComputedStyle(e).position,top:e.getBoundingClientRect().top,h:innerHeight})")
             c.ok((tabs['top'] > tabs['h'] / 2) if w < 900 else (tabs['top'] < 80), f'{tag}: the tabs sit {"along the bottom" if w < 900 else "in the top bar"}')
@@ -33,19 +34,19 @@ async def main():
             await shot(pg, f'shell_{tag}_home')
             # Songs: starts on Espresso, banner pinned while the list scrolls
             await pg.click('.tab[data-tab=songs]'); await pg.wait_for_timeout(1200)
-            c.ok(await pg.inner_text('#phTitle') == 'Espresso' and await pg.inner_text('#pickGo') == 'Sing this song', f'{tag}: Songs opens on Espresso with Sing this song')
+            c.ok((await pg.inner_text('#dlist .dr[aria-selected=true] .dr-t b')).startswith('Espresso') and await pg.inner_text('#dlist .dr[aria-selected=true] .dr-sing') == 'Sing', f'{tag}: Songs opens on Espresso with a Sing pill on its row')
+            c.ok(not await pg.query_selector('#pickHero, #pickGo, #phTitle'), f'{tag}: no banner card at the top of Songs')
+            order = await pg.evaluate("(()=>{const y=id=>document.querySelector(id).getBoundingClientRect().top;return [y('.search'),y('#chips'),y('#dlist .dr')]})()")
+            c.ok(order[0] < order[1] < order[2], f'{tag}: Songs goes search, then filters, then the list {order}')
             c.ok(await pg.inner_text('#abTab') == 'Songs', f'{tag}: the top bar says Songs')
-            before = await pg.evaluate(OVER, '#pickHero')
             await pg.evaluate("document.getElementById('dlist').scrollTop=300"); await pg.wait_for_timeout(200)
-            after = await pg.evaluate(OVER, '#pickHero')
-            c.ok(before == after, f'{tag}: the banner stays put while the list scrolls')
             c.ok(await pg.evaluate("document.getElementById('dlist').scrollTop>0"), f'{tag}: the list scrolls')
             await pg.evaluate("document.getElementById('dlist').scrollTop=0")
             posters = await pg.evaluate("[...document.querySelectorAll('#dlist .dr-art')].slice(0,12).map(e=>e.innerHTML.length)")
             c.ok(len(set(posters)) >= 10, f'{tag}: each starter song has its own poster ({len(set(posters))} different)')
             c.ok(not await pg.is_visible('#chal'), f'{tag}: no empty Weekly Challenge card')
             await pg.click('#dlist .dr:nth-child(3)'); await pg.wait_for_timeout(300)
-            c.ok(await pg.inner_text('#phTitle') == 'Pink Pony Club', f'{tag}: tapping a song puts it in the banner')
+            c.ok((await pg.inner_text('#dlist .dr[aria-selected=true] .dr-t b')).startswith('Pink Pony Club') and await pg.is_visible('#dlist .dr[aria-selected=true] .dr-sing') and await pg.locator('#dlist .dr-sing:visible').count() == 1, f'{tag}: tapping a song selects it and shows its Sing pill')
             c.ok(not await pg.evaluate(CLIP), f'{tag}: nothing on Songs runs off the side')
             await shot(pg, f'shell_{tag}_songs')
             # the list ends above the two pills (tall phone), or the pills close the list (short phone): they're always reachable
@@ -61,7 +62,8 @@ async def main():
             await pg.wait_for_timeout(100)
             # a pasted YouTube link keeps its badge
             await pg.fill('#q', 'https://youtu.be/dQw4w9WgXcQ'); await pg.wait_for_timeout(700)
-            c.ok(await pg.locator('#pickHero').count() == 1, f'{tag}: pasting a link still works')
+            await pg.wait_for_selector('#dlist .dr[aria-selected=true] .dr-sing'); yt = await pg.evaluate("(()=>{const r=document.querySelector('#dlist .dr[aria-selected=true]'),b=r.querySelector('.dr-sing');return {t:b.textContent,vis:b.getBoundingClientRect().width>0,eq:getComputedStyle(r.querySelector('.dr-eq')).display,prog:getComputedStyle(r.querySelector('.dr-prog')).display,live:r.classList.contains('pv-live')}})()")
+            c.ok(yt['vis'] and yt['eq'] == 'none' and yt['prog'] == 'none' and not yt['live'], f'{tag}: a pasted YouTube link selects its row with a pill and no preview indicators {yt}')
             await pg.fill('#q', ''); await pg.wait_for_timeout(300)
             # Coach
             await pg.click('.tab[data-tab=coach]'); await pg.wait_for_timeout(500)
@@ -92,10 +94,12 @@ async def main():
             if tag == 'phone':
                 # Start singing goes straight to Songs
                 await pg.click('#go'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(600)
-                c.ok(await pg.inner_text('#phTitle') == 'Espresso', f'{tag}: Start singing lands on Espresso, not song 8')
-                # Warm up opens Pitch Lock, hides the tabs, and closing brings them back
+                c.ok((await pg.inner_text('#dlist .dr[aria-selected=true] .dr-t b')).startswith('Espresso'), f'{tag}: Start singing lands on Espresso, not song 8')
+                # the warm-up row opens Coach; Start drill there opens Pitch Lock, hides the tabs, and closing brings them back
                 await pg.click('.tab[data-tab=home]'); await pg.wait_for_timeout(300)
-                await pg.click('#warmUp'); await pg.wait_for_selector('#drill:not([hidden])'); await pg.wait_for_timeout(400)
+                await pg.click('#warmUp'); await pg.wait_for_selector('#coach.on'); await pg.wait_for_timeout(300)
+                c.ok(await pg.inner_text('#abTab') == 'Coach', f'{tag}: the warm-up row opens the Coach tab')
+                await pg.click('#coachStart'); await pg.wait_for_selector('#drill:not([hidden])'); await pg.wait_for_timeout(400)
                 c.ok(not await pg.is_visible('#tabs') and not await pg.is_visible('#appbar'), f'{tag}: the tabs step away during the drill')
                 c.ok(not await pg.is_visible('#drGhost') or 'Retry' not in await pg.inner_text('#drGhost'), f'{tag}: a warm-up has no Retry that part')
                 await pg.click('#drClose'); await pg.wait_for_timeout(300)
