@@ -37,6 +37,7 @@ async def main():
             c.ok(not await pg.query_selector('#home #homeTV') and not await pg.query_selector('#home .legal'), f'{tag}: Home no longer carries the TV link or Privacy and Terms')
             c.ok(not await pg.is_visible('#homeDash') and await pg.is_visible('.hs-soon'), f'{tag}: a new singer sees what unlocks after a first song, with no scores')
             c.ok(not await pg.evaluate("/[0-9]+%/.test(document.getElementById('home').innerText)"), f'{tag}: the starter view shows no made-up numbers')
+            c.ok(await pg.evaluate("()=>{const l=[...document.querySelectorAll('.hs-soon li')].pop().getBoundingClientRect(),g=document.getElementById('go').getBoundingClientRect();return l.bottom<=g.top+1}"), f'{tag}: Sing your first song sits below the Streak row with nothing under it')
             await shot(pg, f'shell_{tag}_home')
             # Songs: starts on Espresso, banner pinned while the list scrolls
             await pg.click('.tab[data-tab=songs]'); await pg.wait_for_timeout(1200)
