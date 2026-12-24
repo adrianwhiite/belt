@@ -97,8 +97,11 @@ async def main():
             # round labelled stops, and Rio's shoes sit above the path
             nd = await pg.evaluate("(()=>{const i=document.querySelector('.tr-stop i'),l=document.querySelector('.tr-stop span');return {r:getComputedStyle(i).borderRadius,w:i.offsetWidth,h:i.offsetHeight,t:l.textContent}})()")
             c.ok(nd['r'] in ('50%', '21px') and nd['w'] == nd['h'] and nd['t'], f'{tag}: path stops are round with a short label {nd}')
-            feet = await pg.evaluate("(()=>{const w=document.getElementById('trWho').getBoundingClientRect(),r=document.querySelector('.tr-stop i').getBoundingClientRect();return {feet:w.bottom-w.height*.1,rail:r.top}})()")
-            c.ok(feet['feet'] <= feet['rail'] + 2, f'{tag}: Rio stands clear of the path {feet}')
+            # the real bottom of Rio's box (his shoes and shadow) sits at least 8px above the path nodes, in every venue
+            feet = await pg.evaluate("""(()=>{const w=document.getElementById('trWho'),keep=w.style.cssText,rail=document.querySelector('.tr-stop i').getBoundingClientRect().top,out={};
+              for(const [id,b,h] of [['bed',25,41],['reh',26,40],['om',41,33]]){w.style.cssText=`bottom:${b}%;height:${h}%`;out[id]=Math.round(rail-w.getBoundingClientRect().bottom)}
+              w.style.cssText=keep;return out})()""")
+            c.ok(all(g >= 8 for g in feet.values()), f'{tag}: Rio stands at least 8px clear of the path in every venue {feet}')
             # a singer who has opened Open Mic lands there, and a Setlist row from another venue switches to it
             await pg.evaluate("localStorage.setItem('belt.drillDone','1');localStorage.setItem('belt.tour',JSON.stringify({'center-hold':1,'step-jump':1,'easy-top':1,'low-anchor':1,'soft-onset':1,'interval-sweep':1,'mix-bridge':1,'belt-control':1,'phrase-stamina':1,'riff':1,'slides':1}))")
             await pg.click('.tab[data-tab=party]'); await pg.click('.tab[data-tab=coach]'); await pg.wait_for_timeout(500)

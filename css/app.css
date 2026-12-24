@@ -2106,11 +2106,13 @@ body[data-tab=coach]:not([data-tab=""]):not(.x) #coach{padding:0}
 .tr-row span{font:600 13px var(--sans);color:rgba(251,249,255,.7);display:inline-flex;align-items:center;gap:5px}
 .tr-row .ok{color:var(--mint)}
 .tr-row .ok svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* phones: Rio is lifted so his shoes clear the path */
+@media (max-width:899px){.tr-who{margin-bottom:40px}}
 /* short phones: a tighter bar and Rio lifted so his shoes clear the path */
 @media (max-height:700px){
   .tr-bottom{gap:8px;padding-top:36px;padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
   .tr-bar{padding:8px 8px 8px 14px}
-  .tr-who{margin-bottom:46px}
+  .tr-who{margin-bottom:70px}
   .tr-top{padding-bottom:28px}
 }
 @media (prefers-reduced-motion: reduce){.tr-plate.fade,.tr-sheet,.tr-scrim,.tr-info small.nudge .soon{transition:none;animation:none}}
