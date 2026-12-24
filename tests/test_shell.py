@@ -7,6 +7,10 @@ from test_polish import stage_page
 from test_drill import VOICE
 
 OVER = "(sel)=>{const r=document.querySelector(sel).getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom}}"
+BOTTOM = """()=>{const h=document.getElementById('home');h.scrollTop=h.scrollHeight;const g=document.getElementById('singGo').getBoundingClientRect(),
+ above=[...document.querySelectorAll('#homeDash .hs,#homeDash .hs-rec')].every(e=>e.getBoundingClientRect().bottom<=g.top+1),
+ t=document.getElementById('tabs'),tr=t&&getComputedStyle(t).position==='fixed'&&t.getBoundingClientRect().top>innerHeight/2?t.getBoundingClientRect():null;
+ return above&&g.bottom<=innerHeight&&(!tr||(g.bottom<=tr.top+1&&g.top>innerHeight*.4))}"""
 CLIP = """()=>{const bad=[],W=innerWidth;document.querySelectorAll('.screen.on *,.appbar *,.tabs *').forEach(e=>{const r=e.getBoundingClientRect();
   if(r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'&&(r.right>W+1||r.left<-1)&&!e.closest('.chips,.dlist,svg,.hero-lane,.hdemo,.tr-rail,.tr-vens'))bad.push(e.className||e.tagName)});return bad.slice(0,5)}"""
 
@@ -157,7 +161,10 @@ async def main():
             c.ok(await pg.is_visible('#homeDash') and not await pg.is_visible('#homeNew') and not await pg.is_visible('#go'), f'{tag}: after a take, Home becomes the dashboard')
             snap = await pg.inner_text('.hs')
             c.ok('69%' in snap and 'Last take up' in snap and await pg.is_visible('.hs-spark') and 'Your voice' in snap, f'{tag}: the snapshot shows the recent average, the trend and the voice {snap!r}')
-            c.ok(await pg.locator('#homeDash .btn-primary').count() == 1 and 'Espresso' in await pg.inner_text('#nextGo'), f'{tag}: one clear Next up button, beat your last song')
+            c.ok(not await pg.evaluate("/Next up|Beat \\d|different song/.test(document.getElementById('home').innerText)"), f'{tag}: no Next up and no song picked for them on Home')
+            c.ok(await pg.locator('.hs #coachRow').count() == 1 and 'Coach' in await pg.inner_text('#coachRow') and '/7' in await pg.inner_text('#coachRow'), f'{tag}: the snapshot ends with a Coach progress row')
+            c.ok(await pg.locator('#homeDash .btn-primary').count() == 1 and (await pg.inner_text('#singGo')).strip() == 'Sing a song', f'{tag}: one Sing a song button')
+            c.ok(await pg.evaluate(BOTTOM), f'{tag}: Sing a song sits at the bottom, below Recent songs and clear of the tabs')
             c.ok(await pg.locator('.hs-row').count() == 1 and '78%' in await pg.inner_text('.hs-row'), f'{tag}: Recent songs lists each song once with its score')
             c.ok(not await pg.evaluate(CLIP) and not await pg.evaluate("/[;]|\\w—\\w/.test(document.getElementById('homeDash').innerText)"), f'{tag}: the dashboard fits the width and has no semicolons or tight dashes')
             await shot(pg, f'shell_{tag}_home_back')
@@ -166,11 +173,12 @@ async def main():
             # a singer with one finished drill and no songs: real Coach progress, never an empty card
             await pg.evaluate("localStorage.removeItem('belt.perfs');localStorage.setItem('belt.drillDone','1')"); await pg.reload(); await pg.wait_for_timeout(1200)
             snap = await pg.inner_text('.hs') if await pg.query_selector('.hs') else ''
-            c.ok(await pg.is_visible('#homeDash') and not await pg.is_visible('#homeNew') and '1/7 done' in snap and 'Bedroom' in snap, f'{tag}: a drill-only singer sees Coach progress in the snapshot {snap!r}')
+            c.ok(await pg.is_visible('#homeDash') and not await pg.is_visible('#homeNew') and '1/7' in snap and 'Bedroom' in snap, f'{tag}: a drill-only singer sees Coach progress in the snapshot {snap!r}')
             c.ok(not await pg.evaluate("[...document.querySelectorAll('#homeDash .hs')].some(e=>!e.innerText.trim())") and not await pg.evaluate("/[0-9]+%/.test(document.getElementById('homeDash').innerText)"), f'{tag}: the snapshot is never empty and shows no made-up scores')
-            c.ok('Sing your first song' in await pg.inner_text('#nextGo') and 'Center Hold' in await pg.inner_text('#nextAlt'), f'{tag}: first song leads, the current Coach stop is one tap away')
+            c.ok('After your first song' in snap and await pg.locator('.hs #coachRow').count() == 1, f'{tag}: the drill-only snapshot says what a first song unlocks and keeps the Coach row')
+            c.ok((await pg.inner_text('#singGo')).strip() == 'Sing your first song' and await pg.is_visible('#warmDash') and await pg.evaluate(BOTTOM), f'{tag}: Sing your first song sits in the thumb zone')
             await shot(pg, f'shell_{tag}_home_drill')
-            await pg.click('#nextAlt'); await pg.wait_for_selector('#coach.on'); await pg.wait_for_timeout(300)
+            await pg.click('#coachRow'); await pg.wait_for_selector('#coach.on'); await pg.wait_for_timeout(300)
             await pg.evaluate("localStorage.removeItem('belt.drillDone')"); await pg.reload(); await pg.wait_for_timeout(600)
             await pg.click('#abGear'); await pg.wait_for_timeout(300); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
             if tag == 'phone':

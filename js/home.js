@@ -1,6 +1,6 @@
 // Home: a small singing dashboard built only from what Belt already keeps (your saved takes and finished drills).
 // A brand-new singer sees the starter view that is in index.html. Once there's a take or a finished drill, this draws
-// your Voice snapshot, what to do next and your last three songs into #homeDash.
+// your Voice snapshot, your Coach progress, your last songs and one Sing a song button into #homeDash.
 import {S} from './state.js';
 import {$,esc} from './util.js';
 import {show} from './audio.js';
@@ -47,26 +47,22 @@ function snapshot(rows){
     const chip=dl===null?'':Math.abs(dl)<2?'<em class="hs-d">Last take in line</em>':dl>0?`<em class="hs-d up">Last take up ${dl}</em>`:`<em class="hs-d">Last take down ${-dl}</em>`;
     main=`<div class="hs-main"><div><small>${n>1?`On pitch, last ${n} songs`:'On pitch, your first song'}</small><b class="hs-num">${a}<i>%</i></b>${chip}</div>${spark(tr)}</div>`;
   }
-  // no scored song yet (a singer who has only done Coach drills): show real Coach progress, never an empty card
-  if(!n){const c=coachStop();main=`<div class="hs-main"><div><small>Coach, ${esc(c.venue)}</small><b class="hs-num">${c.done}<i>/${c.total} done</i></b><em class="hs-d">Next: sing a song</em></div></div>`;}
+  // no scored song yet (only Coach drills so far): say what a first song unlocks, never an empty card
+  if(!n)main='<div class="hs-main"><div><small>After your first song</small><b class="hs-txt">Your trend and your voice</b></div></div>';
   const meta=[];
-  if(!n)meta.push('<li><small>After your first song</small><b>Your trend and voice</b></li>');
   if(st>0)meta.push(`<li class="hs-streak">${FLAME}<b>${st}</b> ${st===1?'day':'days'} in a row</li>`);
   if(rg)meta.push(`<li><small>Your voice</small><b>${esc(rg.where)}</b></li>`);
-  return `<section class="hs" aria-label="Your voice snapshot">${main}${meta.length?`<ul class="hs-meta">${meta.join('')}</ul>`:''}</section>`;
+  const c=coachStop();
+  const row=`<button type="button" class="hs-coach" id="coachRow"><span>Coach</span><em>${esc(c.venue)} · ${c.done}/${c.total}</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button>`;
+  return `<section class="hs" aria-label="Your voice snapshot">${main}${meta.length?`<ul class="hs-meta">${meta.join('')}</ul>`:''}${row}</section>`;
 }
 
-function nextUp(last){
-  const c=coachStop(),it=last&&itemFor(last.song_id);
-  const song=last&&it?{k:'song',main:`Beat ${last.score}% on ${last.song_title}`}:null;
-  // singing leads (your last song, else the song list). Your current Coach stop is always the other way in.
-  const a=song||{k:'songs',main:last?'Sing a song':'Sing your first song'},b={k:'coach',main:c.text};
-  return `<section class="hs-next" aria-label="Next up"><small>Next up</small><button type="button" class="btn-primary" id="nextGo" data-k="${a.k}">${esc(a.main)}</button>${b?`<button type="button" class="hs-alt" id="nextAlt" data-k="${b.k}"><span>${esc(b.main)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button>`:''}</section>`;
-}
+// the one main action sits at the bottom, in thumb reach
+const cta=first=>`<div class="home-cta"><button type="button" class="btn-primary" id="singGo">${first?'Sing your first song':'Sing a song'}</button>${first?'<button class="warm-row" id="warmDash" type="button"><span>2-min warm-up</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button>':''}</div>`;
 
 function recent(rows){
   const seen=new Set(),out=[];
-  for(const r of rows){if(r.score==null||r.cover<.3||seen.has(r.song_id))continue;seen.add(r.song_id);out.push(r);if(out.length===3)break;}
+  for(const r of rows){if(r.score==null||r.cover<.3||seen.has(r.song_id))continue;seen.add(r.song_id);out.push(r);if(out.length===4)break;}
   if(!out.length)return '';
   return `<section class="hs-rec" aria-label="Recent songs"><h3>Recent songs</h3><ul>${out.map(r=>{const it=itemFor(r.song_id),t=esc(r.song_title||'A song');
     const inner=`<i style="--c:${colorOf(r)}" aria-hidden="true"></i><span><b>${t}</b><small>${when(r.created_at)}</small></span><em>${r.score}%</em>${it?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>':''}`;
@@ -74,14 +70,9 @@ function recent(rows){
 }
 
 const go=(el,fn)=>wash(el,fn);
-function wire(box,rows){
-  const lastRow=rows.find(r=>r.score!=null&&r.cover>=.3);
-  const act=(el,k)=>{
-    if(k==='coach')go(el,()=>show('coach'));
-    else if(k==='song'){const it=lastRow&&itemFor(lastRow.song_id);go(el,()=>it?singItem(it):openPicker());}
-    else go(el,()=>openPicker());
-  };
-  box.querySelectorAll('#nextGo,#nextAlt').forEach(b=>{b.onclick=()=>act(b,b.dataset.k);});
+function wire(box){
+  const on=(id,fn)=>{const b=box.querySelector(id);if(b)b.onclick=()=>go(b,fn);};
+  on('#coachRow',()=>show('coach'));on('#warmDash',()=>show('coach'));on('#singGo',()=>openPicker());
   box.querySelectorAll('.hs-row[data-id]').forEach(b=>{b.onclick=()=>{const it=itemFor(b.dataset.id);if(it)go(b,()=>singItem(it));};});
 }
 
@@ -93,8 +84,8 @@ export async function paintHome(){
   const back=rows.length>0||anyDrill(),box=$('homeDash');
   $('homeNew').hidden=back;box.hidden=!back;document.body.classList.toggle('home-back',back);
   if(!back){box.innerHTML='';return;}
-  box.innerHTML=snapshot(rows)+nextUp(rows.find(r=>r.score!=null&&r.cover>=.3))+recent(rows);
-  wire(box,rows);
+  box.innerHTML=snapshot(rows)+recent(rows)+cta(!rows.some(r=>r.score!=null&&r.cover>=.3));
+  wire(box);
 }
 addEventListener('belt:screen',e=>{if(e.detail==='home')paintHome();});
 addEventListener('belt:auth',paintHome);

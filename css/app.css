@@ -2318,7 +2318,7 @@ html:not(.splashing) .sp-wall{animation-play-state:paused}
 .sheet .legal{margin-top:2px}
 .sheet .legal a{color:var(--muted)}
 
-/* Home dashboard (js/home.js): one snapshot, one next step, your last three songs */
+/* Home dashboard (js/home.js): one snapshot, your last songs, one Sing a song button */
 body.home-back #home .hv{gap:16px;padding-top:6px}
 .home-dash{display:flex;flex-direction:column;gap:16px}
 .hs{border-radius:24px;padding:18px 18px 6px;background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line),0 18px 36px -24px rgba(0,0,0,.7)}
@@ -2337,13 +2337,20 @@ body.home-back #home .hv{gap:16px;padding-top:6px}
 .hs-streak{justify-content:flex-start!important;gap:8px!important;color:var(--text-2)}
 .hs-streak svg{width:18px;height:18px;color:var(--gold);flex:none}
 .hs-streak b{color:var(--paper)}
-.hs-next{display:flex;flex-direction:column;gap:10px}
-.hs-next small{font:800 13px/1 var(--sans);color:var(--gold)}
-.hs-next .btn-primary{margin:0}
-.hs-alt{align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 18px;border-radius:99px;font:700 15px/1 var(--sans);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line);transition:transform .12s,color .15s}
-.hs-alt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.hs-alt:hover{color:var(--paper)}.hs-alt:active{transform:scale(.97)}
-.hs-alt:focus-visible,.hs-row:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hs-coach{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;border-top:1px solid var(--line);font:700 15px/1.2 var(--sans);color:var(--text-2);text-align:left;transition:color .15s}
+.hs-coach span{flex:1}
+.hs-coach em{font:700 15px/1.2 var(--display);font-style:normal;color:var(--paper)}
+.hs-coach svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hs-coach:hover{color:var(--paper)}.hs-coach:active{transform:scale(.99)}
+.hs-coach:focus-visible,.hs-row:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hs-txt{display:block;font:800 24px/1.15 var(--display);letter-spacing:-.03em;margin-top:6px}
+/* the one main action sits at the bottom of Home, right above the tabs on a phone */
+#home .hv{flex:1 0 auto}
+#homeNew,.home-dash{flex:1;display:flex;flex-direction:column}
+.home-cta{position:sticky;bottom:0;margin-top:auto;padding-top:18px;display:flex;flex-direction:column;align-items:stretch;background:linear-gradient(to bottom,transparent,var(--bg) 22px)}
+.home-cta .modes,.home-cta .btn-primary{margin:0}
+.home-cta .warm-row{align-self:center;margin-top:10px}
+@media (min-width:900px){.home-cta{position:static;background:none;margin-top:24px}#home .hv,#homeNew,.home-dash{flex:0 0 auto}}
 .hs-rec h3{font:800 13px/1 var(--sans);color:var(--text-2);margin:2px 4px 6px}
 .hs-rec ul{list-style:none;margin:0;padding:0}
 .hs-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 6px;text-align:left;border-radius:16px;border-top:1px solid var(--line);transition:background .15s,transform .12s}
@@ -2361,7 +2368,7 @@ button.hs-row:hover{background:rgba(255,255,255,.04)}button.hs-row:active{transf
 .hs-soon b{font:700 15px/1.2 var(--display)}
 .hs-soon span{font:600 13px/1.35 var(--sans);color:var(--text-2)}
 @media (min-width:900px){body.home-back #home .hv{max-width:560px}.home-dash{margin:0 auto;width:100%}}
-@media (prefers-reduced-motion:reduce){.hs-row,.hs-alt{transition:none}.hs-alt:active,.hs-row:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.hs-row,.hs-coach{transition:none}.hs-coach:active,.hs-row:active{transform:none}}
 
 /* switching tabs: the new screen fades in, the same for all four */
 @keyframes tabIn{from{opacity:0}to{opacity:1}}
