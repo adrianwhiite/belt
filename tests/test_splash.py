@@ -28,6 +28,8 @@ async def main():
             c.ok(await pg.evaluate("()=>{const r=document.getElementById('splashTry').getBoundingClientRect(),q=document.getElementById('splashAuth').getBoundingClientRect(),k=document.querySelector('.sp-card').getBoundingClientRect();return r.bottom<=innerHeight&&q.bottom<=innerHeight&&k.top>=0&&document.getElementById('splash').scrollHeight<=innerHeight+1}"), f'{tag}: card and buttons fit, nothing clipped, no scroll')
             c.ok(await pg.inner_text('#splashTry') == 'Get started' and await pg.inner_text('#splashAuth') == 'Log in', f'{tag}: two buttons, Get started and Log in')
             c.ok(not await pg.is_visible('#appbar') and not await pg.is_visible('#tabs'), f'{tag}: no top bar or tabs behind it')
+            lg = await pg.evaluate("()=>{const l=document.querySelector('#splash .legal'),r=l.getBoundingClientRect(),q=document.getElementById('splashAuth').getBoundingClientRect(),a=[...l.querySelectorAll('a')].map(x=>x.textContent);return {a,top:r.top,bot:r.bottom,authB:q.bottom,H:innerHeight,sh:document.getElementById('splash').scrollHeight}}")
+            c.ok(lg['a'] == ['Privacy', 'Terms'] and lg['top'] >= lg['authB'] and lg['bot'] <= lg['H'] and lg['sh'] <= lg['H'] + 1, f'{tag}: Privacy and Terms sit under the buttons without overflow {lg}')
             c.ok(await pg.evaluate(NOSIDE), f'{tag}: nothing scrolls sideways')
             r = await pg.evaluate("()=>{const s=document.getElementById('splash').getBoundingClientRect();return [s.width,s.height,innerWidth,innerHeight]}")
             c.ok(r[0] >= r[2] - 1 and r[1] >= r[3] - 1, f'{tag}: it fills the whole screen')
@@ -61,7 +63,7 @@ async def main():
         # returning visitors and special links skip it
         pg = await cold(b, 390, 844)
         await pg.evaluate("r=>localStorage.setItem('belt.perfs',JSON.stringify(r))", ROW); await pg.reload(); await pg.wait_for_timeout(900)
-        c.ok(not await pg.evaluate(SHOWN, 'splash') and await pg.is_visible('#go'), 'a returning singer (with takes here) goes straight to Home')
+        c.ok(not await pg.evaluate(SHOWN, 'splash') and await pg.is_visible('#nextGo'), 'a returning singer (with takes here) goes straight to Home')
         await pg.close()
         for q in ('/?mic', '/?room=ABCDEF', '/?tv'):
             pg = await cold(b, 390, 844)

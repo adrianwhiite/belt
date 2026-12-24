@@ -16,7 +16,7 @@ async def main():
         b = await pw.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'])
         for w, h, tag in ((390, 844, 'phone'), (1440, 900, 'desktop')):
             pg = await stage_page(b, w, h, {'testSongs': '1'}); await pg.wait_for_timeout(600)
-            await pg.click('#go'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(800)
+            await pg.click('.tab[data-tab=songs]'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(800)
             # a built-in song: tap its row
             i = await pg.evaluate("[...document.querySelectorAll('#dlist .dr')].findIndex(r=>r.querySelector('.dr-t b').textContent==='Happy Birthday')")
             c.ok(i >= 0, f'{tag}: the built-in song is in the list')
@@ -41,7 +41,7 @@ async def main():
             await pg.close()
             # a YouTube row: Sing, no preview indicators
             pg = await stage_page(b, w, h); await pg.wait_for_timeout(600)
-            await pg.click('#go'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(1000)
+            await pg.click('.tab[data-tab=songs]'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(1000)
             await pg.click('#dlist .dr:nth-child(3)'); await pg.wait_for_timeout(1500)
             st = await pg.evaluate(STATE)
             c.ok(st['pill'] and st['label'] == 'Sing' and not st['live'] and st['eq'] == 'none' and st['prog'] == 'none', f'{tag}: a picked YouTube row shows Sing and no preview indicators {st}')
@@ -51,7 +51,7 @@ async def main():
             c.ok(True, f'{tag}: Enter sings the picked song')
             await pg.close()
         pg = await stage_page(b, 390, 844); await pg.wait_for_timeout(600)
-        await pg.click('#go'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(800)
+        await pg.click('.tab[data-tab=songs]'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(800)
         await pg.fill('#q', 'not a link at all but https://www.youtube.com/watch?v=x'); await pg.wait_for_timeout(700)
         c.ok(not pg.errs, 'no page errors ' + str(pg.errs[:3])); await pg.close()
         await b.close()

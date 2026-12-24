@@ -36,7 +36,7 @@ def runtime_errors(msgs): return [m for m in msgs if any(k in m.lower() for k in
 
 async def sing_belt_song(pg):
     """Sing a few seconds of the first starter song with the fake mic, then finish: the take's coach summary."""
-    await pg.click('#go'); await pg.wait_for_timeout(1000); await pg.click('#dlist .dr[aria-selected=true] .dr-sing'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
+    await pg.click('.tab[data-tab=songs]'); await pg.wait_for_timeout(1000); await pg.click('#dlist .dr[aria-selected=true] .dr-sing'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
     await pg.click('#start'); await pg.wait_for_timeout(500); await pg.click('#readyGo'); await pg.wait_for_timeout(5000)
     await pg.click('#quit'); await pg.wait_for_timeout(300); await pg.evaluate("belt.run.stopT=12"); await pg.click('#qFinish')
     await pg.wait_for_selector('#result.on', timeout=60000); await pg.wait_for_timeout(600)
@@ -58,7 +58,7 @@ async def real_takes(b, c):
     await pg.add_init_script(FAKE_YT)
     for u in ('https://www.youtube.com/**', 'https://i.ytimg.com/**', 'https://lrclib.net/**'): await pg.route(u, lambda r: r.abort())
     await fresh(pg, '/', {'testNoVideo': '1'})
-    await pg.click('#go'); await pg.wait_for_timeout(600); await pg.click('#ownBtn'); await pg.wait_for_timeout(350); await pg.click('#addYT'); await pg.wait_for_timeout(300)
+    await pg.click('.tab[data-tab=songs]'); await pg.wait_for_timeout(600); await pg.click('#ownBtn'); await pg.wait_for_timeout(350); await pg.click('#addYT'); await pg.wait_for_timeout(300)
     await pg.fill('#addUrl', 'https://www.youtube.com/watch?v=karaoke0001'); await pg.wait_for_selector('#addGo:not([disabled])', timeout=8000)
     await pg.click('#addGo'); await pg.wait_for_function("belt.yt.session&&belt.yt.session.playing", timeout=8000); await pg.wait_for_timeout(6000)
     await pg.click('#ytDone'); await pg.wait_for_function("document.getElementById('yt').dataset.mode==='done'", timeout=30000)
@@ -118,7 +118,7 @@ async def main():
             c.ok(r == ['A', 'B', 'A'], f'{tag}: speaker takes alternate A and B {r}')
             await pg.evaluate("localStorage.setItem('belt.abN','0')")
             await pg.evaluate("localStorage.setItem('belt.testNoVideo','1')")
-            await pg.click('#go'); await pg.wait_for_timeout(1000); await pg.click('#dlist .dr[aria-selected=true] .dr-sing'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
+            await pg.click('.tab[data-tab=songs]'); await pg.wait_for_timeout(1000); await pg.click('#dlist .dr[aria-selected=true] .dr-sing'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
             await pg.click('#start'); await pg.wait_for_timeout(500); await pg.click('#readyGo'); await pg.wait_for_timeout(2500)
             await pg.click('#quit'); await pg.wait_for_timeout(300); await pg.evaluate("belt.run.stopT=12"); await pg.click('#qFinish')
             await pg.wait_for_selector('#result.on', timeout=60000); await pg.wait_for_timeout(600)

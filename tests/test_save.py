@@ -42,7 +42,7 @@ async def main():
         thumb=thumb_jpg();await pg.route('https://i.ytimg.com/**',lambda r:r.fulfill(path=thumb,content_type='image/jpeg'))
         await fresh(pg,prefs={'testSongs':'0','testNoVideo':'1','welcomed':'1','testShelf':json.dumps(SHELF)})
         c.ok(await pg.evaluate("!!belt.sb"),'the Supabase stand-in is in place')
-        await pg.click('#go');await pg.wait_for_timeout(1500)
+        await pg.click('.tab[data-tab=songs]');await pg.wait_for_timeout(1500)
         # 1. a proud first song (it levels you up): the card, after the results moment
         await sing_starter(pg,c,15)
         await pg.wait_for_selector('#ytSaveBox.card:not([hidden])',timeout=12000);await pg.wait_for_timeout(700)
@@ -67,7 +67,7 @@ async def main():
         # a new visit (new tab), a weaker song: only a quiet line
         # (a new visit: the tab's session starts over; the song history on the device stays)
         await pg.evaluate("sessionStorage.clear()");await pg.reload()
-        await pg.wait_for_timeout(1200);await pg.click('#go');await pg.wait_for_timeout(1500)
+        await pg.wait_for_timeout(1200);await pg.click('.tab[data-tab=songs]');await pg.wait_for_timeout(1500)
         await sing_starter(pg,c,8);await pg.wait_for_timeout(5000)
         quiet=await pg.evaluate("document.getElementById('ytSaveBox').classList.contains('quiet')")
         c.ok(quiet and not await pg.evaluate("document.getElementById('ytSaveBox').classList.contains('card')"),'after a weaker song: just a quiet line')

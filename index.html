@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/tokens.css?v=eb1c441278">
-<link rel="stylesheet" href="/css/app.css?v=bc14992578">
+<link rel="stylesheet" href="/css/app.css?v=354ec98236">
 <script>
 // Decide at once, before anything paints, whether this visit gets the front door (so Home never flashes first).
 // Only a first visit gets it: not entered or welcomed before, no takes here, no saved sign-in, not a shared or special link.
@@ -65,6 +65,7 @@
       <button class="btn-primary" id="splashTry" type="button">Get started</button>
       <button class="btn-ghost" id="splashAuth" type="button">Log in</button>
     </div>
+    <nav class="legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
   </div>
 </section>
 
@@ -87,14 +88,18 @@
 <section id="home" class="screen on" aria-label="Home">
   <div class="hv">
     <button class="tonight" id="tonight" hidden><i id="tonightDot"></i><span><small id="tonightLabel">Tonight’s pick</small><b id="tonightTitle"></b></span><em>Sing it</em></button>
-    <div class="home-stage">
+    <div class="home-stage" id="homeNew">
       <p class="home-tag">Live pitch coaching on any song you love.</p>
       <div class="hero-lane" id="hdemo" aria-hidden="true"></div>
-      <div class="modes one" id="modes"><button class="btn-primary" id="go" data-mode="karaoke">Start singing</button></div>
+      <div class="modes one" id="modes"><button class="btn-primary" id="go" data-mode="karaoke">Sing your first song</button></div>
       <button class="warm-row" id="warmUp" type="button"><span>2-min warm-up</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button>
+      <ul class="hs-soon" aria-label="What shows up after your first song">
+        <li><b>On pitch</b><span>How close you stay to the notes, song by song</span></li>
+        <li><b>Your range</b><span>The notes you sing most comfortably</span></li>
+        <li><b>Streak</b><span>Days in a row you sing</span></li>
+      </ul>
     </div>
-    <button class="home-tv" id="homeTV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5"/><path d="M8 20.5h8"/></svg>Use this screen as the TV</button>
-    <nav class="legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+    <div class="home-dash" id="homeDash" hidden></div>
   </div>
 </section>
 
@@ -183,6 +188,7 @@
   <label class="tg"><span>Song previews<small>A taste of the chorus when you pick a song</small></span><input type="checkbox" id="setPv" role="switch" checked><i></i></label>
   <button class="btn ink" id="setHow">How does Belt work?</button>
   <button class="text-btn" id="setClose">Done</button>
+  <nav class="legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 </div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div><h3 id="sheetTitle">Song</h3></div>
@@ -433,6 +439,7 @@
 <section id="party" class="screen" aria-label="Party">
   <div class="prof-top"><button id="partyBack">&#8592; <span id="partyBackLabel">Home</span></button><span id="partyRound"></span></div>
   <div id="partyBody"></div>
+    <button class="home-tv party-tv" id="homeTV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5"/><path d="M8 20.5h8"/></svg>Use this screen as the TV</button>
 </section>
 
 <section id="mine" class="screen" aria-label="Your profile">
@@ -663,13 +670,14 @@
   "/js/echo.js": "/js/echo.js?v=4d6c1b51ad",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
   "/js/hilite.js": "/js/hilite.js?v=cda2726c64",
+  "/js/home.js": "/js/home.js?v=8e289b7e24",
   "/js/install.js": "/js/install.js?v=b230c7fc05",
   "/js/lab.js": "/js/lab.js?v=842fbfa99a",
   "/js/lane.js": "/js/lane.js?v=e1aa59cd2d",
   "/js/listen.js": "/js/listen.js?v=f9fba125b9",
   "/js/live.js": "/js/live.js?v=6830f1988a",
   "/js/logo.js": "/js/logo.js?v=8ea3a2906e",
-  "/js/modes.js": "/js/modes.js?v=6e353cc30b",
+  "/js/modes.js": "/js/modes.js?v=08e31b342d",
   "/js/nav.js": "/js/nav.js?v=a7a8bcec52",
   "/js/own-setup.js": "/js/own-setup.js?v=ff72a124d1",
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
@@ -683,7 +691,7 @@
   "/js/results.js": "/js/results.js?v=39ec5037b7",
   "/js/reveal.js": "/js/reveal.js?v=1908197aaf",
   "/js/save.js": "/js/save.js?v=c3a1aae884",
-  "/js/shell.js": "/js/shell.js?v=39c2ec279c",
+  "/js/shell.js": "/js/shell.js?v=42bc72113c",
   "/js/songs.js": "/js/songs.js?v=20c4a05d81",
   "/js/splash.js": "/js/splash.js?v=44756f9284",
   "/js/stage.js": "/js/stage.js?v=32c0bb29a7",

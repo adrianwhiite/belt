@@ -3,12 +3,13 @@
 import {S} from './state.js';
 import {$,esc,pref,reduceMotion,setPref} from './util.js';
 import {show} from './audio.js';
-import {openPicker,openWelcome,paintMe,paintTonight,singItem,stopPreview,wash} from './picker.js';
+import {openPicker,openWelcome,paintMe,paintTonight,stopPreview} from './picker.js';
 import {openParty} from './party.js';
 import {openMine} from './account.js';
 import {streakNow} from './profile.js';
 import {FLAME} from './streak.js';
 import {drillOpen,openWarmup} from './drill.js';
+import './home.js';
 import {LESSONS,SETLIST,SPRITES,VENUES,isDone,poseFor,reached,stopLesson,unlocked} from './tour.js';
 
 const SCREEN_TAB={home:'home',pick:'songs',coach:'coach',party:'party'};
@@ -26,15 +27,23 @@ function paintStreak(){const n=streakNow(),el=$('abStreak');el.hidden=!(n>0);if(
 addEventListener('belt:screen',e=>{paintBar(e.detail);if(e.detail==='coach')paintCoachTab();});
 addEventListener('belt:auth',paintStreak);
 
-$('tabs').onclick=e=>{
-  const b=e.target.closest('.tab');if(!b)return;
-  const t=b.dataset.tab,on=document.querySelector('.screen.on').id;
-  if(SCREEN_TAB[on]===t)return;
+// Every tab switch does the same quick thing: the new screen fades in. It swaps at once (no snapshot to wait for), so rapid
+// taps just land on the last tab and nothing can get stuck. Reduced motion skips the fade.
+const goTab=t=>{
   if(t==='home'){show('home');paintTonight();}
-  else if(t==='songs')wash(b,()=>openPicker());
+  else if(t==='songs')openPicker();
   else if(t==='coach')show('coach');
   else if(t==='party')openParty();
 };
+$('tabs').onclick=e=>{
+  const b=e.target.closest('.tab');if(!b)return;
+  const t=b.dataset.tab;
+  if(SCREEN_TAB[document.querySelector('.screen.on').id]===t)return;
+  goTab(t);
+  const s=document.querySelector('.screen.on');
+  if(s&&!reduceMotion){s.classList.remove('tab-in');void s.offsetWidth;s.classList.add('tab-in');}
+};
+document.addEventListener('animationend',e=>{if(e.animationName==='tabIn')e.target.classList.remove('tab-in');});
 $('homeMe').onclick=()=>openMine();
 
 /* ---------- settings ---------- */
@@ -54,6 +63,7 @@ $('warmUp').onclick=()=>show('coach');
 const lockIc='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
 const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const T={v:0,s:0,open:false};
+const FX={t:0,n:0,nx:null,src:''}; // the plate crossfade in flight
 const pad=n=>String(n).padStart(2,'0');
 const venue=()=>VENUES[T.v];
 const plateOf=(v,stop)=>v.plate(Math.min(stop+1,v.plates));
@@ -61,6 +71,7 @@ const plateOf=(v,stop)=>v.plate(Math.min(stop+1,v.plates));
 const warm=()=>{if(drillOpen())return;openWarmup(()=>{if(document.querySelector('#coach.on'))paintCoachTab(true);});};
 
 function paintCoachTab(keep,stay){
+  clearTimeout(FX.t);FX.n++;FX.nx=null;
   // Opening the tab lands on the furthest venue the singer has opened. Picking a venue by hand stays put.
   if(!keep&&!stay)T.v=VENUES.reduce((m,_,i)=>unlocked(i)?i:m,0);
   if(!keep){T.s=reached(venue())-1;T.open=false;}
@@ -108,9 +119,13 @@ function paintCoachTab(keep,stay){
 function draw(fade){
   const v=venue(),n=v.stops.length,st=v.stops[T.s],L=stopLesson(st),last=!!L.boss,av=SPRITES[pref('avatar','rio')]||SPRITES.rio;
   const src=plateOf(v,T.s),room=$('trRoom'),cur=$('trPlate');
+  // A newer pick takes over from a fade still running: land the old fade's picture, drop its leftovers, start again.
+  clearTimeout(FX.t);if(FX.nx){FX.nx.remove();FX.nx=null;if(FX.src)cur.src=FX.src;}
+  const my=++FX.n;
   if(cur.getAttribute('src')!==src){
-    if(fade&&!reduceMotion&&cur.getAttribute('src')){const nx=cur.cloneNode();nx.removeAttribute('id');nx.className='tr-plate fade';nx.src=src;room.appendChild(nx);
-      const done=()=>{cur.src=src;nx.remove();};nx.decode?nx.decode().catch(()=>{}).then(()=>{nx.classList.add('in');setTimeout(done,420);}):done();}
+    if(fade&&!reduceMotion&&cur.getAttribute('src')){const nx=cur.cloneNode();nx.removeAttribute('id');nx.className='tr-plate fade';nx.src=src;room.appendChild(nx);FX.nx=nx;FX.src=src;
+      const done=()=>{if(my!==FX.n)return;cur.src=src;nx.remove();FX.nx=null;};
+      nx.decode?nx.decode().catch(()=>{}).then(()=>{if(my!==FX.n)return;nx.classList.add('in');FX.t=setTimeout(done,420);}):done();}
     else cur.src=src;
   }
   const pose=poseFor(T.s+1,last);
