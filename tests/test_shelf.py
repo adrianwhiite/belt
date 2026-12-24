@@ -19,7 +19,7 @@ async def main():
         await pg.route('https://lrclib.net/api/search**',lambda r:r.fulfill(status=200,content_type='application/json',body=json.dumps([lrc])))
         thumb=thumb_jpg();await pg.route('https://i.ytimg.com/**',lambda r:r.fulfill(path=thumb,content_type='image/jpeg'))
         await fresh(pg,prefs={'testSongs':'0','testNoVideo':'1','testShelf':json.dumps(SHELF)})
-        await pg.click('#go');await pg.wait_for_timeout(1600)
+        await pg.click('.tab[data-tab=songs]');await pg.wait_for_timeout(1600)
         c.ok(not await pg.is_visible('#welcome'),'a first visit goes straight to the songs, no pop-up')
         await pg.evaluate("document.getElementById('setHow').click()");await pg.wait_for_timeout(700)
         steps=await pg.inner_text('.wel-steps');c.ok('Start with one of ours' in steps,'the welcome points at the starter songs')
@@ -81,7 +81,7 @@ async def main():
         c.ok(await pg.inner_text('#fBest')==str(sa['score']),'the picker shows your best sing-along score')
         # once you add a song of your own, the shelf moves under its chip
         await pg.evaluate("localStorage.setItem('belt.ytSongs',JSON.stringify([{id:'karaoke0003',name:'My Song',artist:'Me',kara:true,dur:40}]))")
-        await pg.reload();await pg.click('#go');await pg.wait_for_timeout(1500)
+        await pg.reload();await pg.click('.tab[data-tab=songs]');await pg.wait_for_timeout(1500)
         names=await pg.evaluate("[...document.querySelectorAll('#drum .wi b')].map(b=>b.textContent)")
         c.ok(names[:1]==['My Song'] and len(names)>1,f'your songs come first, and the starter songs stay in the list after them {names}')
         c.ok('Starter songs' in await pg.inner_text('#chips'),'and the starter songs have their own chip')

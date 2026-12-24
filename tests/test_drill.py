@@ -167,7 +167,7 @@ async def main():
         pg = await page(good, 390, 844); await pg.add_init_script(TRACK); await voice(pg, 0); await pg.add_init_script(FAKE_YT)
         for u in ('https://www.youtube.com/**', 'https://i.ytimg.com/**', 'https://lrclib.net/**'): await pg.route(u, lambda r: r.abort())
         await fresh(pg, '/', {'testNoVideo': '1'})
-        await pg.click('#go'); await pg.wait_for_timeout(600); await pg.click('#ownBtn'); await pg.wait_for_timeout(350); await pg.click('#addYT'); await pg.wait_for_timeout(300)
+        await pg.click('.tab[data-tab=songs]'); await pg.wait_for_timeout(600); await pg.click('#ownBtn'); await pg.wait_for_timeout(350); await pg.click('#addYT'); await pg.wait_for_timeout(300)
         await pg.fill('#addUrl', 'https://www.youtube.com/watch?v=karaoke0001'); await pg.wait_for_selector('#addGo:not([disabled])', timeout=8000)
         await pg.click('#addGo'); await pg.wait_for_function("belt.yt.session&&belt.yt.session.playing", timeout=8000); await pg.wait_for_timeout(6000)
         await pg.click('#ytDone'); await pg.wait_for_function("document.getElementById('yt').dataset.mode==='done'", timeout=30000); await pg.wait_for_timeout(800)

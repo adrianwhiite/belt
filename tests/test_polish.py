@@ -36,7 +36,7 @@ async def main():
         # the picker on a first visit: every starter song has a length, and the filter row fades where it scrolls
         for w, h, tag in ((390, 844, 'phone'), (1440, 900, 'desktop')):
             pg = await stage_page(b, w, h)
-            await pg.click('#go'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(1200)
+            await pg.click('.tab[data-tab=songs]'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(1200)
             lens = await pg.evaluate("import('/js/state.js').then(m=>m.S.yt.starters().map(e=>[e.title,e.meta]))")
             missing = [t for t, m in lens if not re.search(r'\d:\d\d', m)]
             c.ok(len(lens) == 12 and not missing, f'{tag}: all 12 starter songs show a length on a first visit {missing or [m for _, m in lens[:3]]}')
@@ -59,7 +59,7 @@ async def main():
         for w, h, tag in ((375, 812, '375'), (390, 844, 'phone'), (1440, 900, 'desktop')):
             pg = await stage_page(b, w, h)
             if tag != '375':  # a real take on a real starter song, then the card at 100/100
-                await pg.click('#go'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(800)
+                await pg.click('.tab[data-tab=songs]'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(800)
                 await pg.evaluate("import('/js/state.js').then(m=>{const e=m.S.yt.starters().find(x=>x.title==='Sweet Caroline');m.S.yt.choose(e);})")
                 await pg.wait_for_function("belt.yt.session&&belt.yt.session.playing", timeout=8000); await pg.wait_for_timeout(7000)
                 await pg.click('#ytDone'); await pg.wait_for_function("document.getElementById('yt').dataset.mode==='done'", timeout=30000); await pg.wait_for_timeout(1500)
@@ -80,7 +80,7 @@ async def main():
         for w, h, tag in ((390, 844, 'phone'), (1440, 900, 'desktop')):
             pg = await stage_page(bn, w, h)
             await pg.evaluate("(()=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('Permission denied','NotAllowedError'));})()")
-            await pg.click('#go'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(1000)
+            await pg.click('.tab[data-tab=songs]'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(1000)
             await pg.click('#dlist .dr[aria-selected=true] .dr-sing'); await pg.wait_for_selector('#toast.on', timeout=8000); await pg.wait_for_timeout(400)
             t, go, msg = await pg.evaluate("[document.getElementById('toast').getBoundingClientRect().toJSON(),document.querySelector('#dlist .dr[aria-selected=true] .dr-sing').getBoundingClientRect().toJSON(),document.getElementById('toast').textContent]")
             clear = t['bottom'] <= go['top'] or t['top'] >= go['bottom'] or t['right'] <= go['left'] or t['left'] >= go['right']

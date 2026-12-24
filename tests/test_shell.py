@@ -7,6 +7,10 @@ from test_polish import stage_page
 from test_drill import VOICE
 
 OVER = "(sel)=>{const r=document.querySelector(sel).getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom}}"
+BOTTOM = """()=>{const h=document.getElementById('home');h.scrollTop=h.scrollHeight;const g=document.getElementById('singGo').getBoundingClientRect(),
+ above=[...document.querySelectorAll('#homeDash .hs,#homeDash .hs-rec')].every(e=>e.getBoundingClientRect().bottom<=g.top+1),
+ t=document.getElementById('tabs'),tr=t&&getComputedStyle(t).position==='fixed'&&t.getBoundingClientRect().top>innerHeight/2?t.getBoundingClientRect():null;
+ return above&&g.bottom<=innerHeight&&(!tr||(g.bottom<=tr.top+1&&g.top>innerHeight*.4))}"""
 CLIP = """()=>{const bad=[],W=innerWidth;document.querySelectorAll('.screen.on *,.appbar *,.tabs *').forEach(e=>{const r=e.getBoundingClientRect();
   if(r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'&&(r.right>W+1||r.left<-1)&&!e.closest('.chips,.dlist,svg,.hero-lane,.hdemo,.tr-rail,.tr-vens'))bad.push(e.className||e.tagName)});return bad.slice(0,5)}"""
 
@@ -19,7 +23,7 @@ async def main():
             # Home: one hero, one button, no old second button
             c.ok(not await pg.query_selector('.hero-card, .hero-h, #todayCard, #homeStrip, .jump-it'), f'{tag}: Home has no hero card, coach box or quick-pick strip')
             c.ok(await pg.evaluate("(()=>{const l=document.getElementById('hdemo'),b=l.parentElement;return getComputedStyle(b).boxShadow==='none'&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)'})()"), f'{tag}: the pitch lane floats on the background with no card behind it')
-            c.ok(await pg.inner_text('#go') == 'Start singing' and await pg.locator('#modes button').count() == 1, f'{tag}: Home has one Start singing button')
+            c.ok(await pg.inner_text('#go') == 'Sing your first song' and await pg.locator('#modes button').count() == 1, f'{tag}: a new singer’s Home has one Sing your first song button')
             c.ok((await pg.inner_text('#warmUp')).strip() == '2-min warm-up', f'{tag}: one slim 2-min warm-up row under Start singing')
             gear = await pg.evaluate("(()=>{const s=document.querySelector('#abGear svg');return {paths:s.querySelectorAll('path').length,circles:s.querySelectorAll('circle').length,rays:s.querySelector('path').getAttribute('d').includes('M12 2.8v2.4'),vb:s.getAttribute('viewBox'),stroke:getComputedStyle(s).fill==='none'}})()")
             c.ok(not gear['rays'] and gear['circles'] == 1 and gear['vb'] == '0 0 24 24' and gear['stroke'], f'{tag}: the settings button draws a gear (toothed outline and a centre ring), not sun rays {gear}')
@@ -30,7 +34,10 @@ async def main():
             bar = await pg.evaluate("(()=>{const s=getComputedStyle(document.getElementById('appbar'),'::before');return s.backgroundColor})()")
             c.ok(bar.startswith('rgba(19, 17, 36') and not bar.endswith(', 0)'), f'{tag}: the top bar has a solid stage-indigo backdrop ({bar})')
             c.ok(not await pg.query_selector('.home-big') and not await pg.query_selector('.hs-lyric'), f'{tag}: no second TV card and no caption under the ribbon')
-            if w >= 900: c.ok(await pg.is_visible('#homeTV'), f'{tag}: the quiet “Use this screen as the TV” link stays')
+            c.ok(not await pg.query_selector('#home #homeTV') and not await pg.query_selector('#home .legal'), f'{tag}: Home no longer carries the TV link or Privacy and Terms')
+            c.ok(not await pg.is_visible('#homeDash') and await pg.is_visible('.hs-soon'), f'{tag}: a new singer sees what unlocks after a first song, with no scores')
+            c.ok(not await pg.evaluate("/[0-9]+%/.test(document.getElementById('home').innerText)"), f'{tag}: the starter view shows no made-up numbers')
+            c.ok(await pg.evaluate("()=>{const l=[...document.querySelectorAll('.hs-soon li')].pop().getBoundingClientRect(),g=document.getElementById('go').getBoundingClientRect();return l.bottom<=g.top+1}"), f'{tag}: Sing your first song sits below the Streak row with nothing under it')
             await shot(pg, f'shell_{tag}_home')
             # Songs: starts on Espresso, banner pinned while the list scrolls
             await pg.click('.tab[data-tab=songs]'); await pg.wait_for_timeout(1200)
@@ -52,7 +59,7 @@ async def main():
             # the list ends above the two pills (tall phone), or the pills close the list (short phone): they're always reachable
             r = await pg.evaluate("(()=>{const d=document.getElementById('dlist').getBoundingClientRect(),o=document.getElementById('ownBtn'),t=document.getElementById('tvBtn');o.scrollIntoView({block:'nearest'});const a=o.getBoundingClientRect(),b=t.getBoundingClientRect(),tb=document.getElementById('tabs').getBoundingClientRect();return {dB:d.bottom,oT:a.top,oB:a.bottom,tT:b.top,vis:a.width>0&&b.width>0,inList:!!o.closest('#dlist'),tabsTop:tb.top,H:innerHeight,R:Math.max(a.right,b.right),W:innerWidth}})()")
             c.ok(r['vis'] and (w >= 900 or r['inList'] or r['dB'] <= r['oT']), f'{tag}: the list ends above the pills, nothing slides behind them {r}')
-            if w >= 375: c.ok(r['R'] <= r['W'] - 12, f'{tag}: the two pills sit inside the screen edges')  # 360 wide: known Songs overflow from #21, not part of the Coach work
+            c.ok(r['R'] <= r['W'] - 12, f'{tag}: the two pills sit inside the screen edges {r["R"]} of {r["W"]}')
             if w < 900: c.ok(r['oB'] <= r['tabsTop'] + 1, f'{tag}: the pills clear the tab bar')
             await pg.evaluate("document.getElementById('dlist').scrollTop=0")
             # pasted-link toast clears the tab bar and the pills
@@ -130,12 +137,51 @@ async def main():
             await shot(pg, f'shell_{tag}_profile')
             await pg.click('#mineBack'); await pg.wait_for_timeout(500)
             c.ok(await pg.inner_text('#abTab') == 'Party', f'{tag}: Back returns to Party')
-            await pg.click('.tab[data-tab=home]'); await pg.wait_for_timeout(300)
+            c.ok(await pg.is_visible('#homeTV') == (w >= 900) and await pg.evaluate("!!document.querySelector('#party #homeTV')"), f'{tag}: “Use this screen as the TV” lives in Party, on big screens')
+            await pg.click('.tab[data-tab=home]'); await pg.wait_for_timeout(500)
             # settings sheet
             await pg.click('#abGear'); await pg.wait_for_timeout(400)
             c.ok(await pg.evaluate("document.getElementById('setSheet').classList.contains('on')"), f'{tag}: the gear opens settings')
+            c.ok(await pg.is_visible('#setSheet .legal a[href="/privacy"]') and await pg.is_visible('#setSheet .legal a[href="/terms"]'), f'{tag}: Settings has Privacy and Terms')
             await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
             c.ok(not await pg.evaluate("document.getElementById('setSheet').classList.contains('on')"), f'{tag}: Escape closes settings')
+            # every tab uses the same wash, rapid taps land on the last tab, and nothing is left over
+            for t in ('songs', 'coach', 'party', 'home'):
+                await pg.click(f'.tab[data-tab={t}]'); await pg.wait_for_timeout(900)
+                want = {'songs': 'pick', 'coach': 'coach', 'party': 'party', 'home': 'home'}[t]
+                c.ok(await pg.evaluate("document.querySelector('.screen.on').id") == want, f'{tag}: the {t} tab lands on its screen')
+            await pg.evaluate("document.querySelector('.tab[data-tab=songs]').click();document.querySelector('.tab[data-tab=coach]').click();document.querySelector('.tab[data-tab=party]').click();document.querySelector('.tab[data-tab=coach]').click()")
+            await pg.wait_for_timeout(1000)
+            c.ok(await pg.evaluate("document.querySelector('.screen.on').id") == 'coach' and await pg.evaluate("document.querySelectorAll('.screen.on').length") == 1 and await pg.evaluate("document.querySelectorAll('#trRoom .tr-plate').length") == 1, f'{tag}: four quick taps end on the last tab with nothing stuck')
+            await pg.evaluate("document.querySelector('.tr-stop[data-i=\"1\"]').click();document.querySelector('.tr-stop[data-i=\"2\"]').click();document.querySelector('.tr-stop[data-i=\"3\"]').click()"); await pg.wait_for_timeout(1100)
+            c.ok(await pg.evaluate("document.querySelectorAll('#trRoom .tr-plate').length") == 1 and 'bed-4.webp' in await pg.get_attribute('#trPlate', 'src'), f'{tag}: quick picks on the path leave one plate, the last one picked')
+            await pg.click('.tab[data-tab=home]'); await pg.wait_for_timeout(700)
+            # a singer who has sung: the dashboard
+            rows = [{'song_id': 'yt:43PhCBPFNkE', 'song_title': 'Espresso', 'score': sc, 'cover': .8, 'low_midi': 50, 'high_midi': 66, 'created_at': f'2026-12-{10+i}T12:00:00Z'} for i, sc in enumerate((60, 66, 72, 78))]
+            await pg.evaluate("r=>localStorage.setItem('belt.perfs',JSON.stringify(r))", rows); await pg.reload(); await pg.wait_for_timeout(1200)
+            c.ok(await pg.is_visible('#homeDash') and not await pg.is_visible('#homeNew') and not await pg.is_visible('#go'), f'{tag}: after a take, Home becomes the dashboard')
+            snap = await pg.inner_text('.hs')
+            c.ok('69%' in snap and 'Last take up' in snap and await pg.is_visible('.hs-spark') and 'Your voice' in snap, f'{tag}: the snapshot shows the recent average, the trend and the voice {snap!r}')
+            c.ok(not await pg.evaluate("/Next up|Beat \\d|different song/.test(document.getElementById('home').innerText)"), f'{tag}: no Next up and no song picked for them on Home')
+            c.ok(await pg.locator('.hs #coachRow').count() == 1 and 'Coach' in await pg.inner_text('#coachRow') and '/7' in await pg.inner_text('#coachRow'), f'{tag}: the snapshot ends with a Coach progress row')
+            c.ok(await pg.locator('#homeDash .btn-primary').count() == 1 and (await pg.inner_text('#singGo')).strip() == 'Sing a song', f'{tag}: one Sing a song button')
+            c.ok(await pg.evaluate(BOTTOM), f'{tag}: Sing a song sits at the bottom, below Recent songs and clear of the tabs')
+            c.ok(await pg.locator('.hs-row').count() == 1 and '78%' in await pg.inner_text('.hs-row'), f'{tag}: Recent songs lists each song once with its score')
+            c.ok(not await pg.evaluate(CLIP) and not await pg.evaluate("/[;]|\\w—\\w/.test(document.getElementById('homeDash').innerText)"), f'{tag}: the dashboard fits the width and has no semicolons or tight dashes')
+            await shot(pg, f'shell_{tag}_home_back')
+            await pg.click('.hs-row'); await pg.wait_for_timeout(1800)
+            c.ok(await pg.evaluate("!document.getElementById('home').classList.contains('on')"), f'{tag}: tapping a recent song goes to singing it')
+            # a singer with one finished drill and no songs: real Coach progress, never an empty card
+            await pg.evaluate("localStorage.removeItem('belt.perfs');localStorage.setItem('belt.drillDone','1')"); await pg.reload(); await pg.wait_for_timeout(1200)
+            snap = await pg.inner_text('.hs') if await pg.query_selector('.hs') else ''
+            c.ok(await pg.is_visible('#homeDash') and not await pg.is_visible('#homeNew') and '1/7' in snap and 'Bedroom' in snap, f'{tag}: a drill-only singer sees Coach progress in the snapshot {snap!r}')
+            c.ok(not await pg.evaluate("[...document.querySelectorAll('#homeDash .hs')].some(e=>!e.innerText.trim())") and not await pg.evaluate("/[0-9]+%/.test(document.getElementById('homeDash').innerText)"), f'{tag}: the snapshot is never empty and shows no made-up scores')
+            c.ok('After your first song' in snap and await pg.locator('.hs #coachRow').count() == 1, f'{tag}: the drill-only snapshot says what a first song unlocks and keeps the Coach row')
+            c.ok((await pg.inner_text('#singGo')).strip() == 'Sing your first song' and await pg.is_visible('#warmDash') and await pg.evaluate(BOTTOM), f'{tag}: Sing your first song sits in the thumb zone')
+            await shot(pg, f'shell_{tag}_home_drill')
+            await pg.click('#coachRow'); await pg.wait_for_selector('#coach.on'); await pg.wait_for_timeout(300)
+            await pg.evaluate("localStorage.removeItem('belt.drillDone')"); await pg.reload(); await pg.wait_for_timeout(600)
+            await pg.click('#abGear'); await pg.wait_for_timeout(300); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
             if tag == 'phone':
                 # Start singing goes straight to Songs
                 await pg.click('#go'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(600)

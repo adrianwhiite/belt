@@ -17,8 +17,9 @@ async def main():
         tv=await mk(cx,True);await tv.set_viewport_size({'width':1280,'height':720});await tv.reload();await tv.wait_for_timeout(600);await tv.evaluate(ROOM)
         ph=await mk(cx,False)
 
-        c.ok(await tv.is_visible('#homeTV'),'a big screen’s home page offers to be the TV')
-        c.ok(not await ph.is_visible('#homeTV'),'a phone’s home page doesn’t')
+        await tv.click('.tab[data-tab=party]');await tv.wait_for_timeout(500);await ph.click('.tab[data-tab=party]');await ph.wait_for_timeout(500)
+        c.ok(await tv.is_visible('#homeTV'),'a big screen’s Party tab offers to be the TV')
+        c.ok(not await ph.is_visible('#homeTV'),'a phone’s Party tab doesn’t')
         await tv.click('#homeTV');await tv.wait_for_timeout(800)
         code=(await tv.inner_text('#tvCode')).replace(' ','')
         c.ok(len(code)==4 and await tv.evaluate("document.getElementById('tv').dataset.view")=='wait',f'the TV shows a 4-letter code ({code})')
@@ -27,7 +28,7 @@ async def main():
         im=cv2.imread(os.path.join(OUT,'tv_wait.png'));url=cv2.QRCodeDetector().detectAndDecode(im)[0]
         c.ok(url.endswith('/?join='+code),f'the QR code on the TV opens Belt and joins it ({url})')
 
-        await ph.click('#go');await ph.wait_for_timeout(600)
+        await ph.click('.tab[data-tab=songs]');await ph.wait_for_timeout(600)
         c.ok(await ph.inner_text('#tvBtn')=='Sing on your TV','the picker offers Sing on your TV')
         await shot(ph,'tv_pick')
         await ph.click('#tvBtn');await ph.wait_for_timeout(500)
