@@ -17,7 +17,7 @@ let seq=0;
 // The Coach stop the singer is on: the furthest venue they've opened, at the first lesson they haven't finished.
 function coachStop(){
   const vi=VENUES.reduce((m,_,i)=>unlocked(i)?i:m,0),v=VENUES[vi],i=reached(v)-1,L=stopLesson(v.stops[i]);
-  return {text:`${v.name} · ${L.boss?'Boss Gig':pad(i+1)+' '+L.title}`,live:!!L.live};
+  return {text:`${v.name} · ${L.boss?'Boss Gig':pad(i+1)+' '+L.title}`,venue:v.name,done:Math.min(i,v.stops.length),total:v.stops.length};
 }
 const anyDrill=()=>VENUES.some(v=>v.stops.some(s=>typeof s==='string'&&isDone(s)));
 
@@ -47,7 +47,10 @@ function snapshot(rows){
     const chip=dl===null?'':Math.abs(dl)<2?'<em class="hs-d">Last take in line</em>':dl>0?`<em class="hs-d up">Last take up ${dl}</em>`:`<em class="hs-d">Last take down ${-dl}</em>`;
     main=`<div class="hs-main"><div><small>${n>1?`On pitch, last ${n} songs`:'On pitch, your first song'}</small><b class="hs-num">${a}<i>%</i></b>${chip}</div>${spark(tr)}</div>`;
   }
+  // no scored song yet (a singer who has only done Coach drills): show real Coach progress, never an empty card
+  if(!n){const c=coachStop();main=`<div class="hs-main"><div><small>Coach, ${esc(c.venue)}</small><b class="hs-num">${c.done}<i>/${c.total} done</i></b><em class="hs-d">Next: sing a song</em></div></div>`;}
   const meta=[];
+  if(!n)meta.push('<li><small>After your first song</small><b>Your trend and voice</b></li>');
   if(st>0)meta.push(`<li class="hs-streak">${FLAME}<b>${st}</b> ${st===1?'day':'days'} in a row</li>`);
   if(rg)meta.push(`<li><small>Your voice</small><b>${esc(rg.where)}</b></li>`);
   return `<section class="hs" aria-label="Your voice snapshot">${main}${meta.length?`<ul class="hs-meta">${meta.join('')}</ul>`:''}</section>`;
@@ -56,9 +59,8 @@ function snapshot(rows){
 function nextUp(last){
   const c=coachStop(),it=last&&itemFor(last.song_id);
   const song=last&&it?{k:'song',main:`Beat ${last.score}% on ${last.song_title}`}:null;
-  const coach=c.live?{k:'coach',main:c.text}:null;
-  // singing leads once you've sung. Before that, a live Coach stop leads, else the song list.
-  const a=song||coach||{k:'songs',main:'Sing a song'},b=a.k==='song'?(coach||{k:'songs',main:'Pick a different song'}):a.k==='coach'?{k:'songs',main:'Pick a song'}:null;
+  // singing leads (your last song, else the song list). Your current Coach stop is always the other way in.
+  const a=song||{k:'songs',main:last?'Sing a song':'Sing your first song'},b={k:'coach',main:c.text};
   return `<section class="hs-next" aria-label="Next up"><small>Next up</small><button type="button" class="btn-primary" id="nextGo" data-k="${a.k}">${esc(a.main)}</button>${b?`<button type="button" class="hs-alt" id="nextAlt" data-k="${b.k}"><span>${esc(b.main)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button>`:''}</section>`;
 }
 

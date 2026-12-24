@@ -163,7 +163,15 @@ async def main():
             await shot(pg, f'shell_{tag}_home_back')
             await pg.click('.hs-row'); await pg.wait_for_timeout(1800)
             c.ok(await pg.evaluate("!document.getElementById('home').classList.contains('on')"), f'{tag}: tapping a recent song goes to singing it')
-            await pg.evaluate("localStorage.removeItem('belt.perfs')"); await pg.reload(); await pg.wait_for_timeout(600)
+            # a singer with one finished drill and no songs: real Coach progress, never an empty card
+            await pg.evaluate("localStorage.removeItem('belt.perfs');localStorage.setItem('belt.drillDone','1')"); await pg.reload(); await pg.wait_for_timeout(1200)
+            snap = await pg.inner_text('.hs') if await pg.query_selector('.hs') else ''
+            c.ok(await pg.is_visible('#homeDash') and not await pg.is_visible('#homeNew') and '1/7 done' in snap and 'Bedroom' in snap, f'{tag}: a drill-only singer sees Coach progress in the snapshot {snap!r}')
+            c.ok(not await pg.evaluate("[...document.querySelectorAll('#homeDash .hs')].some(e=>!e.innerText.trim())") and not await pg.evaluate("/[0-9]+%/.test(document.getElementById('homeDash').innerText)"), f'{tag}: the snapshot is never empty and shows no made-up scores')
+            c.ok('Sing your first song' in await pg.inner_text('#nextGo') and 'Center Hold' in await pg.inner_text('#nextAlt'), f'{tag}: first song leads, the current Coach stop is one tap away')
+            await shot(pg, f'shell_{tag}_home_drill')
+            await pg.click('#nextAlt'); await pg.wait_for_selector('#coach.on'); await pg.wait_for_timeout(300)
+            await pg.evaluate("localStorage.removeItem('belt.drillDone')"); await pg.reload(); await pg.wait_for_timeout(600)
             await pg.click('#abGear'); await pg.wait_for_timeout(300); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
             if tag == 'phone':
                 # Start singing goes straight to Songs
