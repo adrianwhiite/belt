@@ -429,7 +429,7 @@ let welFrom=null;
 export function openWelcome(){
   const w=$('welcome');if(!w.hidden)return;
   welFrom=document.activeElement;w.hidden=false;paintMe();
-  requestAnimationFrame(()=>{w.classList.add('on');$('welGo').focus({preventScroll:true});});
+  requestAnimationFrame(()=>{w.classList.add('on');focusSheet(w);});
 }
 export function closeWelcome(then){
   const w=$('welcome');if(w.hidden)return;setPref('welcomed','1');w.classList.remove('on');

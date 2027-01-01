@@ -258,7 +258,7 @@ export function openDrill({findings,source,onClose}){
     D.timers.push(setInterval(()=>{if(!D||D.token!==tok)return;tickDrill(D.st,.25,maxS);if(D.st.phase==='timeout'&&D.phase==='sing')endDrill('timeout');},250));
     beginRep();
   })();
-  $('drClose').focus();
+  focusSheet($('drill'));
   return true;
 }
 // everything let go: the tone, the song, the mic, the clocks. quiet: another drill is about to open on top.

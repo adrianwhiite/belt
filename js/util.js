@@ -3,6 +3,15 @@
 export const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const $=id=>document.getElementById(id);
 // Open a sheet with focus on the sheet itself, not on a button: touch and mouse see no ring, and Tab still lands on the first control.
+// Keep Tab inside the open sheet: wrap last to first and Shift+Tab the other way. One listener for every id given.
+export function trapTab(ids){document.addEventListener('keydown',e=>{
+  if(e.key!=='Tab')return;const root=ids.map(i=>document.getElementById(i)).find(r=>r&&r.classList.contains('on'));if(!root)return;
+  const f=[...root.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&!x.closest('[hidden],[inert]')&&x.getClientRects().length);
+  if(!f.length)return;const a=document.activeElement,first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&(a===first||a===root||!root.contains(a))){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&(a===last||!root.contains(a))){e.preventDefault();first.focus();}
+  else if(a===root){e.preventDefault();(e.shiftKey?last:first).focus();}
+});}
 export function focusSheet(el){if(!el)return;el.classList.add('own-focus');if(!el.hasAttribute('tabindex'))el.tabIndex=-1;try{el.focus({preventScroll:true});}catch(e){}}
 export const pref=(k,d)=>{try{const v=localStorage.getItem('belt.'+k);return v==null?d:v;}catch(e){return d;}};
 export const setPref=(k,v)=>{try{localStorage.setItem('belt.'+k,v);}catch(e){}};

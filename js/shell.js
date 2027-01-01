@@ -1,7 +1,7 @@
 // The app shell: the top bar, the four tabs (Home, Songs, Coach, Party), the Coach tab and the settings sheet.
 // The tabs only show on the four tab screens. While you sing, see results or run a drill, the bar steps away.
 import {S} from './state.js';
-import {$,esc,focusSheet,pref,reduceMotion,setPref} from './util.js';
+import {$,esc,focusSheet,trapTab,pref,reduceMotion,setPref} from './util.js';
 import {show} from './audio.js';
 import {openPicker,openWelcome,paintMe,paintTonight,stopPreview} from './picker.js';
 import {openParty} from './party.js';
@@ -48,7 +48,8 @@ $('homeMe').onclick=()=>openMine();
 
 /* ---------- settings ---------- */
 function openSettings(){$('setPv').checked=pref('pvOff','0')!=='1';resetDelete();$('setDelBox').hidden=!S.user;$('scrim').classList.add('on');$('setSheet').classList.add('on');focusSheet($('setSheet'));}
-export function closeSettings(){$('setSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');}
+export function closeSettings(){const sh=$('setSheet'),a=document.activeElement,had=sh.classList.contains('on')&&(!a||a===document.body||sh.contains(a));sh.classList.remove('on');if(had)$('abGear').focus();if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');}
+trapTab(['quitSheet','setSheet']);
 $('abGear').onclick=openSettings;$('setClose').onclick=closeSettings;
 $('scrim').addEventListener('click',()=>{if($('setSheet').classList.contains('on'))closeSettings();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('setSheet').classList.contains('on'))closeSettings();});

@@ -1,6 +1,6 @@
 import {S} from './state.js';
 import {rotateFacts} from './facts.js';
-import {$,esc} from './util.js';
+import {$,esc,focusSheet} from './util.js';
 import {songTitle} from './titles.js';
 import {cache,ctx,ensureCtx} from './audio.js';
 import {CATALOG,VIEW,focusIdx,hay,nq,paintTonight,renderChips,renderWheel,updateCounts} from './picker.js';
@@ -172,7 +172,7 @@ export function ownFound(){
   $('ownFacts').innerHTML=facts.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
   $('ownFine').textContent='Your song stays on this device. To take out the vocals, it’s sent briefly to our audio partner, then deleted. Lyrics come from LRCLIB, for personal practice.';
   $('ownVocal').hidden=!!v||!!p.splitP;$('ownGo').hidden=!v;
-  (v?$('ownGo'):$('ownWrong')).focus();
+  focusSheet($('ownSheet'));
 }
 const OWN_STEPS=['Reading the label','Finding the words','Taking out the vocals','Learning the melody','Syncing every word','Mic check'];
 function ownFail(i,msg,e){

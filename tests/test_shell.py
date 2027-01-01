@@ -44,6 +44,25 @@ async def main():
             c.ok(ring['id']=='setClose' and ring['w']>0 and ring['r']>=8, f'{tag}: the ring on Done is rounded, not a square box ({ring})')
             await shot(pg, f'settings_tab_{tag}')
             await pg.keyboard.press('Escape'); await pg.wait_for_timeout(400)
+            c.ok(await pg.evaluate("document.activeElement.id")=='abGear', f'{tag}: closing Settings returns focus to the gear')
+            # Opened from a script (no pointer, like iPhone): no ring on open, and Tab stays inside the sheet
+            INSIDE="(id)=>document.getElementById(id).contains(document.activeElement)"
+            NOOUT="(id)=>{const cs=getComputedStyle(document.activeElement);return cs.outlineStyle==='none'||parseFloat(cs.outlineWidth)===0}"
+            async def cycle(root, label):
+                await pg.wait_for_timeout(400)
+                c.ok(await pg.evaluate(NOOUT,root), f'{tag}: {label} opened by a script shows no ring')
+                ok=True
+                for key, n in (('Tab',14),('Shift+Tab',14)):
+                    for _ in range(n):
+                        await pg.keyboard.press(key)
+                        ok = ok and await pg.evaluate(INSIDE,root)
+                c.ok(ok, f'{tag}: Tab and Shift+Tab stay inside {label}')
+            await pg.evaluate("document.getElementById('abGear').click()"); await cycle('setSheet','Settings')
+            await pg.evaluate("document.getElementById('setDelBox').hidden=false;document.getElementById('setDel').click()"); await cycle('setSheet','the delete confirmation')
+            await pg.keyboard.press('Escape'); await pg.wait_for_timeout(400)
+            await pg.evaluate("document.getElementById('scrim').classList.add('on');document.getElementById('quitSheet').classList.add('on')"); 
+            await pg.evaluate("(()=>{const q=document.getElementById('quitSheet');q.classList.add('own-focus');q.tabIndex=-1;q.focus()})()"); await cycle('quitSheet','the quit sheet')
+            await pg.evaluate("document.getElementById('quitSheet').classList.remove('on');document.getElementById('scrim').classList.remove('on')")
             tabs = await pg.eval_on_selector('#tabs', "e=>({pos:getComputedStyle(e).position,top:e.getBoundingClientRect().top,h:innerHeight})")
             c.ok((tabs['top'] > tabs['h'] / 2) if w < 900 else (tabs['top'] < 80), f'{tag}: the tabs sit {"along the bottom" if w < 900 else "in the top bar"}')
             c.ok(not await pg.evaluate(CLIP), f'{tag}: nothing on Home runs off the side')
