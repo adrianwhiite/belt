@@ -12,6 +12,9 @@ body{background:var(--ink);color:var(--paper);font-family:var(--sans,system-ui,s
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 [hidden]{display:none!important}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+/* a sheet that takes focus when it opens shows no ring; text buttons get a rounded ring (pills and circles already are) */
+.own-focus:focus,.own-focus:focus-visible{outline:none}
+.text-btn:focus-visible,.ls-opt:focus-visible{border-radius:8px}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px)}
 .screen.on{display:flex}
 /* one centered column on any screen; children may set their own vertical margins */

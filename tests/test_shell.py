@@ -28,6 +28,22 @@ async def main():
             gear = await pg.evaluate("(()=>{const s=document.querySelector('#abGear svg');return {paths:s.querySelectorAll('path').length,circles:s.querySelectorAll('circle').length,rays:s.querySelector('path').getAttribute('d').includes('M12 2.8v2.4'),vb:s.getAttribute('viewBox'),stroke:getComputedStyle(s).fill==='none'}})()")
             c.ok(not gear['rays'] and gear['circles'] == 1 and gear['vb'] == '0 0 24 24' and gear['stroke'], f'{tag}: the settings button draws a gear (toothed outline and a centre ring), not sun rays {gear}')
             c.ok(await pg.is_visible('#abMark') and await pg.is_visible('#abGear') and await pg.is_visible('#homeMe'), f'{tag}: the top bar has the wordmark, profile and settings')
+            # Settings opened by a click: focus sits on the sheet, Done shows no ring; Tab brings back a rounded ring
+            RING="(id)=>{const e=document.getElementById(id),cs=getComputedStyle(e);return {w:parseFloat(cs.outlineWidth)*(cs.outlineStyle==='none'?0:1),r:parseFloat(cs.borderTopLeftRadius)||0}}"
+            await pg.click('#abGear'); await pg.wait_for_timeout(500)
+            c.ok(await pg.evaluate("document.activeElement.id")=='setSheet', f'{tag}: opening Settings puts focus on the sheet, not a button')
+            c.ok((await pg.evaluate(RING,'setClose'))['w']==0 and (await pg.evaluate("(()=>{const cs=getComputedStyle(document.getElementById('setSheet'));return cs.outlineStyle==='none'||parseFloat(cs.outlineWidth)===0})()")), f'{tag}: opening Settings by click leaves no outline on Done or the sheet')
+            await shot(pg, f'settings_open_{tag}')
+            await pg.keyboard.press('Tab'); await pg.wait_for_timeout(150)
+            ring=await pg.evaluate("(()=>{const e=document.activeElement,cs=getComputedStyle(e);return {id:e.id,w:cs.outlineStyle==='none'?0:parseFloat(cs.outlineWidth),r:parseFloat(cs.borderTopLeftRadius)||0,v:e.matches(':focus-visible')}})()")
+            c.ok(ring['v'] and ring['w']>0, f'{tag}: pressing Tab inside Settings shows a focus ring ({ring})')
+            for _ in range(6):
+                if ring['id']=='setClose': break
+                await pg.keyboard.press('Tab'); await pg.wait_for_timeout(100)
+                ring=await pg.evaluate("(()=>{const e=document.activeElement,cs=getComputedStyle(e);return {id:e.id,w:cs.outlineStyle==='none'?0:parseFloat(cs.outlineWidth),r:parseFloat(cs.borderTopLeftRadius)||0,v:e.matches(':focus-visible')}})()")
+            c.ok(ring['id']=='setClose' and ring['w']>0 and ring['r']>=8, f'{tag}: the ring on Done is rounded, not a square box ({ring})')
+            await shot(pg, f'settings_tab_{tag}')
+            await pg.keyboard.press('Escape'); await pg.wait_for_timeout(400)
             tabs = await pg.eval_on_selector('#tabs', "e=>({pos:getComputedStyle(e).position,top:e.getBoundingClientRect().top,h:innerHeight})")
             c.ok((tabs['top'] > tabs['h'] / 2) if w < 900 else (tabs['top'] < 80), f'{tag}: the tabs sit {"along the bottom" if w < 900 else "in the top bar"}')
             c.ok(not await pg.evaluate(CLIP), f'{tag}: nothing on Home runs off the side')

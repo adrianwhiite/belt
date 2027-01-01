@@ -1,5 +1,5 @@
 import {S} from './state.js';
-import {$,pref,reduceMotion,setPref} from './util.js';
+import {$,focusSheet,pref,reduceMotion,setPref} from './util.js';
 import {ctx,ensureCtx,getMic,releaseMic,micStream} from './audio.js';
 import {captureStart,captureFinish,captureLive} from './capture.js';
 import {DRILL,drillWords as W,retryWords,newDrill,stepDrill,tickDrill,centsFromTarget,noteHz,retryDelta,analyzeTake} from './coach/index.js';
@@ -134,7 +134,7 @@ function endDrill(how){
     words(how==='done'?'Nice warm-up':'Good practice',how==='done'?'Your voice is warm. Pick a song when you’re ready.':'Notes like that get easier each time. Try again tomorrow.');
     buttons(['Done',()=>closeDrill(false)],['Go again',()=>openWarmup(D.onClose)]);
   }else buttons(['Retry that part',startRetry],['Not now',()=>closeDrill(false)]);
-  $('drPrimary').focus();
+  focusSheet($('drill'));
 }
 
 /* ---------- the same part of the song, again ---------- */
@@ -185,7 +185,7 @@ function showResult(delta,failed){
   const again=['Run it back',()=>startRetry()],done=['Done',()=>closeDrill(false)];
   buttons(good?done:again,good?again:done);
   const b=$('drill');b.classList.remove('bloom');void b.offsetWidth;if(good)b.classList.add('bloom');
-  $('drPrimary').focus();
+  focusSheet($('drill'));
 }
 
 /* ---------- ways to play the song again ---------- */
@@ -252,7 +252,7 @@ export function openDrill({findings,source,onClose}){
     }
     D.mic=!!ok; // only once the mic is really granted
     if(!ok||!captureStart(ctx.sampleRate,true)){
-      phase('nomic');words('Mic is off',W.noMic);buttons(['Close',()=>closeDrill(false)],null);$('drPrimary').focus();return;
+      phase('nomic');words('Mic is off',W.noMic);buttons(['Close',()=>closeDrill(false)],null);focusSheet($('drill'));return;
     }
     captureLive(onLive);
     D.timers.push(setInterval(()=>{if(!D||D.token!==tok)return;tickDrill(D.st,.25,maxS);if(D.st.phase==='timeout'&&D.phase==='sing')endDrill('timeout');},250));

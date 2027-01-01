@@ -15,7 +15,7 @@ import {liveFired,liveHide,liveMount} from './live.js';
 import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
 import {S} from './state.js';
-import {$,paintMeter,pref,setPref,songSlug,zoomOf,quietTip} from './util.js';
+import {$,paintMeter,focusSheet,pref,setPref,songSlug,zoomOf,quietTip} from './util.js';
 import {DASH,songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseMic,show,stayAwake} from './audio.js';
 import {bests,buildBelter,fmtLen,openPicker,paintTonight,poseBelter,renderWheel,stopPreview,openBoardSheet} from './picker.js';
@@ -866,7 +866,7 @@ $('ytQuit').onclick=()=>{
 };
 // "Leave this song?" in the middle of the screen, so it can't be missed
 let leaveFn=null;
-function askLeave(on,fn){const a=$('ytLeave');if(on){leaveFn=fn;a.classList.add('on');setTimeout(()=>$('ytStay').focus(),60);}else{a.classList.remove('on');leaveFn=null;}}
+function askLeave(on,fn){const a=$('ytLeave');if(on){leaveFn=fn;a.classList.add('on');setTimeout(()=>focusSheet(a),60);}else{a.classList.remove('on');leaveFn=null;}}
 $('ytStay').onclick=()=>{askLeave(false);try{Y&&Y.p.playVideo();}catch(e){}};
 $('ytGoAway').onclick=()=>{const f=leaveFn;askLeave(false);if(f)f();};
 $('ytFinishNow').onclick=()=>{askLeave(false);finish();}; // finish early: your highlights for what you sang

@@ -1,6 +1,6 @@
 import {S} from './state.js';
 import {CHARS,buildChar,poseChar} from './toons.js';
-import {$,esc,isDesk,pref,reduceMotion,setPref} from './util.js';
+import {$,esc,focusSheet,isDesk,pref,reduceMotion,setPref} from './util.js';
 import {SONGS} from './songs.js';
 import {PV_LEN,cache,ctx,ensureCtx,pv,show} from './audio.js';
 import {openSheet,tracksFor} from './stage.js';
@@ -450,7 +450,7 @@ function showChallenge(){loadChallenge().then(c=>{paintChallengeCard();if(c)load
 let boardAgain=null;
 export async function openBoardSheet(again){boardAgain=again||null;$('boardBody').innerHTML='<p class="bd-load">Loading the board…</p>';
   $('scrim').classList.add('on');$('boardSheet').classList.add('on');paintBoard($('boardBody'),await loadBoard(true),{after:!!again});paintChallengeCard();
-  if(again)$('boardSing').textContent='Sing it again';$('boardSing').focus();}
+  if(again)$('boardSing').textContent='Sing it again';focusSheet($('boardSheet'));}
 $('chal').onclick=()=>openBoardSheet();
 const closeBoard=()=>{$('boardSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');};
 $('boardClose').onclick=closeBoard;$('scrim').addEventListener('click',closeBoard);
