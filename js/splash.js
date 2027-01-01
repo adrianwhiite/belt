@@ -23,7 +23,7 @@ function build(){
   // 20 tiles a copy (12 songs, then the first 8 again) so a copy is whole rows at 4 columns and at 5
   const one=Array.from({length:20},(_,i)=>SONGS[i%12]).map(([title,artist])=>`<div class="sp-p">${poster({title,artist})}</div>`).join('');
   $('spWall').innerHTML=one+one+one; // three copies, so the drift loops without a seam
-  lane=pitchLane($('spLane'),{edge:true,floor:.8});
+  lane=pitchLane($('spLane'),{edge:true,floor:.8,flat:true});
 }
 function paint(t){
   lane.draw(t);

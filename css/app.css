@@ -258,7 +258,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .lights{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:var(--lights,.45);transition:opacity 2.5s ease;max-width:none!important}
 .lights i{transition:transform 1.25s cubic-bezier(.6,0,.15,1),opacity 1.25s ease;position:absolute;top:-14%;width:64vmax;height:150%;margin-left:-32vmax;transform-origin:50% 0;
   background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.16) 50%,rgba(255,255,255,0) 82%);
-  clip-path:polygon(48.5% 0,51.5% 0,100% 100%,0 100%);filter:blur(16px)}
+  clip-path:polygon(48.5% 0,51.5% 0,100% 100%,0 100%)}
 .lights i:nth-child(1){left:8%;transform:rotate(-24deg)}
 .lights i:nth-child(2){left:50%;transform:rotate(0deg);opacity:.75}
 .lights i:nth-child(3){left:92%;transform:rotate(24deg)}
@@ -2337,7 +2337,7 @@ button.hs-row:hover{background:rgba(255,255,255,.04)}button.hs-row:active{transf
 .hs-row b{display:block;font:700 16px/1.25 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hs-row small{display:block;font:600 13px/1.3 var(--sans);color:var(--text-2)}
 .hs-row em{font:800 17px/1 var(--display);font-style:normal;color:var(--mint)}
-.hs-row svg{flex:none;width:30px;height:30px;padding:7px;border-radius:50%;background:var(--paper);fill:#131124;margin-left:2px}
+.hs-row>svg{flex:none;width:30px;height:30px;padding:7px;border-radius:50%;background:var(--paper);fill:#131124;margin-left:2px}
 /* a new singer sees what's coming, as one quiet list */
 .hs-soon{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line)}
 .hs-soon li{display:flex;flex-direction:column;gap:2px;padding:12px 4px;border-bottom:1px solid var(--line)}
@@ -2402,7 +2402,7 @@ button.hs-row:hover{background:rgba(255,255,255,.04)}button.hs-row:active{transf
 /* ---------- Songs: an open numbered setlist, and a Cue Deck for the song you are on ---------- */
 #pick .search{background:var(--rack);border-radius:10px;box-shadow:inset 0 0 0 1px var(--hair)}
 #pick .chips button{box-shadow:inset 0 0 0 1px var(--hair);color:var(--text-2)}
-#pick .chips button[aria-pressed=true]{background:var(--gold);color:#1A1630;box-shadow:none}
+#pick .chips button[aria-pressed=true]{background:var(--key);color:#1A1630;box-shadow:none}
 #pick .dlist{gap:0;padding:4px 8px 16px}
 #pick .dr{grid-template-columns:26px 44px minmax(0,1fr) auto auto;gap:12px;padding:10px 4px;border-radius:0;background:none;box-shadow:none;border-bottom:1px solid var(--hair);overflow:visible}
 #pick .dr:hover{background:rgba(251,249,255,.03)}
@@ -2526,11 +2526,49 @@ button.hs-row:hover{background:rgba(255,255,255,.04)}button.hs-row:active{transf
 .hs-rec h3,.hs-main small,.hs-meta small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--ink-3)}
 .hs-rec h3{margin:6px 4px 4px}
 .hs-row{border-radius:0;border-top:1px solid var(--hair);padding:8px 2px}
-.hs-row i{width:12px;height:12px;border-radius:3px}
+.hs-row i{width:36px;height:36px;border-radius:3px;margin:0;overflow:hidden;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--hair)}
+.hs-row i .poster{display:block;width:100%;height:100%;transform:scale(1.22)}
 .hs-row em{color:var(--gold);font-variant-numeric:tabular-nums}
-.hs-row svg{border-radius:10px}
+.hs-row>svg{border-radius:10px}
 .hs-soon{border-top:1px solid var(--hair)}.hs-soon li{border-bottom:1px solid var(--hair)}
 #home .tonight{border-radius:10px;background:var(--rack);box-shadow:inset 0 0 0 1px var(--hair)}
 .home-cta{background:linear-gradient(to bottom,rgba(19,17,36,0),var(--bg) 20px)}
 .home-stage .btn-primary{border-radius:12px}
 .chip-best{border-radius:4px}
+
+/* ---------- Fixes after review ---------- */
+/* Songs: inside the Cue Deck the footer already says CUE 01, so the number column goes and the artist stays on one line */
+#pick .dr[aria-selected=true]{grid-template-columns:44px minmax(0,1fr) auto}
+#pick .dr[aria-selected=true] .dr-n{display:none}
+#pick .dr-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){#pick .dr[aria-selected=true]{padding:12px 10px 10px 10px}#pick .dr[aria-selected=true] .dr-sing{padding:0 13px}}
+/* idle score: a muted -- until there is one */
+.lv-n.idle{color:var(--ink-3)}
+/* Singing: ONE rack panel holds the score and meter, the recessed pitch well and the lyrics inset */
+.yt-panel{background:var(--rack);border-radius:10px;box-shadow:inset 0 0 0 1px var(--hair);padding:10px 10px 10px;gap:8px}
+.yt-rack{background:none;box-shadow:none;border-radius:0;padding:2px 4px 0;gap:8px}
+#yt .yt-now{padding-top:8px}
+.yt-rk-num{min-height:40px}
+.lv-n{font-size:40px}
+.yt-well{min-height:110px}
+.yt-words{flex:1 1 90px;padding:6px 12px 0}
+.yt-words-body p{font-size:21px;line-height:1.2;margin-bottom:6px}
+.yt-words-body{padding-bottom:12px;-webkit-mask-image:none;mask-image:none}
+.yt-words.off{padding-bottom:6px}
+/* Home: nothing sits behind the docked Sing button (the dock's height plus 12px), even for a row focused with the keyboard */
+@media (max-width:899px){#home{scroll-padding-bottom:calc(var(--dock-h,110px) + 12px)}.hs-rec{padding-bottom:12px}}
+/* short phones: drop the cheer row so the panel, the lyrics and Finish take all fit without scrolling */
+@media (max-height:700px) and (max-width:899px){
+  #yt .yt-now{display:none}
+  .yt-well,#yt.words .yt-lane{min-height:84px;flex-basis:84px}
+  .yt-words{flex:1 1 70px}
+  .yt-words-body p{font-size:19px}
+  .yt-panel{padding:8px}
+  .yt-sing{gap:10px}
+  #yt{gap:10px}
+}
+/* no streak pips until there is a streak (they read as a row of dashes when idle) */
+#yt .lv-pips{visibility:hidden}#yt .lv.run .lv-pips{visibility:visible}
+
+.yt-plus{width:56px;text-align:right;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+@media (max-width:420px){.micm.vu{gap:2px}.micm.vu i{width:6px}.yt-rk-row{gap:8px}}

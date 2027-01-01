@@ -42,7 +42,7 @@ async def main():
         c.ok(await pg.evaluate("belt.yt.session.starter===true&&belt.yt.session.sid==='00000000-0000-0000-0000-000000000001'"),'the stage knows it’s a starter song')
         c.ok(await pg.inner_text('#ytWordsBtn')=='Show lyrics' and not await pg.is_visible('#ytWordsBody'),'the karaoke video shows the words, so Belt’s are tucked away (one tap to show)')
         await pg.wait_for_timeout(6500)
-        c.ok(await pg.is_visible('#ytLive') and (await pg.inner_text('#ytLive .lv-n'))!='–',f"a live score shows while you sing ({await pg.inner_text('#ytLive .lv-n')})")
+        c.ok(await pg.is_visible('#ytLive') and (await pg.inner_text('#ytLive .lv-n'))!='--',f"a live score shows while you sing ({await pg.inner_text('#ytLive .lv-n')})")
         await pg.wait_for_function("document.getElementById('ytLive').classList.contains('fire')",timeout=12000)
         await pg.wait_for_timeout(700);await shot(pg,'live_yt_fire')
         x=await pg.inner_text('#ytLive .lv-xn');c.ok(x.startswith('×') and int(x[1:])>=4 and await pg.evaluate("document.getElementById('yt').classList.contains('onfire')"),f'four lines in a row: on fire ({x}), and the lights warm up')

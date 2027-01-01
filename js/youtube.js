@@ -546,7 +546,7 @@ function ribbon(cv,now){
     g.fillStyle=last.k?MINT:GOLD;g.fillRect(nowX-14,y-bh/2,14,bh);
     if(snapping){g.fillStyle='#F6F1E5';g.fillRect(nowX-3,y-bh/2-1,3,bh+2);}
     if(Y.snapPend){Y.snapPend=false;const t=$('ytPlus');
-      if(t){t.style.left=Math.round(nowX-6)+'px';t.style.top=Math.round(y-bh/2-22)+'px';t.classList.remove('go');void t.offsetWidth;t.classList.add('go');}}}
+      if(t){t.style.left=Math.round(nowX-66)+'px';t.style.top=Math.round(y-bh/2-22)+'px';t.classList.remove('go');void t.offsetWidth;t.classList.add('go');}}}
 }
 const RANGE=[[48,'Bass'],[53,'Baritone'],[58,'Tenor'],[62,'Alto'],[66,'Mezzo'],[99,'Soprano']];
 

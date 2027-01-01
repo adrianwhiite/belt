@@ -3,6 +3,7 @@
 // your Voice snapshot, your Coach progress, your last songs and one Sing a song button into #homeDash.
 import {S} from './state.js';
 import {$,esc} from './util.js';
+import {poster} from './posters.js';
 import {show} from './audio.js';
 import {CATALOG,openPicker,singItem,wash} from './picker.js';
 import {SONG_BY_ID} from './account.js';
@@ -26,7 +27,6 @@ function itemFor(id){
   if(String(id).startsWith('yt:')){const y=id.slice(3);return [...(S.yt?S.yt.starters():[]),...(S.yt?S.yt.saved():[])].find(e=>e.yt&&e.yt.id===y)||null;}
   return CATALOG.find(c=>c.song&&c.song.id===id)||null;
 }
-const colorOf=r=>{const it=itemFor(r.song_id);return (it&&it.color)||(SONG_BY_ID[r.song_id]&&SONG_BY_ID[r.song_id].color)||'#9b8aff';};
 const when=t=>{const d=Math.round((new Date().setHours(12,0,0,0)-new Date(t).setHours(12,0,0,0))/864e5);return d<=0?'Today':d===1?'Yesterday':d<7?`${d} days ago`:new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});};
 
 // the trend as a line: no axes, no numbers, just the shape of how you've been doing
@@ -65,7 +65,7 @@ function recent(rows){
   for(const r of rows){if(r.score==null||r.cover<.3||seen.has(r.song_id))continue;seen.add(r.song_id);out.push(r);if(out.length===4)break;}
   if(!out.length)return '';
   return `<section class="hs-rec" aria-label="Recent songs"><h3>Recent songs</h3><ul>${out.map(r=>{const it=itemFor(r.song_id),t=esc(r.song_title||'A song');
-    const inner=`<i style="--c:${colorOf(r)}" aria-hidden="true"></i><span><b>${t}</b><small>${when(r.created_at)}</small></span><em>${r.score}%</em>${it?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>':''}`;
+    const inner=`<i class="hs-art" aria-hidden="true">${it?poster(it,{label:false}):''}</i><span><b>${t}</b><small>${when(r.created_at)}</small></span><em>${r.score}%</em>${it?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>':''}`;
     return `<li>${it?`<button type="button" class="hs-row" data-id="${esc(r.song_id)}" aria-label="Sing ${t} again, ${r.score}% on pitch">${inner}</button>`:`<div class="hs-row">${inner}</div>`}</li>`;}).join('')}</ul></section>`;
 }
 
@@ -73,6 +73,9 @@ const go=(el,fn)=>wash(el,fn);
 function wire(box){
   const on=(id,fn)=>{const b=box.querySelector(id);if(b)b.onclick=()=>go(b,fn);};
   on('#coachRow',()=>show('coach'));on('#singGo',()=>openPicker());
+  // the docked button's height, so a row you tab to is never left behind it
+  const dock=box.querySelector('.home-cta'),home=$('home');
+  if(dock&&home&&window.ResizeObserver){const ro=new ResizeObserver(()=>home.style.setProperty('--dock-h',dock.offsetHeight+'px'));ro.observe(dock);}
   box.querySelectorAll('.hs-row[data-id]').forEach(b=>{b.onclick=()=>{const it=itemFor(b.dataset.id);if(it)go(b,()=>singItem(it));};});
 }
 
