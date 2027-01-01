@@ -5,7 +5,7 @@ import {expectXP,noXP} from './reveal.js';
 import {track} from './track.js';
 import {checkPins,performanceRow,recordPerformance} from './profile.js';
 import {celebrate} from './badges.js';
-import {$,paintMeter,esc,pref,reduceMotion,setPref,zoomOf} from './util.js';
+import {$,paintMeter,esc,focusSheet,pref,reduceMotion,setPref,zoomOf} from './util.js';
 import {analyser,cache,ctx,detectPitch,ensureCtx,fakeVoice,fold,getMic,micReport,micStream,monitor,onBluetooth,pv,releaseMic,renderTracks,scoreIt,show,stayAwake} from './audio.js';
 import {AUTH,GENRE,INK,fmtLen,lenOf,poseBelter,rememberTake,resumePreview,stopPreview} from './picker.js';
 import {showResults,stopMix} from './results.js';
@@ -118,7 +118,7 @@ export function readySong(){
   ['lineNow','lnN1','lnN2','lnN3','lnN4'].forEach(id=>$(id).textContent='');$('breath').classList.remove('on');
   $('lyrics').className='lyrics ly-'+lyricStyle;$('left').textContent=fmtLen(song.lastEnd-Math.min(0,song.firstT))+' left';
   sg.style.background='';sg.style.setProperty('--lights','.75');clearTimeout(sg._t);sg.classList.remove('live','clearing');sg.classList.add('is-ready');
-  show('sing');stayAwake(true);setTimeout(()=>$('readyGo').focus(),60);
+  show('sing');stayAwake(true);setTimeout(()=>focusSheet($('ready')),60);
 }
 $('readyGo').onclick=()=>{
   ensureCtx();const sg=$('sing');sg.classList.remove('is-ready');sg.classList.add('clearing');sg.style.setProperty('--lights','.5');startSong();
@@ -340,7 +340,7 @@ function stopRun(){
   for(const x of [S.run.back,S.run.gd].filter(Boolean)){x.g.gain.setTargetAtTime(0,now,.15);try{x.s.stop(now+.6);}catch(e){}}
 }
 function leaveStage(){liveHide($('singLive'),$('sing'));stayAwake(false);releaseMic();backdrop(false);clearTimeout($('sing')._t);$('sing').classList.remove('live','is-ready','clearing');$('sing').style.background='';show('pick');}
-function openQuit(){$('scrim').classList.add('on');$('quitSheet').classList.add('on');$('qKeep').focus();}
+function openQuit(){$('scrim').classList.add('on');$('quitSheet').classList.add('on');focusSheet($('quitSheet'));}
 export function closeQuit(){$('quitSheet').classList.remove('on');$('scrim').classList.remove('on');if(ctx&&ctx.state==='suspended')ctx.resume();}
 $('quit').onclick=()=>{ // while singing this is a pause button
   if(!S.run){leaveStage();return;}

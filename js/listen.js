@@ -1,7 +1,7 @@
 // Before a song: is the sound going to headphones or a speaker? It decides how the mic is set up, whether the
 // replay gets cleaned, and how the score treats what the mic heard. Device names decide when they can; otherwise
 // Belt asks once and remembers (and asks again if a "headphones" take turns out to have the song all over it).
-import {$} from './util.js';
+import {$,focusSheet} from './util.js';
 import {ensureCtx,getMic,listenPref,listenSeen,micReport,releaseMic,setListen} from './audio.js';
 import {toast} from './account.js';
 import {track} from './track.js';
@@ -14,7 +14,7 @@ function ask(){
   asking=new Promise(res=>{
     const sh=$('listenSheet'),done=m=>{sh.classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');asking=null;res(m);};
     $('listenPhones').onclick=()=>done('phones');$('listenSpeaker').onclick=()=>done('speaker');
-    $('scrim').classList.add('on');sh.classList.add('on');$('listenPhones').focus();
+    $('scrim').classList.add('on');sh.classList.add('on');focusSheet(sh);
   });
   return asking;
 }

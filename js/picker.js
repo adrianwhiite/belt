@@ -1,6 +1,6 @@
 import {S} from './state.js';
 import {CHARS,buildChar,poseChar} from './toons.js';
-import {$,esc,isDesk,pref,reduceMotion,setPref} from './util.js';
+import {$,esc,focusSheet,returnFocus,isDesk,pref,reduceMotion,setPref} from './util.js';
 import {SONGS} from './songs.js';
 import {PV_LEN,cache,ctx,ensureCtx,pv,show} from './audio.js';
 import {openSheet,tracksFor} from './stage.js';
@@ -429,11 +429,11 @@ let welFrom=null;
 export function openWelcome(){
   const w=$('welcome');if(!w.hidden)return;
   welFrom=document.activeElement;w.hidden=false;paintMe();
-  requestAnimationFrame(()=>{w.classList.add('on');$('welGo').focus({preventScroll:true});});
+  requestAnimationFrame(()=>{w.classList.add('on');focusSheet(w);});
 }
 export function closeWelcome(then){
   const w=$('welcome');if(w.hidden)return;setPref('welcomed','1');w.classList.remove('on');
-  setTimeout(()=>{w.hidden=true;if(then)then();else if(welFrom&&welFrom.focus)welFrom.focus();},reduceMotion?0:220);
+  setTimeout(()=>{w.hidden=true;if(then)then();else returnFocus(welFrom);},reduceMotion?0:220);
 }
 $('welGo').onclick=()=>closeWelcome();
 $('welLater').onclick=()=>closeWelcome(()=>S.yt&&S.yt.openAdd());
@@ -450,7 +450,7 @@ function showChallenge(){loadChallenge().then(c=>{paintChallengeCard();if(c)load
 let boardAgain=null;
 export async function openBoardSheet(again){boardAgain=again||null;$('boardBody').innerHTML='<p class="bd-load">Loading the board…</p>';
   $('scrim').classList.add('on');$('boardSheet').classList.add('on');paintBoard($('boardBody'),await loadBoard(true),{after:!!again});paintChallengeCard();
-  if(again)$('boardSing').textContent='Sing it again';$('boardSing').focus();}
+  if(again)$('boardSing').textContent='Sing it again';focusSheet($('boardSheet'));}
 $('chal').onclick=()=>openBoardSheet();
 const closeBoard=()=>{$('boardSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');};
 $('boardClose').onclick=closeBoard;$('scrim').addEventListener('click',closeBoard);

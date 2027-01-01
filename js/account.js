@@ -5,7 +5,7 @@ import {track} from './track.js';
 import {bestPerSong,flushPerformances,loadPerformances,nights,rangeOf,scoreTrend,streakPill,voiceLabel,voiceTraits,checkPins} from './profile.js';
 import {TIER,celebrate,pinActions,pinSVG} from './badges.js';
 import {boardHidden,syncBoardProfile} from './challenge.js';
-import {$,esc,pref,reduceMotion,setPref,isDesk} from './util.js';
+import {$,esc,focusSheet,pref,reduceMotion,setPref,isDesk} from './util.js';
 import {songTitle} from './titles.js';
 import {SONGS} from './songs.js';
 import {ctx,ensureCtx,show} from './audio.js';
@@ -73,7 +73,7 @@ export function authFor(kind){
   $('authSub').textContent=kind==='own'?'Belt uses your account to take out the vocals and sync every word.':kind==='hello'?'Save your takes and add your own songs. You can also just start singing.':'Sign in once and your saved takes will be here next time.';
   openAuth();
 }
-function openAuth(){$('scrim').classList.add('on');$('authSheet').inert=false;$('authSheet').classList.add('on');$('google').focus();googleButton();}
+function openAuth(){$('scrim').classList.add('on');$('authSheet').inert=false;$('authSheet').classList.add('on');focusSheet($('authSheet'));googleButton();}
 // Google's own sign-in button: you sign in on letsbelt.com and Google hands Belt a token, so the
 // Google screen names our site instead of the sign-in server's address. If Google's script can't
 // load, the regular "Continue with Google" button (a redirect through Supabase) stays.
@@ -302,7 +302,7 @@ $('mineBack').onclick=()=>{const t=document.querySelector(`.tab[data-tab=${TAB_I
 $('signOut').onclick=async()=>{if(!S.user){authFor('takes');return;}await S.sb.auth.signOut();S.user=null;paintAuth();openMine();toast('Signed out');};
 $('scrim').addEventListener('click',closeAuth);
 if(S.sb){
-  S.sb.auth.onAuthStateChange((ev,session)=>{const was=S.user;S.user=session?session.user:null;paintAuth();if(S.user&&!was){
+  S.sb.auth.onAuthStateChange((ev,session)=>{const was=S.user;S.user=session?session.user:null;paintAuth();if(S.user&&!was){sweepLeftovers();
     // signed in from the save card (maybe after a redirect or an email link): carry the moment into the new profile
     const fromCard=!S.user.is_anonymous&&pendingMoment();newAccount(S.user,fromCard);syncBoardProfile();const open=$('authSheet').classList.contains('on');closeAuth();
     if(fromCard){const m=takeMoment(),isNew=Date.now()-new Date(S.user.created_at).getTime()<10*60*1000;flushPerformances().finally(()=>welcomeMoment(m,openMine,isNew));flushPending();return;}
@@ -313,3 +313,27 @@ if(S.sb){
 // counts a sign-up once, only for an account made just now (not for signing back in)
 function newAccount(u,fromCard){try{const age=Date.now()-new Date(u.created_at).getTime(),k='belt.signup.'+u.id;
   if(!u.is_anonymous&&age>=0&&age<10*60*1000&&!localStorage.getItem(k)){localStorage.setItem(k,'1');track('sign_up',{how:(u.app_metadata&&u.app_metadata.provider)||'',from:fromCard?'save_card':''});}}catch(e){}}
+
+/* Delete account: the server removes this person's files, rows and login (belt-ai, delete_account). Then this device forgets Belt
+   (Belt's own storage, saved songs and the sign-in) and the page reloads at the front door. Returns false if it didn't work. */
+export async function deleteAccount(){
+  if(!S.sb||!S.user)return false;
+  try{const {data,error}=await S.sb.functions.invoke('belt-ai',{body:{action:'delete_account'}});if(error||!data||!data.deleted)return false;}catch(e){return false;}
+  try{await S.sb.auth.signOut();}catch(e){}
+  S.user=null;
+  try{Object.keys(localStorage).filter(k=>/^(belt[._]|sb-)/.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}
+  try{sessionStorage.clear();}catch(e){}
+  try{await new Promise(res=>{const r=indexedDB.deleteDatabase('belt');r.onsuccess=r.onerror=r.onblocked=()=>res();setTimeout(res,1500);});}catch(e){}
+  location.replace('/');
+  return true;
+}
+
+// If a song upload was interrupted, its file can be left in private storage. On the next visit, clear this person's split/ and align/ files older than a day.
+async function sweepLeftovers(){
+  try{const uid=S.user.id,old=Date.now()-864e5,gone=[];
+    for(const dir of ['split','align'])for(let off=0;;off+=100){ // page through, 100 files at a time
+      const {data,error}=await S.sb.storage.from('takes').list(`${uid}/${dir}`,{limit:100,offset:off});if(error)break;
+      for(const f of data||[])if(f.id&&f.created_at&&new Date(f.created_at).getTime()<old)gone.push(`${uid}/${dir}/${f.name}`);
+      if((data||[]).length<100)break;}
+    for(let i=0;i<gone.length;i+=100)await S.sb.storage.from('takes').remove(gone.slice(i,i+100));}catch(e){}
+}

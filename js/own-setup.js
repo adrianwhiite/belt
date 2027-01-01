@@ -1,6 +1,6 @@
 import {S} from './state.js';
 import {rotateFacts} from './facts.js';
-import {$,esc} from './util.js';
+import {$,esc,focusSheet} from './util.js';
 import {songTitle} from './titles.js';
 import {cache,ctx,ensureCtx} from './audio.js';
 import {CATALOG,VIEW,focusIdx,hay,nq,paintTonight,renderChips,renderWheel,updateCounts} from './picker.js';
@@ -172,7 +172,7 @@ export function ownFound(){
   $('ownFacts').innerHTML=facts.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
   $('ownFine').textContent='Your song stays on this device. To take out the vocals, it’s sent briefly to our audio partner, then deleted. Lyrics come from LRCLIB, for personal practice.';
   $('ownVocal').hidden=!!v||!!p.splitP;$('ownGo').hidden=!v;
-  (v?$('ownGo'):$('ownWrong')).focus();
+  focusSheet($('ownSheet'));
 }
 const OWN_STEPS=['Reading the label','Finding the words','Taking out the vocals','Learning the melody','Syncing every word','Mic check'];
 function ownFail(i,msg,e){
@@ -182,6 +182,7 @@ function ownFail(i,msg,e){
 }
 function setupError(e){
   const m=String(e&&e.message||e||'');
+  if(e&&e.limit||/today.s limit|flat out today/i.test(m))return 'You’ve hit today’s limit for adding songs. Try again tomorrow, your other songs still work.';
   if(/credit|balance|insufficient|payment|billing/i.test(m))return 'Your Replicate account needs billing set up. Add a payment method at replicate.com, then try again.';
   if(/REPLICATE_API_TOKEN|unauthenticated|invalid token|authentication token|authentication credentials/i.test(m))return 'The Replicate token is missing or wrong. Check the function secrets in Supabase.';
   if(/sign in/i.test(m))return 'Sign in, then add your song again.';
