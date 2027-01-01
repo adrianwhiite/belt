@@ -55,9 +55,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('setSheet').class
 $('setPv').onchange=()=>{setPref('pvOff',$('setPv').checked?'0':'1');if(!$('setPv').checked)stopPreview();};
 $('setHow').onclick=()=>{closeSettings();setTimeout(openWelcome,reduceMotion?0:240);};
 
-/* ---------- Home: the warm-up row opens the Coach tab; the Coach tab's own buttons start Pitch Lock ---------- */
-$('warmUp').onclick=()=>show('coach');
-
 /* ---------- Coach tab: the Tour (a pixel-art room that grows as you practise) ---------- */
 // Data lives in js/tour.js. This only draws it: the room, Rio, the path, the action bar and the Setlist.
 const lockIc='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';

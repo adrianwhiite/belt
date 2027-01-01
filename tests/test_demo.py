@@ -41,8 +41,8 @@ async def main():
             c.ok(await pg.evaluate(VIS,'#hdemo') and r[0]<h and r[1]>=90,f'laptop {w}x{h}: the field, with Start singing above the fold {r}');await pg.close()
         for w,h in [(1280,800),(1440,900)]:
             pg=await page(b,w,h,1);await pg.goto(BASE+'/');await pg.wait_for_timeout(1500)
-            r=await pg.evaluate("[document.getElementById('warmUp').getBoundingClientRect().bottom,innerHeight]")
-            c.ok(r[0]<=r[1],f'laptop {w}x{h}: Start singing and the warm-up row are on screen without scrolling {r}');await pg.close()
+            r=await pg.evaluate("[document.getElementById('go').getBoundingClientRect().bottom,innerHeight]")
+            c.ok(r[0]<=r[1],f'laptop {w}x{h}: Start singing is on screen without scrolling {r}');await pg.close()
         pg=await page(b);await pg.goto(BASE+'/');await pg.wait_for_timeout(800)
         c.ok(not pg.errs,'no page errors '+str(pg.errs[:3]));await pg.close()
         await b.close()

@@ -1,4 +1,4 @@
-"""The app shell: the top bar, the four tabs, Home (one Start singing, a warm-up row), the Songs list with its live preview row, the Coach tab,
+"""The app shell: the top bar, the four tabs, Home (one Start singing, no warm-up button), the Songs list with its live preview row, the Coach tab,
 and the Warm up drill. On a phone, an iPhone SE and a desktop, on the real starter songs. Never touches real YouTube or Google."""
 import asyncio, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +24,7 @@ async def main():
             c.ok(not await pg.query_selector('.hero-card, .hero-h, #todayCard, #homeStrip, .jump-it'), f'{tag}: Home has no hero card, coach box or quick-pick strip')
             c.ok(await pg.evaluate("(()=>{const l=document.getElementById('hdemo'),b=l.parentElement;return getComputedStyle(b).boxShadow==='none'&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)'})()"), f'{tag}: the pitch lane floats on the background with no card behind it')
             c.ok(await pg.inner_text('#go') == 'Sing your first song' and await pg.locator('#modes button').count() == 1, f'{tag}: a new singer’s Home has one Sing your first song button')
-            c.ok((await pg.inner_text('#warmUp')).strip() == '2-min warm-up', f'{tag}: one slim 2-min warm-up row under Start singing')
+            c.ok(not await pg.query_selector('#warmUp, .warm-row') and 'warm-up' not in (await pg.inner_text('#home')).lower(), f'{tag}: Home has no 2-min warm-up button')
             gear = await pg.evaluate("(()=>{const s=document.querySelector('#abGear svg');return {paths:s.querySelectorAll('path').length,circles:s.querySelectorAll('circle').length,rays:s.querySelector('path').getAttribute('d').includes('M12 2.8v2.4'),vb:s.getAttribute('viewBox'),stroke:getComputedStyle(s).fill==='none'}})()")
             c.ok(not gear['rays'] and gear['circles'] == 1 and gear['vb'] == '0 0 24 24' and gear['stroke'], f'{tag}: the settings button draws a gear (toothed outline and a centre ring), not sun rays {gear}')
             c.ok(await pg.is_visible('#abMark') and await pg.is_visible('#abGear') and await pg.is_visible('#homeMe'), f'{tag}: the top bar has the wordmark, profile and settings')
@@ -177,7 +177,7 @@ async def main():
             c.ok(await pg.is_visible('#homeDash') and not await pg.is_visible('#homeNew') and '1/7' in snap and 'Bedroom' in snap, f'{tag}: a drill-only singer sees Coach progress in the snapshot {snap!r}')
             c.ok(not await pg.evaluate("[...document.querySelectorAll('#homeDash .hs')].some(e=>!e.innerText.trim())") and not await pg.evaluate("/[0-9]+%/.test(document.getElementById('homeDash').innerText)"), f'{tag}: the snapshot is never empty and shows no made-up scores')
             c.ok('After your first song' in snap and await pg.locator('.hs #coachRow').count() == 1, f'{tag}: the drill-only snapshot says what a first song unlocks and keeps the Coach row')
-            c.ok((await pg.inner_text('#singGo')).strip() == 'Sing your first song' and await pg.is_visible('#warmDash') and await pg.evaluate(BOTTOM), f'{tag}: Sing your first song sits in the thumb zone')
+            c.ok((await pg.inner_text('#singGo')).strip() == 'Sing your first song' and not await pg.query_selector('#warmDash') and await pg.evaluate(BOTTOM), f'{tag}: Sing your first song sits in the thumb zone')
             await shot(pg, f'shell_{tag}_home_drill')
             await pg.click('#coachRow'); await pg.wait_for_selector('#coach.on'); await pg.wait_for_timeout(300)
             await pg.evaluate("localStorage.removeItem('belt.drillDone')"); await pg.reload(); await pg.wait_for_timeout(600)
@@ -186,10 +186,10 @@ async def main():
                 # Start singing goes straight to Songs
                 await pg.click('#go'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(600)
                 c.ok((await pg.inner_text('#dlist .dr[aria-selected=true] .dr-t b')).startswith('Espresso'), f'{tag}: Start singing lands on Espresso, not song 8')
-                # the warm-up row opens Coach; Start drill there opens Pitch Lock, hides the tabs, and closing brings them back
+                # the Coach tab opens Coach; Start drill there opens Pitch Lock, hides the tabs, and closing brings them back
                 await pg.click('.tab[data-tab=home]'); await pg.wait_for_timeout(300)
-                await pg.click('#warmUp'); await pg.wait_for_selector('#coach.on'); await pg.wait_for_timeout(300)
-                c.ok(await pg.inner_text('#abTab') == 'Coach', f'{tag}: the warm-up row opens the Coach tab')
+                await pg.click('.tab[data-tab=coach]'); await pg.wait_for_selector('#coach.on'); await pg.wait_for_timeout(300)
+                c.ok(await pg.inner_text('#abTab') == 'Coach', f'{tag}: the Coach tab opens Coach')
                 await pg.click('#coachStart'); await pg.wait_for_selector('#drill:not([hidden])'); await pg.wait_for_timeout(400)
                 c.ok(not await pg.is_visible('#tabs') and not await pg.is_visible('#appbar'), f'{tag}: the tabs step away during the drill')
                 c.ok(not await pg.is_visible('#drGhost') or 'Retry' not in await pg.inner_text('#drGhost'), f'{tag}: a warm-up has no Retry that part')

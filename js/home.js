@@ -58,7 +58,7 @@ function snapshot(rows){
 }
 
 // the one main action sits at the bottom, in thumb reach
-const cta=first=>`<div class="home-cta"><button type="button" class="btn-primary" id="singGo">${first?'Sing your first song':'Sing a song'}</button>${first?'<button class="warm-row" id="warmDash" type="button"><span>2-min warm-up</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button>':''}</div>`;
+const cta=first=>`<div class="home-cta"><button type="button" class="btn-primary" id="singGo">${first?'Sing your first song':'Sing a song'}</button></div>`;
 
 function recent(rows){
   const seen=new Set(),out=[];
@@ -72,7 +72,7 @@ function recent(rows){
 const go=(el,fn)=>wash(el,fn);
 function wire(box){
   const on=(id,fn)=>{const b=box.querySelector(id);if(b)b.onclick=()=>go(b,fn);};
-  on('#coachRow',()=>show('coach'));on('#warmDash',()=>show('coach'));on('#singGo',()=>openPicker());
+  on('#coachRow',()=>show('coach'));on('#singGo',()=>openPicker());
   box.querySelectorAll('.hs-row[data-id]').forEach(b=>{b.onclick=()=>{const it=itemFor(b.dataset.id);if(it)go(b,()=>singItem(it));};});
 }
 
