@@ -1,7 +1,7 @@
 // The app shell: the top bar, the four tabs (Home, Songs, Coach, Party), the Coach tab and the settings sheet.
 // The tabs only show on the four tab screens. While you sing, see results or run a drill, the bar steps away.
 import {S} from './state.js';
-import {$,esc,focusSheet,trapTab,pref,reduceMotion,setPref} from './util.js';
+import {$,esc,focusSheet,returnFocus,trapTab,pref,reduceMotion,setPref} from './util.js';
 import {show} from './audio.js';
 import {openPicker,openWelcome,paintMe,paintTonight,stopPreview} from './picker.js';
 import {openParty} from './party.js';
@@ -48,7 +48,7 @@ $('homeMe').onclick=()=>openMine();
 
 /* ---------- settings ---------- */
 function openSettings(){$('setPv').checked=pref('pvOff','0')!=='1';resetDelete();$('setDelBox').hidden=!S.user;$('scrim').classList.add('on');$('setSheet').classList.add('on');focusSheet($('setSheet'));}
-export function closeSettings(){const sh=$('setSheet'),a=document.activeElement,had=sh.classList.contains('on')&&(!a||a===document.body||sh.contains(a));sh.classList.remove('on');if(had)$('abGear').focus();if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');}
+export function closeSettings(){const sh=$('setSheet'),a=document.activeElement,had=sh.classList.contains('on')&&(!a||a===document.body||sh.contains(a));sh.classList.remove('on');if(had)returnFocus($('abGear'));if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');}
 trapTab(['quitSheet','setSheet']);
 $('abGear').onclick=openSettings;$('setClose').onclick=closeSettings;
 $('scrim').addEventListener('click',()=>{if($('setSheet').classList.contains('on'))closeSettings();});
@@ -57,7 +57,7 @@ $('setPv').onchange=()=>{setPref('pvOff',$('setPv').checked?'0':'1');if(!$('setP
 /* Delete account: a quiet link, then one plain confirm in the sheet. The server does the deleting; this clears the device. */
 function resetDelete(){$('delAsk').hidden=true;$('setDel').hidden=false;$('delErr').hidden=true;$('delYes').disabled=false;$('delYes').textContent='Yes, delete my account';}
 $('setDel').onclick=()=>{$('setDel').hidden=true;$('delAsk').hidden=false;focusSheet($('delAsk'));$('delAsk').scrollIntoView({block:'nearest'});};
-$('delNo').onclick=()=>{resetDelete();$('setDel').focus();};
+$('delNo').onclick=()=>{resetDelete();returnFocus($('setDel'));};
 $('delYes').onclick=async()=>{
   const b=$('delYes');b.disabled=true;b.textContent='Deleting…';$('delErr').hidden=true;
   const ok=await deleteAccount();
@@ -154,7 +154,7 @@ function goVenue(i){if(i===T.v||!unlocked(i))return;T.v=i;sheet(false);paintCoac
 function sheet(on){
   T.open=on;const sh=$('trSheet');if(!sh)return;
   $('tour').classList.toggle('sheet-on',on);sh.setAttribute('aria-hidden',on?'false':'true');
-  if(on)focusSheet(sh);else if(document.activeElement&&sh.contains(document.activeElement))$('setlistBtn').focus();
+  if(on)focusSheet(sh);else if(document.activeElement&&sh.contains(document.activeElement))returnFocus($('setlistBtn'));
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&T.open&&$('trSheet')){e.stopPropagation();sheet(false);}},true);
 // A sideways swipe on the room moves between the venues you've opened.

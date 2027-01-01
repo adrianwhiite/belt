@@ -1,5 +1,5 @@
 import {S} from './state.js';
-import {$,focusSheet,pref,reduceMotion,setPref} from './util.js';
+import {$,focusSheet,returnFocus,pref,reduceMotion,setPref} from './util.js';
 import {ctx,ensureCtx,getMic,releaseMic,micStream} from './audio.js';
 import {captureStart,captureFinish,captureLive} from './capture.js';
 import {DRILL,drillWords as W,retryWords,newDrill,stepDrill,tickDrill,centsFromTarget,noteHz,retryDelta,analyzeTake} from './coach/index.js';
@@ -272,7 +272,7 @@ export function closeDrill(quiet){
   try{k.run&&k.run.stop();}catch(e){}
   try{if(k.mic&&micStream)releaseMic();}catch(e){}
   $('drill').hidden=true;document.body.classList.remove('drill-open');
-  if(!quiet){try{k.prevFocus&&k.prevFocus.focus&&k.prevFocus.focus();}catch(e){}if(k.onClose)k.onClose(k.lastVerdict||null);}
+  if(!quiet){try{returnFocus(k.prevFocus);}catch(e){}if(k.onClose)k.onClose(k.lastVerdict||null);}
 }
 export const drillOpen=()=>!!D;
 $('drClose').onclick=()=>closeDrill(false);

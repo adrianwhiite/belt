@@ -1,6 +1,6 @@
 import {S} from './state.js';
 import {CHARS,buildChar,poseChar} from './toons.js';
-import {$,esc,focusSheet,isDesk,pref,reduceMotion,setPref} from './util.js';
+import {$,esc,focusSheet,returnFocus,isDesk,pref,reduceMotion,setPref} from './util.js';
 import {SONGS} from './songs.js';
 import {PV_LEN,cache,ctx,ensureCtx,pv,show} from './audio.js';
 import {openSheet,tracksFor} from './stage.js';
@@ -433,7 +433,7 @@ export function openWelcome(){
 }
 export function closeWelcome(then){
   const w=$('welcome');if(w.hidden)return;setPref('welcomed','1');w.classList.remove('on');
-  setTimeout(()=>{w.hidden=true;if(then)then();else if(welFrom&&welFrom.focus)welFrom.focus();},reduceMotion?0:220);
+  setTimeout(()=>{w.hidden=true;if(then)then();else returnFocus(welFrom);},reduceMotion?0:220);
 }
 $('welGo').onclick=()=>closeWelcome();
 $('welLater').onclick=()=>closeWelcome(()=>S.yt&&S.yt.openAdd());

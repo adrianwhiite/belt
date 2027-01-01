@@ -45,6 +45,13 @@ async def main():
             await shot(pg, f'settings_tab_{tag}')
             await pg.keyboard.press('Escape'); await pg.wait_for_timeout(400)
             c.ok(await pg.evaluate("document.activeElement.id")=='abGear', f'{tag}: closing Settings returns focus to the gear')
+            # Closed by a tap: nothing is left with a focus ring (iPhone doesn't move focus on tap). Closed by Enter on Done: focus goes back to the gear
+            await pg.evaluate("document.getElementById('abGear').click()"); await pg.wait_for_timeout(400)
+            await pg.click('#setClose'); await pg.wait_for_timeout(400)
+            c.ok(await pg.evaluate("!document.querySelector(':focus-visible')") and await pg.evaluate("document.activeElement.id")!='abGear', f'{tag}: closing Settings with a tap on Done leaves no focus ring anywhere')
+            await pg.evaluate("document.getElementById('abGear').click()"); await pg.wait_for_timeout(400)
+            await pg.evaluate("document.getElementById('setClose').focus()"); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(400)
+            c.ok(await pg.evaluate("document.activeElement.id")=='abGear', f'{tag}: closing Settings with Enter on Done puts focus back on the gear')
             # Opened from a script (no pointer, like iPhone): no ring on open, and Tab stays inside the sheet
             INSIDE="(id)=>document.getElementById(id).contains(document.activeElement)"
             NOOUT="(id)=>{const cs=getComputedStyle(document.activeElement);return cs.outlineStyle==='none'||parseFloat(cs.outlineWidth)===0}"
