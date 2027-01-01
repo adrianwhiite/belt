@@ -14,7 +14,7 @@
 <main>
   <a class="home" href="/">belt</a>
   <h1>Privacy</h1>
-  <p class="updated">Last updated December 2, 2026</p>
+  <p class="updated">Last updated January 1, 2027</p>
   <p class="lead">Belt is a karaoke app at letsbelt.com. This page explains what we collect when you use it, why we collect it, and what you can do about it.</p>
 
   <h2>The short version</h2>
@@ -23,7 +23,7 @@
     <li>We don’t sell your information and we don’t show ads.</li>
     <li>To see how Belt is used, we count a few anonymous steps, like starting or finishing a song. These counts aren’t tied to you or your account.</li>
     <li>Belt is for people 13 and older. If you’re under 18, ask a parent or guardian before using it.</li>
-    <li>You can delete your saved takes at any time, and ask us to delete your account.</li>
+    <li>You can delete your saved takes at any time, and delete your whole account in the app, in Settings.</li>
   </ul>
 
   <h2>What we collect and why</h2>
@@ -35,6 +35,9 @@
 
   <h3>If you sign in</h3>
   <p>Signing in uses your Google account. Google shares your name, email address and profile picture with us, and we use them to run your account. We never see your Google password.</p>
+
+  <h3>Guest accounts</h3>
+  <p>Some things, like adding your own song, need an account. If you’d rather not use Google, Belt can make a guest account. It has no name or email. It’s just a random ID, and it stores the same things a signed-in account does, such as takes you save, your singing stats and the files for songs you add. Guests get a lower daily limit on the AI features than people who sign in with Google. Guest accounts can be deleted in Settings the same way.</p>
 
   <h3>Takes you save</h3>
   <p>When you’re signed in and save a take, we store the recording with your account, along with the song, your score and the key you sang in, so you can play it back later. You can delete any saved take from your list of takes.</p>
@@ -55,7 +58,7 @@
   <p>While a song is being set up, or while a friend sings in a party, Belt shows short facts from Wikipedia about the song and the artist. To find them, your browser sends the song title and artist name to Wikipedia. Nothing else about you is sent.</p>
 
   <h3>Songs you add</h3>
-  <p>When you add your own song, Belt uploads the file for a short time so our service providers can separate the music from the singer, time the words, and check that the file is a full, usable song. The uploaded copy is deleted from our storage once setup is done, and the finished song is kept on your device. To find the lyrics and song details, we send the song’s title and artist to public music databases.</p>
+  <p>When you add your own song, Belt uploads the file for a short time so our service providers can separate the music from the singer, time the words, and check that the file is a full, usable song. The uploaded copy is deleted from our storage once setup is done, and the finished song is kept on your device. If setup gets interrupted, say your phone loses signal or you close the page, the uploaded file can sit in private storage for a little while. Belt clears out leftover setup files older than a day the next time you open Belt signed in, and you can always email us to remove them sooner. To find the lyrics and song details, we send the song’s title and artist to public music databases.</p>
 
   <h3>Scores you share</h3>
   <p>When you tap “Challenge a friend”, Belt makes a picture of your score and a link for you to send. The link contains the song, your score and, if you’re signed in, your first name, so your friend can see who to beat. Songs from YouTube share a picture of your sing-along score and a link to the same video on Belt. Nothing is shared unless you send it.</p>
@@ -81,6 +84,7 @@
     <li><b>Supabase</b>: accounts, our database and file storage</li>
     <li><b>Google</b>: sign-in, and Gemini AI to check songs you add</li>
     <li><b>Replicate</b>: AI that separates songs and times the words</li>
+    <li><b>Anthropic (Claude)</b>: AI that words your coach feedback after a song. It gets the numbers Belt measured, like which notes ran flat or sharp, and never your recording</li>
     <li><b>GitHub</b>: hosting the website</li>
     <li><b>Google Fonts and jsDelivr</b>: fonts and code the website loads</li>
     <li><b>LRCLIB and MusicBrainz</b>: lyrics and song details (song title and artist only)</li>
@@ -94,14 +98,16 @@
   <h2>How long we keep it</h2>
   <ul>
     <li><b>Account details, saved takes and singing stats</b>: until you delete them or ask us to delete your account. Deleting your account deletes all of them.</li>
-    <li><b>Songs you add</b>: our uploaded copy is deleted once setup is done.</li>
+    <li><b>AI use counts</b>: to stop abuse, Belt keeps a short count of AI uses (which kind and when) for a few days. After you delete your account it isn’t tied to you.</li>
+    <li><b>Songs you add</b>: our uploaded copy is deleted once setup is done. If setup was interrupted, leftovers older than a day are cleared the next time you open Belt signed in.</li>
     <li><b>Information on your device</b>: until you clear your browser’s storage for letsbelt.com.</li>
   </ul>
 
   <h2>Your choices and rights</h2>
   <ul>
-    <li>Delete saved takes in the app at any time. To delete your singing stats, email us or delete your account.</li>
-    <li>Email us to see, correct or delete the information we hold about you. We’ll reply within 30 days.</li>
+    <li>Delete saved takes in the app at any time.</li>
+    <li>Delete your account in the app: open Settings and tap Delete account. It removes your saved takes, singing stats, favorites, leaderboard spot, any files in our storage and your sign-in, and it can’t be undone. It also clears what Belt saved on that device. Email us if you’d rather we do it, or if something goes wrong.</li>
+    <li>Email us to see or correct the information we hold about you, or to delete it if you can’t use the app. We’ll reply within 30 days.</li>
     <li>Depending on where you live, such as the EU, the UK or California, you may have more rights, like getting a copy of your data or objecting to how it’s used. Email us to use them.</li>
   </ul>
 

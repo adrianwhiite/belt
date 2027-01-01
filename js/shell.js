@@ -5,7 +5,7 @@ import {$,esc,pref,reduceMotion,setPref} from './util.js';
 import {show} from './audio.js';
 import {openPicker,openWelcome,paintMe,paintTonight,stopPreview} from './picker.js';
 import {openParty} from './party.js';
-import {openMine} from './account.js';
+import {deleteAccount,openMine} from './account.js';
 import {streakNow} from './profile.js';
 import {FLAME} from './streak.js';
 import {drillOpen,openWarmup} from './drill.js';
@@ -47,12 +47,22 @@ document.addEventListener('animationend',e=>{if(e.animationName==='tabIn')e.targ
 $('homeMe').onclick=()=>openMine();
 
 /* ---------- settings ---------- */
-function openSettings(){$('setPv').checked=pref('pvOff','0')!=='1';$('scrim').classList.add('on');$('setSheet').classList.add('on');$('setClose').focus();}
+function openSettings(){$('setPv').checked=pref('pvOff','0')!=='1';resetDelete();$('setDelBox').hidden=!S.user;$('scrim').classList.add('on');$('setSheet').classList.add('on');$('setClose').focus();}
 export function closeSettings(){$('setSheet').classList.remove('on');if(!document.querySelector('.sheet.on'))$('scrim').classList.remove('on');}
 $('abGear').onclick=openSettings;$('setClose').onclick=closeSettings;
 $('scrim').addEventListener('click',()=>{if($('setSheet').classList.contains('on'))closeSettings();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('setSheet').classList.contains('on'))closeSettings();});
 $('setPv').onchange=()=>{setPref('pvOff',$('setPv').checked?'0':'1');if(!$('setPv').checked)stopPreview();};
+/* Delete account: a quiet link, then one plain confirm in the sheet. The server does the deleting; this clears the device. */
+function resetDelete(){$('delAsk').hidden=true;$('setDel').hidden=false;$('delErr').hidden=true;$('delYes').disabled=false;$('delYes').textContent='Yes, delete my account';}
+$('setDel').onclick=()=>{$('setDel').hidden=true;$('delAsk').hidden=false;$('delNo').focus();$('delAsk').scrollIntoView({block:'nearest'});};
+$('delNo').onclick=()=>{resetDelete();$('setDel').focus();};
+$('delYes').onclick=async()=>{
+  const b=$('delYes');b.disabled=true;b.textContent='Deleting…';$('delErr').hidden=true;
+  const ok=await deleteAccount();
+  if(ok)return;
+  b.disabled=false;b.textContent='Yes, delete my account';$('delErr').textContent='Couldn’t delete it just now. Check your connection and try again, or email hello@letsbelt.com.';$('delErr').hidden=false;
+};
 $('setHow').onclick=()=>{closeSettings();setTimeout(openWelcome,reduceMotion?0:240);};
 
 /* ---------- Coach tab: the Tour (a pixel-art room that grows as you practise) ---------- */

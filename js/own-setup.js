@@ -182,6 +182,7 @@ function ownFail(i,msg,e){
 }
 function setupError(e){
   const m=String(e&&e.message||e||'');
+  if(e&&e.limit||/today.s limit|flat out today/i.test(m))return 'You’ve hit today’s limit for adding songs. Try again tomorrow, your other songs still work.';
   if(/credit|balance|insufficient|payment|billing/i.test(m))return 'Your Replicate account needs billing set up. Add a payment method at replicate.com, then try again.';
   if(/REPLICATE_API_TOKEN|unauthenticated|invalid token|authentication token|authentication credentials/i.test(m))return 'The Replicate token is missing or wrong. Check the function secrets in Supabase.';
   if(/sign in/i.test(m))return 'Sign in, then add your song again.';
