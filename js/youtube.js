@@ -15,7 +15,7 @@ import {liveFired,liveHide,liveMount} from './live.js';
 import {expectXP,noXP,reveal,revealStatic} from './reveal.js';
 import {track} from './track.js';
 import {S} from './state.js';
-import {$,paintMeter,focusSheet,pref,setPref,songSlug,zoomOf,quietTip} from './util.js';
+import {$,paintVU,focusSheet,pref,setPref,songSlug,zoomOf,quietTip} from './util.js';
 import {DASH,songTitle} from './titles.js';
 import {analyser,ctx,detectPitch,ensureCtx,getMic,micStream,onBluetooth,releaseMic,show,stayAwake} from './audio.js';
 import {bests,buildBelter,fmtLen,openPicker,paintTonight,poseBelter,renderWheel,stopPreview,openBoardSheet} from './picker.js';
@@ -342,9 +342,9 @@ const COLORS=['#ff5d8f','#3ddc97','#ffb020','#9b8aff','#4cc9f0'];
 const colorOf=id=>COLORS[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 const vNow=()=>Y&&Y.p&&Y.p.getCurrentTime?+Y.p.getCurrentTime()||0:0;
 function setMode(m){Y.mode=m;$('yt').dataset.mode=m;if(m!=='sing')$('yt').style.setProperty('--lvl','0');}
-// top right: Ready, then Recording with the time you've recorded, or Paused
+// top right: READY, then REC with the time you've recorded, or PAUSED with the time you've recorded, or Paused
 function recPill(st){
-  const t=st==='rec'?'Recording '+fmtLen(recorded()):st==='paused'?'Paused':'Ready';
+  const t=st==='rec'?'REC '+fmtLen(recorded()):st==='paused'?'PAUSED':'READY';
   if(Y&&Y.recS===t)return;if(Y)Y.recS=t;$('ytRec').dataset.s=st;$('ytRecT').textContent=t;
 }
 function hint(t){const h=$('ytHint');h.textContent=t;h.classList.remove('is-note');if(Y)Y.note=null;}
@@ -354,7 +354,6 @@ export async function stage(song,take){
     sent:false,note:'',lv:0,recS:'',v:null,vlo:null,vhi:null,song:{notes:[],minM:51,maxM:63,own:false,nowAt:.84,span:5,trail:5,light:true,accent:colorOf(song.id)}};
   document.documentElement.style.setProperty('--song',colorOf(song.id));$('ytFrame').style.setProperty('--poster',`url(https://i.ytimg.com/vi/${song.id}/hqdefault.jpg)`);$('yt').classList.remove('vidplay','quiet');
   $('ytSingTitle').textContent=song.name;$('ytSingBy').textContent=song.artist||'';
-  const amb=$('ytAmb');amb.onerror=()=>amb.removeAttribute('src');amb.src=`https://i.ytimg.com/vi/${song.id}/hqdefault.jpg`; // the video's own picture lights the stage
   recPill('ready');
   S.run={yt:true,rec:false,chunks:[],recT:null,pt0:null,trail:[],lvl:0,lastM:null,sm:null,disp:null,dispT:0,pop:null,range:'',dotY:null,rlo:null,rhi:null,sung:[],ns:new Map(),abuf:new Float32Array(2048)};
   setMode(take?'done':'load');hint('Loading the video');
@@ -421,7 +420,7 @@ const micBuf=new Float32Array(1024);let micLv=0;
 function meter(){
   if(!analyser)return;analyser.getFloatTimeDomainData(micBuf);let e=0;for(let i=0;i<micBuf.length;i++)e+=micBuf[i]*micBuf[i];
   const db=20*Math.log10(Math.sqrt(e/micBuf.length)+1e-6),v=Math.max(0,Math.min(1,(db+58)/40));micLv=v>micLv?v:micLv*.9+v*.1;
-  paintMeter($('ytMeter'),micLv);
+  paintVU($('ytMeter'),micLv);
 }
 let liveT=0;
 function loop(){
@@ -494,6 +493,11 @@ function moments(m,lvl,dt,now){
     // a new high only counts once it's held a moment, and after you've warmed up
     if(v.steady>.25&&(v.high==null||m>v.high)){if(v.high!=null&&v.sung>8&&m>v.high+.9)pop('New high note!');v.high=v.high==null?m:Math.max(v.high,m);}
   }else{if(v.hold>v.best)v.best=v.hold;if(v.hold)v.gap=(v.gap||0)+dt;if((v.gap||0)>.2){if(v.hold>=1)v.holds=(v.holds||0)+1;v.hold=0;v.holdM=null;v.gap=0;}}
+  // pitch lock: a note held steady for half a second. The bar snaps to mint, once per note (no score is claimed here; the tick is a cue)
+  const was=v.locked;v.locked=m!=null&&v.hold>=.5;
+  if(v.locked){for(let i=v.pts.length-1;i>=0&&v.pts[i].t>=Y.lt-v.hold-.05;i--)v.pts[i].k=1;}
+  if(v.locked&&!was){Y.snap=performance.now();Y.snapPend=true;}
+  $('ytLock').hidden=!v.locked||!Y.live;
   // is the mic hearing you well? quiet while the song plays, or into the red
   let pk=0;if(analyser){const a=S.run.abuf;for(let i=0;i<a.length;i+=4){const x=Math.abs(a[i]);if(x>pk)pk=x;}}
   v.quietT=m==null&&lvl<.004?v.quietT+dt:0;v.loudT=pk>.97?v.loudT+dt:Math.max(0,v.loudT-dt*.5); // too loud = close to distorting
@@ -507,42 +511,42 @@ function moments(m,lvl,dt,now){
   const longest=Math.max(v.best,v.hold);$('ytLongest').textContent=longest>=.3?longest.toFixed(1)+'s':'–';$('ytSungT').textContent=fmtLen(v.sung);
 }
 function pop(t){if(!Y||!Y.v)return;Y.v.msg=t;Y.v.msgT=performance.now();}
+// The lane is a recessed well (its look is in CSS). Your voice is drawn as flat bars: gold while you sing, solid mint once you've locked a note.
 function ribbon(cv,now){
   const dpr=Math.min(2,window.devicePixelRatio||1)*zoomOf(),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
-  const v=Y.v,pts=v?v.pts:[],span=6,nowX=w*.86,X=t=>nowX-(now-t)/span*nowX,pad=22;
+  const v=Y.v,pts=v?v.pts:[],span=6,nowX=w*.86,X=t=>nowX-(now-t)/span*nowX,pad=26;
   // the scale follows your own voice: roughly your last half minute, never squashed flat
   const ms=pts.filter(p=>p.m!=null).map(p=>p.m);let lo=Y.vlo??57,hi=Y.vhi??62;
   if(ms.length){const a=Math.min(...ms),b=Math.max(...ms,v.high??-Infinity);lo+=(Math.min(a,b-6)-1-lo)*.03;hi+=(Math.max(b,a+6)+1-hi)*.03;}
   Y.vlo=lo;Y.vhi=hi;const Yp=m=>h-pad-(m-lo)/(hi-lo)*(h-2*pad);
-  g.font='700 12px system-ui,sans-serif';g.fillStyle='rgba(255,255,255,.45)';g.fillText('Higher',4,14);g.fillText('Lower',4,h-5);
-  // your highest so far: a line to beat
-  if(v&&v.high!=null&&v.sung>4){const y=Math.max(10,Yp(v.high));g.setLineDash([5,6]);g.strokeStyle='rgba(255,210,122,.75)';g.lineWidth=1.5;g.beginPath();g.moveTo(54,y);g.lineTo(w,y);g.stroke();g.setLineDash([]);
-    g.fillStyle='rgba(255,210,122,.95)';g.font='800 12px system-ui,sans-serif';g.fillText('Your highest',58,y-6);}
-  // the ribbon: drop flickers shorter than 0.15s, bridge breaks shorter than 0.3s, then smooth it
+  // your highest so far: a thin line to beat
+  if(v&&v.high!=null&&v.sung>4){const y=Math.max(10,Yp(v.high));g.setLineDash([4,5]);g.strokeStyle='rgba(255,184,77,.6)';g.lineWidth=1;g.beginPath();g.moveTo(44,y);g.lineTo(w,y);g.stroke();g.setLineDash([]);
+    g.fillStyle='rgba(255,184,77,.9)';g.font='800 11px system-ui,sans-serif';g.fillText('YOUR HIGHEST',48,y-5);}
+  // the bars: drop flickers shorter than 0.15s, bridge breaks shorter than 0.3s, then smooth a little
   const runs=[];let cur=null;
-  for(const p of pts){if(p.m==null){if(cur){cur.end=p.t;}continue;}
+  for(const p of pts){if(p.m==null){continue;}
     if(cur&&p.t-(cur.pts[cur.pts.length-1].t)<.3)cur.pts.push(p);else{cur={pts:[p]};runs.push(cur);}}
-  const acc=Y.song.accent||'#ff5d8f';
+  const bh=Math.max(7,Math.min(11,h*.07)),GOLD='#FFB84D',MINT='#2EE59D';
   for(const run of runs){
     const q=run.pts;if(q[q.length-1].t-q[0].t<.15)continue;
-    const sm=q.map((p,i)=>{let s=0,n=0;for(let j=Math.max(0,i-4);j<=Math.min(q.length-1,i+4);j++){s+=q[j].m;n++;}return {x:X(p.t),y:Yp(s/n),l:p.l};});
-    // one smooth stroke per phrase (curves through the midpoints), as thick as you sang it, fading into the past
-    const lw=3+Math.min(6,q.reduce((s,p)=>s+p.l,0)/q.length*100);
-    const fade=g.createLinearGradient(0,0,nowX,0);fade.addColorStop(0,'rgba(255,255,255,0)');fade.addColorStop(.35,'rgba(255,255,255,.55)');fade.addColorStop(1,'#fff');
-    g.beginPath();g.moveTo(sm[0].x,sm[0].y);
-    for(let i=1;i<sm.length-1;i++){const mx=(sm[i].x+sm[i+1].x)/2,my=(sm[i].y+sm[i+1].y)/2;g.quadraticCurveTo(sm[i].x,sm[i].y,mx,my);}
-    if(sm.length>1)g.lineTo(sm[sm.length-1].x,sm[sm.length-1].y);
-    g.lineCap='round';g.lineJoin='round';
-    g.strokeStyle=acc;g.globalAlpha=.3;g.lineWidth=lw+6;g.stroke();g.globalAlpha=1; // a soft glow in the song's colour
-    g.strokeStyle=fade;g.lineWidth=lw;g.stroke();
+    const sm=q.map((p,i)=>{let s=0,n=0;for(let j=Math.max(0,i-4);j<=Math.min(q.length-1,i+4);j++){s+=q[j].m;n++;}return {x:X(p.t),y:Yp(s/n),k:p.k};});
+    for(let i=0;i<sm.length;i++){
+      const a=sm[i],nx=sm[i+1]?sm[i+1].x:a.x+2;
+      g.fillStyle=a.k?MINT:GOLD;g.globalAlpha=Math.max(.25,Math.min(1,a.x/(nowX*.5)));
+      g.fillRect(a.x,a.y-bh/2,Math.max(1.5,nx-a.x+.6),bh);}
+    g.globalAlpha=1;
   }
-  // now: where your voice is, with a ring that fills while you hold a note
+  // the playhead: one thin warm-white line
+  g.fillStyle='#F6F1E5';g.fillRect(Math.round(nowX)-.5,4,1,h-8);
+  // where your voice is now: a flat head on the playhead. A 1-frame paper-white leading edge marks the snap into lock.
   const last=pts.length?pts[pts.length-1]:null,live=last&&last.m!=null;
-  g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1;g.beginPath();g.moveTo(nowX,6);g.lineTo(nowX,h-6);g.stroke();
-  if(live){const y=Yp(last.m);g.fillStyle=acc;g.beginPath();g.arc(nowX,y,8,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();
-    if(v.hold>.3){const f=Math.min(1,v.hold/3);g.strokeStyle='rgba(255,210,122,.95)';g.lineWidth=3.5;g.beginPath();g.arc(nowX,y,15,-Math.PI/2,-Math.PI/2+f*Math.PI*2);g.stroke();}}
+  if(live){const y=Yp(last.m),snapping=Y.snap&&performance.now()-Y.snap<50;
+    g.fillStyle=last.k?MINT:GOLD;g.fillRect(nowX-14,y-bh/2,14,bh);
+    if(snapping){g.fillStyle='#F6F1E5';g.fillRect(nowX-3,y-bh/2-1,3,bh+2);}
+    if(Y.snapPend){Y.snapPend=false;const t=$('ytPlus');
+      if(t){t.style.left=Math.round(nowX-6)+'px';t.style.top=Math.round(y-bh/2-22)+'px';t.classList.remove('go');void t.offsetWidth;t.classList.add('go');}}}
 }
 const RANGE=[[48,'Bass'],[53,'Baritone'],[58,'Tenor'],[62,'Alto'],[66,'Mezzo'],[99,'Soprano']];
 

@@ -34,8 +34,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/tokens.css?v=eb1c441278">
-<link rel="stylesheet" href="/css/app.css?v=2f91b41552">
+<link rel="stylesheet" href="/css/tokens.css?v=5fba7afb76">
+<link rel="stylesheet" href="/css/app.css?v=a51c71968b">
 <script>
 // Decide at once, before anything paints, whether this visit gets the front door (so Home never flashes first).
 // Only a first visit gets it: not entered or welcomed before, no takes here, no saved sign-in, not a shared or special link.
@@ -72,10 +72,10 @@
 <header class="appbar" id="appbar">
   <h1 class="ab-title" id="abTitle"><span class="ab-mark wordmark" id="abMark" data-wordmark></span><span class="ab-tab" id="abTab" hidden></span></h1>
   <nav class="tabs" id="tabs" aria-label="Main">
-    <button class="tab" data-tab="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>Home</span></button>
-    <button class="tab" data-tab="songs" aria-label="Songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="16.5" cy="15.5" r="2.6"/></svg><span>Songs</span></button>
-    <button class="tab" data-tab="coach" aria-label="Coach"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12 18 6"/></svg><span>Coach</span></button>
-    <button class="tab" data-tab="party" aria-label="Party"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M3 19c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5M14.6 14.2c2.7-.5 5.9.6 6.4 4.8"/></svg><span>Party</span></button>
+    <button class="tab" data-tab="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 2.6 11.2a1 1 0 0 0 .67 1.75H5V20a1.2 1.2 0 0 0 1.2 1.2H10v-6h4v6h3.8A1.2 1.2 0 0 0 19 20v-7.05h1.73a1 1 0 0 0 .67-1.75z"/></svg><span>Home</span></button>
+    <button class="tab" data-tab="songs" aria-label="Songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.2a1 1 0 0 1 1.2-1l9.3 1.9a1 1 0 0 1 .8 1V15.6a3.7 3.7 0 1 1-2.6-3.55V7.2l-6.2-1.3v10.4a3.7 3.7 0 1 1-2.5-3.5z"/></svg><span>Songs</span></button>
+    <button class="tab" data-tab="coach" aria-label="Coach"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2.4" width="8" height="13" rx="4"/><path d="M4.6 11.2a1.2 1.2 0 0 1 2.4 0 5 5 0 0 0 10 0 1.2 1.2 0 0 1 2.4 0 7.4 7.4 0 0 1-6.2 7.3v1.9h2.3a1.2 1.2 0 0 1 0 2.4H8.5a1.2 1.2 0 0 1 0-2.4h2.3v-1.9a7.4 7.4 0 0 1-6.2-7.3z"/></svg><span>Coach</span></button>
+    <button class="tab" data-tab="party" aria-label="Party"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 3.5h15.6A2.2 2.2 0 0 1 22 5.7v9.6a2.2 2.2 0 0 1-2.2 2.2H4.2A2.2 2.2 0 0 1 2 15.3V5.7a2.2 2.2 0 0 1 2.2-2.2zM10 7.4v6l5-3z" fill-rule="evenodd"/><rect x="6.5" y="19.3" width="11" height="2.3" rx="1.1"/></svg><span>Party</span></button>
   </nav>
   <div class="ab-right">
     <span class="ab-streak" id="abStreak" hidden></span>
@@ -247,7 +247,7 @@
 </section>
 
 <section id="yt" class="screen" aria-label="Sing along to YouTube" data-mode="load">
-  <div class="yt-amb" aria-hidden="true"><img id="ytAmb" alt=""><i class="yt-beam"></i><i class="yt-beam b2"></i></div>
+  
   <header class="yt-head">
     <button class="icon" id="ytQuit" aria-label="Leave the stage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     <div class="yt-titles"><b id="ytSingTitle"></b><small id="ytSingBy"></small></div>
@@ -258,19 +258,24 @@
   <button class="yt-small" id="ytSmall" aria-label="Back to normal size"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M10 14l-6.5 6.5M14 10l6.5-6.5"/></svg><span>Normal size</span></button>
   <div class="yt-sing">
     <div class="yt-panel">
-      <div class="yt-now">
-        <span class="av"><svg class="belter" id="ytMe" data-me="1" viewBox="0 -4 120 140"></svg></span>
-        <div class="yt-say"><p class="yt-hint" id="ytHint" aria-live="polite"></p>
-          <div class="yt-meters"><div class="lv" id="ytLive" hidden></div><span class="yt-mic"><span class="micm" id="ytMeter" role="img" aria-label="Your microphone level"><i></i><i></i><i></i><i></i><i></i></span><small>Mic</small></span></div></div>
+      <div class="yt-rack">
+        <div class="yt-rk-row">
+          <div class="yt-rk-score"><small class="cap">Pitch score</small><div class="yt-rk-num"><div class="lv" id="ytLive" hidden></div><span class="yt-lock" id="ytLock" hidden>Lock</span></div></div>
+          <div class="yt-rk-mic"><small class="cap">Mic input</small><span class="micm vu" id="ytMeter" role="img" aria-label="Your microphone level"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+        </div>
+        <div class="yt-now">
+          <span class="av"><svg class="belter" id="ytMe" data-me="1" viewBox="0 -4 120 140"></svg></span>
+          <div class="yt-say"><p class="yt-hint" id="ytHint" aria-live="polite"></p></div>
+        </div>
+        <div class="yt-counts" aria-live="off"><span><b id="ytLongest">–</b>Longest note</span><span><b id="ytSungT">0:00</b>Time singing</span></div>
       </div>
+      <div class="yt-lane yt-well"><span class="cap yt-hl">High</span><span class="cap yt-hl lo">Low</span><canvas id="ytLane" aria-label="Your voice: higher when you sing higher, thicker when you sing louder"></canvas><i class="yt-plus" id="ytPlus" aria-hidden="true">+10</i></div>
       <div class="yt-words" id="ytWords" hidden>
         <div class="yt-words-top"><span class="yt-words-src" id="ytWordsNote"></span><button class="yt-words-btn" id="ytWordsBtn" aria-expanded="true" aria-controls="ytWordsBody">Hide lyrics</button></div>
         <div class="yt-words-body" id="ytWordsBody" tabindex="0" aria-label="Lyrics"></div>
       </div>
-      <div class="yt-counts" aria-live="off"><span><b id="ytLongest">–</b>Longest note</span><span><b id="ytSungT">0:00</b>Time singing</span></div>
-      <div class="yt-lane"><canvas id="ytLane" aria-label="Your voice: higher when you sing higher, thicker when you sing louder"></canvas></div>
     </div>
-    <button class="btn paper" id="ytDone">I’m done</button>
+    <button class="btn paper key" id="ytDone">Finish take</button>
   </div>
   <div class="yt-res">
     <div class="cheer">
@@ -675,7 +680,7 @@
   "/js/capture.js": "/js/capture.js?v=41c74ae7b9",
   "/js/challenge.js": "/js/challenge.js?v=ce05069e3f",
   "/js/coachcard.js": "/js/coachcard.js?v=b584d7e2f8",
-  "/js/demo.js": "/js/demo.js?v=7d0eb94882",
+  "/js/demo.js": "/js/demo.js?v=2a412e2b6e",
   "/js/drill.js": "/js/drill.js?v=bb3dd6d1ae",
   "/js/echo.js": "/js/echo.js?v=4d6c1b51ad",
   "/js/facts.js": "/js/facts.js?v=020e3df145",
@@ -683,7 +688,7 @@
   "/js/home.js": "/js/home.js?v=5400639c82",
   "/js/install.js": "/js/install.js?v=b230c7fc05",
   "/js/lab.js": "/js/lab.js?v=842fbfa99a",
-  "/js/lane.js": "/js/lane.js?v=e1aa59cd2d",
+  "/js/lane.js": "/js/lane.js?v=54b24c2d14",
   "/js/listen.js": "/js/listen.js?v=ce346ceb36",
   "/js/live.js": "/js/live.js?v=6830f1988a",
   "/js/logo.js": "/js/logo.js?v=8ea3a2906e",
@@ -692,7 +697,7 @@
   "/js/own-setup.js": "/js/own-setup.js?v=52df0e9ba3",
   "/js/own.js": "/js/own.js?v=37ecbe57a8",
   "/js/party.js": "/js/party.js?v=0254c430a5",
-  "/js/picker.js": "/js/picker.js?v=70ae472e38",
+  "/js/picker.js": "/js/picker.js?v=27df33265e",
   "/js/pitch-worker.js": "/js/pitch-worker.js?v=a5b1529518",
   "/js/posters.js": "/js/posters.js?v=3257292a68",
   "/js/preview.js": "/js/preview.js?v=97d551d9d1",
@@ -712,9 +717,9 @@
   "/js/tour.js": "/js/tour.js?v=088531d5bf",
   "/js/track.js": "/js/track.js?v=19803cba71",
   "/js/tv.js": "/js/tv.js?v=30cafc9a2d",
-  "/js/util.js": "/js/util.js?v=8a09b578fd",
+  "/js/util.js": "/js/util.js?v=31dc9ef84b",
   "/js/xp.js": "/js/xp.js?v=f00f055d29",
-  "/js/youtube.js": "/js/youtube.js?v=c85712afdb",
+  "/js/youtube.js": "/js/youtube.js?v=669a976eaf",
   "/js/coach/coach.js": "/js/coach/coach.js?v=026fe78440",
   "/js/coach/config.js": "/js/coach/config.js?v=4043702b89",
   "/js/coach/drill.js": "/js/coach/drill.js?v=1212ddf4e0",

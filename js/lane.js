@@ -56,7 +56,8 @@ export const LANE_LOOP=()=>LOOP;
 export const LANE_PHRASES=PHRASES.map(ph=>ph.map(x=>x[0]).join(' '));
 
 // edge: fade the left and right edges (a full-bleed lane on a phone). floor: where the lane ends, as a share of the height.
-export function pitchLane(canvas,{edge=false,floor=.74,crossSecs=7}={}){
+// flat: matte stage-gear look (flat gold bars, solid mint when locked, a thin playhead; no glow, no gradient, no reflections)
+export function pitchLane(canvas,{edge=false,floor=.74,crossSecs=7,flat=false}={}){
   const g=canvas.getContext('2d');let W=0,H=0,dpr=1;
   function size(){
     const r=canvas.getBoundingClientRect(),z=zoomOf();dpr=Math.min(3,(window.devicePixelRatio||1)*z);
@@ -71,6 +72,7 @@ export function pitchLane(canvas,{edge=false,floor=.74,crossSecs=7}={}){
     if(!W&&!size())return;
     const G=geo(),{base,th,speed,dotX,y}=G,u=((t%LOOP)+LOOP)%LOOP,v=voiceAt(t);
     g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+    if(flat){drawFlat(G,u,v);return;}
     const grad=g.createLinearGradient(0,0,W,0);STOPS.forEach(([p,c])=>grad.addColorStop(p,rgba(c,1)));
     // the floor line, faint
     const fl=g.createLinearGradient(0,0,W,0);fl.addColorStop(0,'rgba(251,249,255,0)');fl.addColorStop(.5,'rgba(251,249,255,.16)');fl.addColorStop(1,'rgba(251,249,255,0)');
@@ -103,6 +105,21 @@ export function pitchLane(canvas,{edge=false,floor=.74,crossSecs=7}={}){
     g.fillStyle='#fff';g.beginPath();g.arc(dotX,dy,th*.48,0,Math.PI*2);g.fill();g.restore();
     g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.5;g.beginPath();g.arc(dotX,dy,th*.82,0,Math.PI*2);g.stroke();
     // a full-bleed lane fades at the edges instead of looking cut off
+    if(edge){const m=g.createLinearGradient(0,0,W,0),e=Math.min(.12,36/W);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(e,'#000');m.addColorStop(1-e,'#000');m.addColorStop(1,'rgba(0,0,0,0)');
+      g.globalCompositeOperation='destination-in';g.fillStyle=m;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';}
+  }
+  function drawFlat(G,u,v){
+    const {base,th,speed,dotX,y}=G,bar=Math.max(8,th*.8);
+    g.fillStyle='rgba(251,249,255,.14)';g.fillRect(0,Math.round(base+th*.9),W,1);
+    for(const k of [-1,0,1])for(const n of NOTES){
+      const a=n.a+k*LOOP,b=n.b+k*LOOP,x=dotX+(a-u)*speed,len=(b-a)*speed;
+      if(x>W+4||x+len<-4)continue;
+      const ny=y(n.p),sung=b<=u,singing=a<=u&&u<=b,hit=!n.off,lit=hit&&(sung||singing);
+      g.fillStyle='#FFB84D';g.globalAlpha=sung&&!hit?.3:.7;g.fillRect(x,ny-bar/2,len,bar);g.globalAlpha=1;
+      if(lit){const fill=singing?Math.max(0,Math.min(len,dotX-x)):len;if(fill>0){g.fillStyle='#2EE59D';g.fillRect(x,ny-bar/2,fill,bar);}}
+    }
+    g.fillStyle='#F6F1E5';g.fillRect(Math.round(dotX)-.5,G.top-4,1,base-G.top+8);
+    const dy=y(v.p);g.fillStyle=v.hit?'#2EE59D':'#F6F1E5';g.fillRect(dotX-12,dy-bar/2,12,bar);
     if(edge){const m=g.createLinearGradient(0,0,W,0),e=Math.min(.12,36/W);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(e,'#000');m.addColorStop(1-e,'#000');m.addColorStop(1,'rgba(0,0,0,0)');
       g.globalCompositeOperation='destination-in';g.fillStyle=m;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';}
   }

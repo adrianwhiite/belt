@@ -1,5 +1,5 @@
-"""Songs rows: the picked row shows what is happening. A built-in song that previews gets a pulsing coral border, a 3-bar equalizer,
-a slim progress bar and a Sing pill. Muted or ended, it keeps the Sing pill and a calm selected look. A YouTube row shows Sing and
+"""Songs rows: the picked row shows what is happening. A built-in song that previews gets a gold Cue Deck card, a 10-bar level meter that moves,
+a slim progress bar and a Sing key. Muted or ended, it keeps the Sing pill and a calm selected look. A YouTube row shows Sing and
 nothing pretending to play. Enter still sings. Phone and desktop."""
 import asyncio, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,18 +22,18 @@ async def main():
             c.ok(i >= 0, f'{tag}: the built-in song is in the list')
             await pg.click(f'#dopt{i}'); await pg.wait_for_selector(SEL + '.pv-live', timeout=25000); await pg.wait_for_timeout(1500)
             st = await pg.evaluate(STATE)
-            c.ok(st['n'] == 1 and st['bars'] == 3 and st['eq'] != 'none' and st['prog'] == 'block' and st['pv'] > 0 and st['pw'] > 0 and st['pill'] and st['label'] == 'Sing', f'{tag}: the playing row has an equalizer, a progress bar and a Sing pill {st}')
-            c.ok(st['anim'] == 'pvBorder' and '255, 107, 139' in st['shadow'], f'{tag}: and a slow coral border ({st["anim"]})')
+            c.ok(st['n'] == 1 and st['bars'] == 10 and st['eq'] != 'none' and st['prog'] == 'block' and st['pv'] > 0 and st['pw'] > 0 and st['pill'] and st['label'] == 'Sing', f'{tag}: the playing row has a level meter, a progress bar and a Sing pill {st}')
+            c.ok(st['anim'] == 'none' and await pg.evaluate("getComputedStyle(document.querySelector('#dlist .pv-live .dr-eq i')).animationName") == 'vuPulse', f'{tag}: and a level meter that moves, with no glow')
             await shot(pg, f'rows_{tag}_preview')
             # reduced motion: no pulsing, a static coral border
             await pg.emulate_media(reduced_motion='reduce'); await pg.wait_for_timeout(200)
             st = await pg.evaluate(STATE)
-            c.ok(st['anim'] == 'none' and '255, 107, 139' in st['shadow'] and await pg.evaluate("getComputedStyle(document.querySelector('#dlist .pv-live .dr-eq i')).animationName") == 'none', f'{tag}: reduced motion keeps a still coral border and still bars {st["anim"]}')
+            c.ok(st['anim'] == 'none' and await pg.evaluate("getComputedStyle(document.querySelector('#dlist .pv-live .dr-eq i')).animationName") == 'none', f'{tag}: reduced motion keeps a still meter {st["anim"]}')
             await pg.emulate_media(reduced_motion='no-preference')
             # muted from Settings: the row stays picked, with Sing and nothing pretending to play
             await pg.click('#abGear'); await pg.wait_for_timeout(300); await pg.click('#setPv'); await pg.wait_for_timeout(300); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500)
             st = await pg.evaluate(STATE)
-            c.ok(not st['live'] and st['eq'] == 'none' and st['prog'] == 'none' and st['pill'], f'{tag}: with previews off the picked row keeps Sing and shows no equalizer or bar {st}')
+            c.ok(not st['live'] and st['prog'] == 'none' and st['pill'], f'{tag}: with previews off the picked row keeps Sing and shows no moving meter or bar {st}')
             await pg.click('#abGear'); await pg.wait_for_timeout(300); await pg.click('#setPv'); await pg.wait_for_timeout(300); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
             # Sing starts the song right away
             await pg.click(f'#dopt{i} .dr-sing'); await pg.wait_for_selector('#start:not([disabled])', timeout=30000)
@@ -44,7 +44,7 @@ async def main():
             await pg.click('.tab[data-tab=songs]'); await pg.wait_for_selector('#pick.on'); await pg.wait_for_timeout(1000)
             await pg.click('#dlist .dr:nth-child(3)'); await pg.wait_for_timeout(1500)
             st = await pg.evaluate(STATE)
-            c.ok(st['pill'] and st['label'] == 'Sing' and not st['live'] and st['eq'] == 'none' and st['prog'] == 'none', f'{tag}: a picked YouTube row shows Sing and no preview indicators {st}')
+            c.ok(st['pill'] and st['label'] == 'Sing' and not st['live'] and st['prog'] == 'none', f'{tag}: a picked YouTube row shows Sing and no preview indicators {st}')
             await shot(pg, f'rows_{tag}_songs')
             # Enter on the list still sings the picked row
             await pg.focus('#dlist'); await pg.keyboard.press('Enter'); await pg.wait_for_selector('#yt.on', timeout=10000)

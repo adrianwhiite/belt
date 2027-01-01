@@ -47,12 +47,10 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .meter{flex:1;display:flex;align-items:flex-end;gap:10px;margin:26px 0 22px;min-height:90px}
 .meter i{flex:1;height:100%;border-radius:18px 18px 6px 6px;transform-origin:bottom;will-change:transform;transform:scaleY(.5)}
 /* the stage: a soft spotlight falls across the home screen onto your Belter, mid-song on the speaker stack */
-#home{background-image:radial-gradient(70% 34% at 50% 64%,rgba(155,138,255,.2),transparent 72%),linear-gradient(203deg,rgba(251,249,255,.07) 0%,transparent 34%)}
 .meter{position:relative}
 /* the bars stand on a stage floor: a thin edge of light, and each bar's colour pooling on the floor beneath it */
 .meter::after{content:"";position:absolute;left:-20px;right:-20px;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(251,249,255,.28) 18%,rgba(251,249,255,.28) 82%,transparent)}
 .meter i{position:relative;cursor:pointer;touch-action:none;background-image:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%,rgba(29,22,49,0) 70%,rgba(29,22,49,.14))}
-.meter i::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-26px;height:26px;border-radius:50%;background:none;background-color:inherit;filter:blur(14px);opacity:.55;transform:scaleY(calc(1/var(--s,.5)));transform-origin:top}
 /* a fine paper grain over the flat colours, so they read as printed, not as a flat screen */
 #home::before,#pick::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.2;mix-blend-mode:soft-light;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -757,30 +755,15 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 #pick > .yt-probe{position:fixed;left:0;bottom:0;width:320px;height:180px;opacity:.01;pointer-events:none;z-index:-1} /* on screen (browsers pause video that's off it), behind everything */
 .wi.yt small svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px;fill:currentColor}
 
-/* The stage: lit by the video itself. Its picture, blurred huge, is the light; two soft beams in the song's colour drift through it,
-   and the light breathes with your voice. Everything else sits on glass. */
-#yt{--yt-bg:#0d0a16;background:var(--yt-bg);color:#fff;overflow-y:auto;overflow-x:hidden;gap:14px;isolation:isolate}
-.yt-amb{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.yt-amb img{position:absolute;left:-25%;top:-15%;width:150%;height:105%;object-fit:cover;filter:blur(64px) saturate(1.7) brightness(.9);opacity:.85;
-  transform:scale(calc(1.1 + var(--lvl,0) * .08));transition:transform .18s ease-out,opacity .6s}
-.yt-amb img[src=""],.yt-amb img:not([src]){opacity:0}
-.yt-amb::after{content:"";position:absolute;inset:0;background:
-  linear-gradient(180deg,rgba(13,10,22,.05) 0%,rgba(13,10,22,.45) 38%,rgba(13,10,22,.7) 70%,rgba(13,10,22,.86) 100%)}
-.yt-beam{position:absolute;width:115vw;height:115vw;max-width:720px;max-height:720px;border-radius:50%;left:-40%;top:22%;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--song) 55%,transparent),transparent 72%);mix-blend-mode:screen;opacity:calc(.5 + var(--lvl,0) * .5);
-  animation:ytDrift 19s ease-in-out infinite alternate}
-.yt-beam.b2{left:auto;right:-45%;top:48%;background:radial-gradient(closest-side,rgba(155,138,255,.38),transparent 72%);animation-duration:23s;animation-direction:alternate-reverse}
-@keyframes ytDrift{from{transform:translate(0,0)}to{transform:translate(18%,-14%)}}
-@media (prefers-reduced-motion: reduce){.yt-beam{animation:none}.yt-amb img{transition:none;transform:scale(1.1)}}
 
 .yt-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;min-height:48px}
-#yt .icon{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#yt .icon{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);}
 .yt-titles{display:grid;min-width:0}
 .yt-titles b{font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yt-titles small{font-size:13px;font-weight:600;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yt-titles small:empty{display:none}
 .yt-rec{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 11px;border-radius:99px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;
-  background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);}
 .yt-rec i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45)}
 .yt-rec[data-s=rec] i{background:#ff4d6d;box-shadow:0 0 0 0 rgba(255,77,109,.6);animation:ytRec 1.6s ease-out infinite}
 .yt-rec[data-s=paused] i{background:#ffb020}
@@ -788,7 +771,7 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 #yt:not([data-mode=sing]):not([data-mode=load]) .yt-rec{display:none}
 
 .yt-frame{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;flex:none;
-  box-shadow:0 0 0 1px rgba(255,255,255,.1),0 28px 60px -22px rgba(0,0,0,.85),0 0 90px -30px var(--song)}
+  box-shadow:0 0 0 1px var(--hair)}
 .yt-frame iframe,.yt-frame > div{position:absolute;inset:0;width:100%;height:100%;border:0}
 
 .yt-sing,.yt-res{display:none;flex-direction:column;gap:14px}
@@ -796,9 +779,9 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 #yt[data-mode=done] .yt-res{display:flex}
 .yt-panel{display:flex;flex-direction:column;flex:1;min-height:250px;border-radius:26px;padding:14px 14px 6px;
   background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 20px 40px -24px rgba(0,0,0,.6);
-  -webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3)}
+  }
 .yt-now{display:flex;align-items:center;gap:14px}
-.yt-now .av{width:64px;height:64px;flex:none;box-shadow:0 0 0 2.5px var(--song),0 0 26px -4px var(--song)}
+.yt-now .av{width:64px;height:64px;flex:none}
 .yt-now .av svg{width:58px;height:68px}
 .yt-hint{flex:1;font-size:16px;font-weight:700;line-height:1.3;color:rgba(255,255,255,.82);text-wrap:balance}
 .yt-hint.is-note{display:flex;align-items:baseline;gap:10px;color:#fff}
@@ -815,7 +798,7 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 #yt .verdict{color:#fff;font-size:clamp(28px,8.2vw,40px)}
 #yt .sub{color:rgba(255,255,255,.7);margin:0;font-size:16px}
 .yt-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.yt-stats div,.yt-take{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.yt-stats div,.yt-take{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
 .yt-stats div{border-radius:20px;padding:13px 12px 12px;min-height:90px;display:flex;flex-direction:column;justify-content:space-between}
 .yt-stats b{font-size:27px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .yt-stats span{font-size:13px;font-weight:700;color:rgba(255,255,255,.62);margin-top:8px}
@@ -823,7 +806,7 @@ input[type=range]{width:100%;accent-color:var(--song);height:28px}
 .yt-stats.go div:nth-child(2){animation-delay:.08s}.yt-stats.go div:nth-child(3){animation-delay:.16s}
 @media (prefers-reduced-motion: reduce){.yt-stats.go div{animation:none}}
 .yt-take{display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:24px}
-#yt .play{background:#fff;color:var(--ink);box-shadow:0 0 30px -6px var(--song)}
+#yt .play{background:#fff;color:var(--ink)}
 #yt .bal{color:rgba(255,255,255,.65)}
 #yt input[type=range]{accent-color:var(--song)}
 #yt .actions{padding-top:4px}
@@ -993,7 +976,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 /* YouTube stage: Belt's own words, the Bigger video button, and "Leave this song?" */
 .yt-under{display:flex;justify-content:flex-end;margin-top:-6px}
 .yt-big,.yt-small{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:800;color:#fff;padding:8px 14px;border-radius:99px;
-  background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);}
 .yt-big svg,.yt-small svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .yt-small{display:none}
 #yt.big .yt-frame{position:fixed;z-index:40;max-width:none;margin:0;left:50%;top:50%;border-radius:0;width:min(100dvh,177.78vw);height:auto;transform:translate(-50%,-50%) rotate(90deg);box-shadow:0 0 0 100vmax #000}
@@ -1031,7 +1014,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 @media (prefers-reduced-motion: reduce){.ask.on,.ask-card{animation:none}}
 .yt-under{gap:8px;flex-wrap:wrap}
 .yt-ctl{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:800;color:#fff;padding:8px 14px;border-radius:99px;
-  background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);}
 .yt-ctl[hidden]{display:none}
 .yt-ctl svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #ytPlayPause svg{fill:currentColor;stroke:none}
@@ -1165,7 +1148,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 
 /* ---------- Live score while singing: a fixed-size glass pill (a game HUD), streak pips, "on fire" ---------- */
 .lv{display:inline-flex;align-items:center;position:relative;flex:none;height:38px;padding:0 10px 0 11px;border-radius:999px;
-  background:rgba(29,22,49,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fbf9ff;
+  background:rgba(29,22,49,.74);color:#fbf9ff;
   border:1.5px solid rgba(255,255,255,.14);box-shadow:0 8px 20px -10px rgba(0,0,0,.55);transition:box-shadow .5s,border-color .5s}
 .lv[hidden]{display:none}
 .lv-face{display:inline-flex;align-items:center;gap:7px;transition:opacity .25s,transform .25s}
@@ -1226,9 +1209,6 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 /* on fire: the stage lights warm up a touch */
 /* (opacity only: re-filtering big blurred layers is costly on phones) */
 #sing.onfire .lights{opacity:.85;transition:opacity .9s ease}
-.yt-amb::before{content:"";position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .9s ease;
-  background:radial-gradient(90% 60% at 50% 30%,rgba(255,176,32,.26),rgba(255,93,143,.16) 45%,transparent 78%)}
-#yt.onfire .yt-amb::before{opacity:1}
 
 /* ---------- Save your progress: a card after a proud result, a quiet line otherwise ---------- */
 .save{position:relative}
@@ -1476,7 +1456,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
   #yt.on{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(380px,1fr);grid-template-rows:auto minmax(0,1fr) auto auto minmax(0,1fr);gap:14px 34px;padding:22px 40px 26px;align-items:stretch}
   #yt > *{max-width:none;margin:0}
   #yt > .yt-head{grid-column:1/-1;grid-row:1}
-  #yt > .yt-frame{grid-column:1;grid-row:3;align-self:center;justify-self:center;width:min(100%,calc((var(--lh) - 150px) * 16 / 9));border-radius:26px;box-shadow:0 40px 120px -30px var(--song),0 0 0 1px rgba(255,255,255,.08)}
+  #yt > .yt-frame{grid-column:1;grid-row:3;align-self:center;justify-self:center;width:min(100%,calc((var(--lh) - 150px) * 16 / 9));border-radius:10px;box-shadow:0 0 0 1px var(--hair)}
   #yt > .yt-under{grid-column:1;grid-row:4;margin-top:0;justify-self:center;width:min(100%,calc((var(--lh) - 150px) * 16 / 9))}
   #yt > .yt-sing,#yt > .yt-res{grid-column:2;grid-row:2/6;min-height:0;overflow-y:auto}
   #yt.novid > .yt-sing,#yt.novid > .yt-res{grid-column:1/-1;grid-row:2/6;width:min(100%,1000px);justify-self:center}
@@ -1515,7 +1495,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 /* The singing screen, calmer: the video's buttons sit on the video, the score and the mic share one row,
    the Lyrics row never moves (only the lyrics fold away), and the live counts wait for the results */
 #yt:not(.novid) .yt-under{position:relative;height:0;margin-top:-14px;z-index:3}
-#yt:not(.novid) .yt-under .yt-ctl{position:absolute;bottom:12px;width:42px;height:42px;padding:0;justify-content:center;background:rgba(13,10,22,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#yt:not(.novid) .yt-under .yt-ctl{position:absolute;bottom:12px;width:42px;height:42px;padding:0;justify-content:center;background:rgba(13,10,22,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);}
 #yt:not(.novid) .yt-under .yt-ctl svg{width:19px;height:19px}
 #yt:not(.novid) .yt-under .yt-ctl span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #yt:not(.novid) #ytHideVid{right:62px}
@@ -1820,11 +1800,8 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 
 /* ---------- The home hero (js/demo.js + js/bars.js): a full-width field of bars, humming ---------- */
 .hdemo{overflow:visible}
-.hs-field{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 0 10px rgba(155,138,255,.45))}
+.hs-field{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* the lyric line under the lane: small, secondary to the headline; each word fills with the gradient as it's sung */
-/* the bloom under the floor line, in the same gradient */
-.hdemo::after{content:"";position:absolute;left:4%;right:4%;bottom:14%;height:30%;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(26px);opacity:.4;
-  background:linear-gradient(90deg,rgba(255,93,143,.75),rgba(155,138,255,.75) 50%,rgba(68,211,195,.7))}
 @media not all and (min-width:1100px) and (min-height:620px) and (orientation:landscape){
   /* phone: edge to edge (the screen has 20px sides), about a third of the screen tall */
   /* it takes the room that's left, up to 40% of the screen: tall phones get the full field, short ones a lower one,
@@ -1987,7 +1964,7 @@ html.tv-mode,html.tv-mode body{background:#0d0a16;overflow:hidden}
 .appbar,.tabs{display:none}
 body[data-tab]:not([data-tab=""]):not(.drill-open) .appbar{display:flex}
 .appbar{position:fixed;z-index:20;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 58px);padding:env(safe-area-inset-top) 16px 0;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
-.appbar::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(19,17,36,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:0 10px 24px -16px rgba(0,0,0,.7)}
+.appbar::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(19,17,36,.94);border-bottom:1px solid var(--line);box-shadow:0 10px 24px -16px rgba(0,0,0,.7)}
 .appbar > *{pointer-events:auto}
 .ab-title{font:800 28px/1 var(--display);letter-spacing:-.05em;display:flex;align-items:baseline}
 .wordmark{--wm-ink:#FBF9FF;--wm-bg:#131124;display:inline-flex;align-items:baseline;font:800 1em/1 var(--sans);letter-spacing:-.05em;color:var(--wm-ink)}
@@ -2007,7 +1984,7 @@ body[data-tab]:not([data-tab=""]):not(.drill-open) .appbar{display:flex}
 .ab-me:active,.ab-gear:active,.tab:active{transform:scale(.95)}
 .appbar .signin{height:36px;padding:0 14px;font-size:14px;background:var(--surface-1)}
 /* the four tabs: along the bottom on a phone */
-body[data-tab]:not([data-tab=""]):not(.drill-open) .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:20;left:0;right:0;bottom:0;padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);background:rgba(29,26,51,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+body[data-tab]:not([data-tab=""]):not(.drill-open) .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:20;left:0;right:0;bottom:0;padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);background:rgba(29,26,51,.94);border-top:1px solid var(--line)}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:16px;color:var(--ink-3);font:700 12px/1 var(--sans);transition:color .15s,background .15s,transform .12s}
 .tab svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--paper)}
@@ -2190,7 +2167,7 @@ body[data-tab=coach]:not([data-tab=""]):not(.x) #coach{padding:0}
 }
 /* wider: the tabs move up into the top bar, and the content gets two columns */
 @media (min-width:900px){
-  body[data-tab]:not([data-tab=""]):not(.drill-open) .tabs{position:fixed;display:flex;top:calc(env(safe-area-inset-top) + 9px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:auto;padding:4px;gap:4px;border:0;border-radius:99px;background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line-strong);-webkit-backdrop-filter:none;backdrop-filter:none}
+  body[data-tab]:not([data-tab=""]):not(.drill-open) .tabs{position:fixed;display:flex;top:calc(env(safe-area-inset-top) + 9px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:auto;padding:4px;gap:4px;border:0;border-radius:99px;background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line-strong);}
   .tab{flex-direction:row;min-height:40px;padding:0 18px;gap:8px;border-radius:99px;font-size:15px}
   .tab svg{width:20px;height:20px}
   .tab.on{background:var(--surface-2)}
@@ -2394,3 +2371,166 @@ button.hs-row:hover{background:rgba(255,255,255,.04)}button.hs-row:active{transf
 .del-ask .del-err{color:#b3261e;opacity:1}
 .btn.danger{background:#b3261e;color:#fff}
 .btn.danger:disabled{opacity:.6}
+
+
+/* ======================================================================================================
+   Stage gear, pass 1 (Songs, Singing, Home, tab bar): matte hardware and printed ephemera.
+   Chassis #131124, rack panels #1B1830 with 1px hairlines, paper keys with a solid lip, gold as the highlight,
+   mint only for a locked pitch and personal-best deltas, coral only for REC. No glass, blur, glow or gradients.
+   ====================================================================================================== */
+.cap{font:800 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.key,.btn-primary{background:var(--key);color:#1A1630;box-shadow:0 3px 0 var(--key-lip);border-radius:12px}
+.btn-primary:active,.key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--key-lip)}
+.btn-ghost{border-radius:12px}
+.btn.key{border-radius:12px;font:800 17px/1 var(--display);letter-spacing:-.01em;min-height:56px}
+
+/* Belt's own sing screen loses the neon song colour: the dark chassis, like Songs */
+#sing{background:var(--bg);color:var(--paper);--ink:var(--paper)}
+
+/* tab bar: solid, filled chunky glyphs, gold when active */
+.tabs,body[data-tab]:not([data-tab=""]):not(.drill-open) .tabs{background:var(--rack)}
+.appbar::before{background:var(--bg);box-shadow:none}
+.tab{border-radius:10px}
+.tab svg{fill:currentColor;stroke:none;width:26px;height:26px}
+.tab.on{color:var(--gold)}
+.tab.on svg{stroke:none;fill:var(--gold)}
+.tab.on span{color:var(--gold)}
+@media (min-width:900px){.tabs,body[data-tab]:not([data-tab=""]):not(.drill-open) .tabs{background:var(--rack);border-radius:12px;box-shadow:inset 0 0 0 1px var(--hair)}.tab.on{background:var(--surface-2);border-radius:9px}}
+.ab-streak,.ab-gear,.appbar .signin{border-radius:10px}
+.ab-streak{background:none;box-shadow:inset 0 0 0 1px var(--hair);font-variant-numeric:tabular-nums}
+
+/* ---------- Songs: an open numbered setlist, and a Cue Deck for the song you are on ---------- */
+#pick .search{background:var(--rack);border-radius:10px;box-shadow:inset 0 0 0 1px var(--hair)}
+#pick .chips button{box-shadow:inset 0 0 0 1px var(--hair);color:var(--text-2)}
+#pick .chips button[aria-pressed=true]{background:var(--gold);color:#1A1630;box-shadow:none}
+#pick .dlist{gap:0;padding:4px 8px 16px}
+#pick .dr{grid-template-columns:26px 44px minmax(0,1fr) auto auto;gap:12px;padding:10px 4px;border-radius:0;background:none;box-shadow:none;border-bottom:1px solid var(--hair);overflow:visible}
+#pick .dr:hover{background:rgba(251,249,255,.03)}
+#pick .dr-n{font:700 13px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink-3);text-align:right}
+#pick .dr-art{width:44px;height:44px;border-radius:3px;box-shadow:none!important;overflow:hidden}
+#pick .dr-art .poster{transform:scale(1.22)}
+#pick .dr-bpm{font:700 12px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink-3);white-space:nowrap}
+#pick .dr-bpm b{font:800 14px/1 var(--display);color:var(--text-2)}
+#pick .dr[aria-selected=true] .dr-bpm{display:none}
+#pick .dr-b{color:var(--mint);font-variant-numeric:tabular-nums}
+#pick .dr-deck{display:none}
+/* the Cue Deck: the selected row becomes a rack card with a gold border and a footer strip */
+#pick .dr[aria-selected=true]{background:var(--rack);border:1px solid var(--gold);border-radius:10px;padding:12px 12px 10px 8px;margin:8px 0;box-shadow:none;row-gap:10px}
+#pick .dr[aria-selected=true] .dr-deck{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px dashed rgba(255,184,77,.4)}
+#pick .dr-cue{font:800 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-variant-numeric:tabular-nums}
+#pick .dr-st{font-style:normal}
+#pick .dr-st::before{content:"Ready"}
+#pick .dr.pv-live .dr-st::before{content:"Previewing"}
+#pick .dr-meter{display:flex;align-items:flex-end;gap:2px;height:14px}
+#pick .dr-meter i{display:block;width:4px;height:100%;border-radius:1px;background:var(--gold);transform-origin:50% 100%;transform:scaleY(.3);opacity:.45}
+#pick .dr-meter i:nth-child(n+4){transform:scaleY(.55)}#pick .dr-meter i:nth-child(n+7){transform:scaleY(.8)}#pick .dr-meter i:nth-child(10){transform:scaleY(1)}
+#pick .dr.pv-live .dr-meter i{opacity:1}
+#pick .dr.pv-live{background:var(--rack);box-shadow:none;animation:none}
+#pick .dr-sing{border-radius:10px;background:var(--key);color:#1A1630;box-shadow:0 3px 0 var(--key-lip);min-height:38px}
+#pick .dr-sing:active{transform:translateY(2px);box-shadow:0 1px 0 var(--key-lip)}
+#pick .dr-prog{background:var(--gold);height:2px;border-radius:0}
+@media (prefers-reduced-motion:no-preference){
+  #pick .dr.pv-live{animation:none}
+  #pick .dr.pv-live .dr-meter i{animation:vuPulse .9s ease-in-out infinite alternate}
+  #pick .dr.pv-live .dr-meter i:nth-child(3n){animation-duration:.6s;animation-delay:-.2s}
+  #pick .dr.pv-live .dr-meter i:nth-child(3n+1){animation-duration:1.1s;animation-delay:-.5s}
+  #pick .dr.pv-live .dr-meter i:nth-child(5n){animation-duration:.75s;animation-delay:-.35s}
+}
+@keyframes vuPulse{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+#pick .dr-add .add-art{border-radius:3px;background:var(--rack)!important;box-shadow:inset 0 0 0 1px var(--hair)!important}
+#pick .dr-add{grid-template-columns:44px minmax(0,1fr);border-bottom:0}
+#pick .pick-foot .own-btn,#pick .chal{border-radius:10px;background:var(--rack);box-shadow:inset 0 0 0 1px var(--hair),0 3px 0 rgba(0,0,0,.35);color:var(--paper);font-weight:700}
+#pick .pick-foot .own-btn:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px var(--hair),0 1px 0 rgba(0,0,0,.35)}
+#pick .tv-pill,#pick .add-pill{border-radius:10px}
+#pick .empty-card .btn.ink{border-radius:12px}
+
+/* ---------- Singing (YouTube): a matte bezel, a REC tally, one vocal rack, a recessed well ---------- */
+#yt{--yt-bg:var(--bg);background:var(--bg);color:var(--paper);overflow-y:auto;overflow-x:hidden;gap:12px;isolation:isolate}
+#yt .icon{background:var(--rack);color:var(--paper);box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px}
+.yt-rec{border-radius:4px;height:28px;padding:0 10px 0 8px;background:none;box-shadow:none;border:1px solid var(--rec);color:var(--rec);font:800 13px/1 var(--sans);letter-spacing:.06em;font-variant-numeric:tabular-nums;gap:7px}
+.yt-rec i{width:8px;height:8px;border-radius:1px;background:var(--rec);box-shadow:none;animation:none!important}
+.yt-rec[data-s=ready]{border-color:var(--hair);color:var(--ink-3)}
+.yt-rec[data-s=ready] i{background:var(--ink-3)}
+.yt-rec[data-s=paused]{border-color:var(--gold);color:var(--gold)}
+.yt-rec[data-s=paused] i{background:var(--gold)}
+@media (prefers-reduced-motion:no-preference){.yt-rec[data-s=rec] i{animation:recTick 1.6s steps(1) infinite!important}}
+@keyframes recTick{50%{opacity:.25}}
+.yt-frame{border-radius:10px;box-shadow:0 0 0 1px var(--hair);background:#000;border:0}
+.yt-frame::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--hair)}
+#yt.big .yt-frame{border-radius:0}
+#yt.big .yt-frame::before{display:none}
+#yt:not(.novid) .yt-under .yt-ctl,.yt-ctl,.yt-big,.yt-small{background:var(--rack);box-shadow:inset 0 0 0 1px var(--line-strong);border-radius:10px;color:var(--paper)}
+#ytPlayPause{background:var(--key);color:#1A1630;box-shadow:0 3px 0 var(--key-lip)}
+.yt-panel{background:none;box-shadow:none;padding:0;border-radius:0;gap:10px;min-height:0}
+.yt-rack{background:var(--rack);border-radius:10px;box-shadow:inset 0 0 0 1px var(--hair);padding:12px 14px 12px;display:flex;flex-direction:column;gap:10px}
+.yt-rk-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.yt-rk-score,.yt-rk-mic{display:flex;flex-direction:column;gap:8px}
+.yt-rk-mic{align-items:flex-end}
+.yt-rack .cap{color:var(--ink-3)}
+.yt-rk-num{display:flex;align-items:center;gap:10px;min-height:46px}
+.lv{height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--paper);transition:none}
+.lv::after{display:none!important}
+.lv-k,.lv-u,.lv-flash,.lv-clip,.lv-emb{display:none!important}
+.lv-n{font:800 46px/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:2ch;color:var(--paper)}
+.lv-st{width:auto;height:auto;margin:0 0 0 2px;align-self:flex-end;padding-bottom:7px}
+.lv-pips{gap:3px;width:auto}
+.lv-pips i{flex:none;width:9px;height:5px;border-radius:1px;background:rgba(251,249,255,.14);transition:none}
+.lv-pips i.on{background:var(--gold);box-shadow:none}
+.lv-xn{position:static;display:block;opacity:0;font:800 13px/1 var(--display);color:var(--gold);transform:none}
+.lv.fire .lv-pips{display:none}.lv.fire .lv-xn{opacity:1}
+.lv.pop .lv-face{opacity:1;transform:none}
+.lv-face{gap:8px}
+.yt-lock{font:800 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#0E2A1F;background:var(--mint);border-radius:4px;padding:5px 7px}
+.yt-lock[hidden]{display:none}
+.micm.vu{display:flex;align-items:stretch;gap:3px;height:22px;padding:0;background:none;border-radius:0;margin:0}
+.micm.vu i{width:7px;height:100%;border-radius:1px;background:rgba(251,249,255,.12)!important;opacity:1!important;transform:none!important;transition:none}
+.micm.vu i.on{background:var(--gold)!important}
+.micm.vu i.hot.on{background:var(--rec)!important}
+#yt .yt-now{gap:10px;padding-top:10px;border-top:1px solid var(--hair)}
+#yt .yt-now .av{width:32px;height:32px;box-shadow:none;border-radius:50%;overflow:hidden;background:var(--key)}
+#yt .yt-now .av svg{width:30px;height:36px}
+.yt-hint{font:700 14px/1.3 var(--sans);letter-spacing:0;color:var(--text-2)}
+.yt-hint.hold,.yt-hint.pop{color:var(--gold);animation:none}
+/* the well: recessed, faint hairlines, HIGH and LOW in small caps */
+.yt-well{position:relative;flex:1;min-height:150px;margin:0;border-radius:8px;background-color:var(--well);box-shadow:inset 0 2px 0 rgba(0,0,0,.35),inset 0 0 0 1px var(--hair);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 37px,rgba(251,249,255,.05) 37px,rgba(251,249,255,.05) 38px);overflow:hidden}
+.yt-hl{position:absolute;left:8px;top:8px;z-index:1;color:var(--ink-3);pointer-events:none;font-size:10px}
+.yt-hl.lo{top:auto;bottom:8px}
+.yt-plus{position:absolute;z-index:2;font:800 13px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--mint);opacity:0;pointer-events:none;font-style:normal}
+.yt-plus.go{animation:plusTick .4s ease-out forwards}
+@keyframes plusTick{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-12px)}}
+@media (prefers-reduced-motion:reduce){.yt-plus.go{animation:plusFade .4s linear forwards}@keyframes plusFade{from{opacity:1}to{opacity:0}}}
+#yt.words .yt-lane{flex:0 0 110px;min-height:110px}
+/* lyrics: their own inset box; the current line gold, the next one muted */
+.yt-words{background:var(--well);border-radius:8px;box-shadow:inset 0 2px 0 rgba(0,0,0,.35),inset 0 0 0 1px var(--hair);margin:0;padding:8px 12px 0;flex:1 1 160px}
+.yt-words.off{flex:none;padding-bottom:8px}
+.yt-words-btn{background:none;box-shadow:inset 0 0 0 1px var(--hair);border-radius:6px;color:var(--text-2);font-size:13px;padding:6px 10px}
+.yt-words-src{color:var(--ink-3);font:800 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.yt-words-body p{color:var(--paper)}
+.yt-words-body.timed p{color:var(--ink-3);transform:none}
+.yt-words-body.timed p.past{color:rgba(251,249,255,.22)}
+.yt-words-body.timed p.now{color:var(--gold);transform:none}
+#yt > .yt-frame,#yt .yt-frame{border-radius:10px}
+#ytDone{margin-top:2px;background:var(--key);color:#1A1630;box-shadow:0 3px 0 var(--key-lip)}
+#ytDone:active{transform:translateY(2px);box-shadow:0 1px 0 var(--key-lip)}
+
+/* ---------- Home: the same rack language ---------- */
+.hs{background:var(--rack);border-radius:10px;box-shadow:inset 0 0 0 1px var(--hair);padding:16px 16px 0}
+.hs-main{padding-bottom:14px}
+.hs-num{font-variant-numeric:tabular-nums}
+.hs-d{border-radius:4px;box-shadow:inset 0 0 0 1px var(--hair)}
+.hs-d.up{box-shadow:inset 0 0 0 1px rgba(46,229,157,.5)}
+.hs-spark path{stroke:var(--gold)}.hs-spark circle{fill:var(--gold)}
+.hs-meta li,.hs-coach{border-top:1px solid var(--hair)}
+.hs-coach{font-variant-numeric:tabular-nums}
+.hs-rec h3,.hs-main small,.hs-meta small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--ink-3)}
+.hs-rec h3{margin:6px 4px 4px}
+.hs-row{border-radius:0;border-top:1px solid var(--hair);padding:8px 2px}
+.hs-row i{width:12px;height:12px;border-radius:3px}
+.hs-row em{color:var(--gold);font-variant-numeric:tabular-nums}
+.hs-row svg{border-radius:10px}
+.hs-soon{border-top:1px solid var(--hair)}.hs-soon li{border-bottom:1px solid var(--hair)}
+#home .tonight{border-radius:10px;background:var(--rack);box-shadow:inset 0 0 0 1px var(--hair)}
+.home-cta{background:linear-gradient(to bottom,rgba(19,17,36,0),var(--bg) 20px)}
+.home-stage .btn-primary{border-radius:12px}
+.chip-best{border-radius:4px}

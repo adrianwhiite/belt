@@ -14,7 +14,7 @@ let field=null;
 function build(){
   el.innerHTML='<canvas class="hs-field" aria-hidden="true"></canvas>'; // just the pitch ribbon, no caption under it
   // the lane's ends fade out, so notes drift in and out instead of popping at the edge
-  field=pitchLane(el.querySelector('canvas'),{edge:true});
+  field=pitchLane(el.querySelector('canvas'),{edge:true,flat:true});
 }
 export function demoAt(t){if(field)field.draw(t);}
 function frame(now){
