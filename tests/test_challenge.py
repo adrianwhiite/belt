@@ -11,7 +11,7 @@ BOARD=[{'rank':1,'name':'Maya R.','belter':'moxie','score':91,'is_me':False,'sin
 async def open_with(b,board):
     pg=await page(b);await pg.goto(BASE+'/')
     await pg.evaluate("([c,bd])=>{localStorage.clear();localStorage.setItem('belt.welcomed','1');localStorage.setItem('belt.testChallenge',JSON.stringify(c));localStorage.setItem('belt.testBoard',JSON.stringify(bd));}",[CH,board])
-    await pg.reload();await pg.wait_for_timeout(700);await pg.click('#go');await pg.wait_for_timeout(1200);return pg
+    await pg.reload();await pg.wait_for_timeout(700);await pg.click('.tab[data-tab=songs]');await pg.wait_for_timeout(1200);return pg
 async def main():
     srv=serve();c=Check('challenge')
     async with async_playwright() as pw:

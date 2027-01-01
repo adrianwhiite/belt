@@ -12,9 +12,9 @@ S.mode='karaoke';
 export const currentMode=()=>MODES.find(m=>m.id===S.mode)||MODES[0];
 export function startMode(id,el){const m=MODES.find(x=>x.id===id);if(!m)return;S.mode=m.id;m.start(el);}
 
-// Home has one button, Start singing. Party lives on its own tab.
+// A brand-new singer's Home has one button, Sing your first song. Party lives on its own tab.
 export function renderModes(){
-  const m=MODES[0];$('modes').className='modes one';$('modes').innerHTML=`<button class="btn-primary" id="go" data-mode="${m.id}">${esc(m.name)}</button>`;
+  const m=MODES[0];$('modes').className='modes one';$('modes').innerHTML=`<button class="btn-primary" id="go" data-mode="${m.id}">Sing your first song</button>`;
 }
 $('modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)startMode(b.dataset.mode,b);};
 renderModes();

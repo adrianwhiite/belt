@@ -99,7 +99,7 @@ async def main():
         c.ok(w and w['lines'][0]['text']=='This is the greatest' and not w['timed'],f"when the artist search finds nothing, the title alone finds the right band's words {w and w['lines'][:1]}")
         c.ok(g['name']=='Rainbow 65' and g['artist']=='Gene Chandler',f'a YouTube title with the artist and Full Version reads as the song {g}')
 
-        await pg.click('#go');await pg.wait_for_timeout(600)
+        await pg.click('.tab[data-tab=songs]');await pg.wait_for_timeout(600)
         c.ok('YouTube' in await pg.get_attribute('#q','placeholder'),'the song search invites a YouTube link')
         await pg.fill('#q','bohemian');await pg.wait_for_timeout(400)
         c.ok(await pg.evaluate("![...document.querySelectorAll('#drum .wi b')].some(b=>/YouTube|Find/.test(b.textContent))"),'the song wheel only holds songs')

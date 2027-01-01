@@ -11,7 +11,7 @@ async def main():
     async with async_playwright() as pw:
         b=await browser(pw);pg=await page(b);await pg.goto(BASE+'/')
         await pg.evaluate("localStorage.clear();localStorage.setItem('belt.welcomed','1')");await pg.reload();await pg.wait_for_timeout(700)
-        await pg.click('#go');await pg.wait_for_timeout(800)
+        await pg.click('.tab[data-tab=songs]');await pg.wait_for_timeout(800)
         c.ok('Add your own song' in await pg.inner_text('#ownBtn'),'the button says Add your own song')
         await pg.click('#ownBtn');await pg.wait_for_timeout(400)
         c.ok(await pg.evaluate("document.getElementById('addSheet').classList.contains('on')"),'and opens Add a song');await pg.click('#addClose')
@@ -29,7 +29,7 @@ async def main():
         await pg.close()
         pg=await page(b,1440,900,1)
         await pg.goto(BASE+'/');await pg.evaluate("localStorage.clear();localStorage.setItem('belt.welcomed','1')");await pg.reload();await pg.wait_for_timeout(700)
-        await pg.click('#go');await pg.wait_for_timeout(900)
+        await pg.click('.tab[data-tab=songs]');await pg.wait_for_timeout(900)
         await pg.evaluate("document.querySelector('.dr-add').scrollIntoView()");await pg.click('.dr-add');await pg.wait_for_timeout(400)
         c.ok(await pg.evaluate("document.getElementById('addSheet').classList.contains('on')"),'laptop: Add a song at the end of the list opens it')
         c.ok(not pg.errs,'no page errors '+str(pg.errs[:3]));await b.close()
