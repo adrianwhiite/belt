@@ -2313,3 +2313,12 @@ html:not(.splashing) .sp-wall{animation-play-state:paused}
   .sp-mark{font-size:52px}.sp-h{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){#splash{transition:none}.sp-wall{animation:none}}
+
+/* Settings: Delete account stays quiet, with one plain confirm */
+.set-del{display:flex;flex-direction:column;align-items:center;gap:10px}
+.text-btn.quiet{font-size:14px;font-weight:600;opacity:.55}
+.del-ask{display:flex;flex-direction:column;gap:10px;width:100%;padding:16px;border-radius:18px;background:rgba(29,22,49,.05)}
+.del-ask p{font-size:15px;font-weight:600;line-height:1.4;opacity:.8}
+.del-ask .del-err{color:#b3261e;opacity:1}
+.btn.danger{background:#b3261e;color:#fff}
+.btn.danger:disabled{opacity:.6}

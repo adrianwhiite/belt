@@ -10,8 +10,10 @@ import {checks,closeOwn,openOwn,ownFound,ownView,pause,pendingOwn,saveOwnPatch,t
 /* Smart setup through the belt-ai server function (keys live there, never in the app) */
 export const aiOn=()=>!!(S.sb&&S.user);
 async function fnError(error){let m=error&&error.message||'Request failed';try{const r=error.context;if(r&&r.json){const b=await r.clone().json();m=b.error||b.message||b.msg||m;if(r.status)m+=` (${r.status})`;}}catch(e){try{const t=await error.context.text();if(t)m=t.slice(0,200);}catch(e2){}}return new Error(m);}
+// A daily cap (429) reads as plain, friendly words and is marked .limit so screens can say it kindly
+async function limitError(error){let m='You’ve hit today’s limit for this. Try again tomorrow.';try{const b=await error.context.clone().json();if(b&&b.error)m=b.error;}catch(e){}const e=new Error(m);e.limit=true;return e;}
 export async function ai(action,payload,retried){const {data,error}=await S.sb.functions.invoke('belt-ai',{body:{action,...payload}});
-  if(error){const st=error.context&&error.context.status;if(st===401&&!retried){try{await S.sb.auth.refreshSession();}catch(e){}return ai(action,payload,true);}throw await fnError(error);}if(data&&data.error)throw new Error(data.error);return data;}
+  if(error){const st=error.context&&error.context.status;if(st===401&&!retried){try{await S.sb.auth.refreshSession();}catch(e){}return ai(action,payload,true);}if(st===429)throw await limitError(error);throw await fnError(error);}if(data&&data.error)throw new Error(data.error);return data;}
 export const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob);});
 export function clipWav(buf,t0,dur){const x=monoOf(buf),sr=buf.sampleRate,a=Math.max(0,Math.floor(t0*sr));return toWav(x.subarray(a,Math.min(x.length,a+Math.floor(dur*sr))),sr,16000);}
 async function aiJudge(backBuf,vb,notes,guess){
@@ -51,7 +53,7 @@ export async function aiSplit(file,buf,id,onTask){
     try{return await splitOnce(blob,ext,id,onTask);}
     catch(e){last=e;const m=String(e&&e.message);
       if(/exceeded|too large|413|maximum allowed size/i.test(m)){console.warn('split: too big, trying smaller',blob.size);continue;}
-      if(ext!=='wav'&&!/too long|Uploading|401|402|429/i.test(m)){console.warn('split: format not read, trying wav',e);continue;}
+      if(ext!=='wav'&&!/too long|Uploading|401|402|429|today.s limit/i.test(m)){console.warn('split: format not read, trying wav',e);continue;}
       throw e;}
   }
   throw last;
