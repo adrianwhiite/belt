@@ -243,13 +243,14 @@ function rowOf(c,i){
   const L=levelFor(c),lvl=L?LEVELS[L-1]:!s&&!yt?'Locked':'–';
   const bars=L?`<span class="lvl">${[1,2,3,4,5].map(j=>`<i class="${j<=L?'on':''}"></i>`).join('')}</span>`:'';
   const tag=yt&&yt.ok&&!yt.kara?'<span class="tag-x tag-v">With singer</span>':'';
-  const mark=poster(c);
+  const mark=poster(c),nn=String(i+1).padStart(2,'0'),bpm=(s&&s.bpm)||c.bpm||0; // the tempo only when we really have it
   // the Sing pill shows on the selected row: Sing, or what a YouTube link needs (Checking the video, Try again, Find a karaoke version)
   const lab=yt?(c.goOff||c.act?c.go:'Sing'):'Sing',off=yt?!!c.goOff:!s;
-  const act=s||yt?`<span class="dr-act"><span class="dr-eq" aria-hidden="true"><i></i><i></i><i></i></span><button class="dr-sing${lab.length>8?' long':''}" type="button" tabindex="-1" data-sing="1"${off?' disabled':''}>${esc(lab)}</button></span>`:'';
+  const act=s||yt?`<span class="dr-act"><button class="dr-sing${lab.length>8?' long':''}" type="button" tabindex="-1" data-sing="1"${off?' disabled':''}>${esc(lab)}</button></span>`:'';
   return `<div class="dr${!s&&!(yt&&yt.ok)?' off':''}" role="option" id="dopt${i}" data-i="${i}" aria-selected="false" style="--c:${c.color}">
-    <span class="dr-art">${mark}</span><span class="dr-t"><b>${esc(c.title)}${yt&&yt.explicit?'<span class="tag-x">Explicit</span>':''}</b><small>${esc(by)}${tag}</small></span>
-    <span class="dr-l">${bars}${esc(lvl)}</span><span class="dr-b">${best!=null?best+(yt?'':'%'):''}</span>${act}<i class="dr-prog" aria-hidden="true"></i></div>`;
+    <span class="dr-n" aria-hidden="true">${nn}</span><span class="dr-art">${mark}</span><span class="dr-t"><b>${esc(c.title)}${yt&&yt.explicit?'<span class="tag-x">Explicit</span>':''}</b><small>${esc(by)}${tag}</small></span>
+    <span class="dr-l">${bars}${esc(lvl)}</span><span class="dr-b">${best!=null?best+(yt?'':'%'):''}</span>${bpm?`<span class="dr-bpm"><b>${bpm}</b> BPM</span>`:''}${act}
+    <span class="dr-deck" aria-hidden="true"><span class="dr-cue">CUE ${nn} · <em class="dr-st"></em></span><span class="dr-meter dr-eq">${'<i></i>'.repeat(10)}</span></span><i class="dr-prog" aria-hidden="true"></i></div>`;
 }
 // "Add your own song" and "Sing on your TV": below the list on a tall phone, and at the very end of the list on a short one (iPhone SE), so they're always reachable
 const foot=document.querySelector('.pick-foot'),footHome=foot.parentNode,shortScreen=matchMedia('(max-height:720px)');

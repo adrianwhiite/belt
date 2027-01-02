@@ -8,7 +8,7 @@
 // (Embers are tiny dots that only move and fade, so they're cheap on phones, and they're off for reduced motion.)
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function liveMount(host,{unit='',fireAt=4,screen}){
-  host.innerHTML=`<span class="lv-face"><small class="lv-k">Score</small><b class="lv-n">–</b><small class="lv-u">${unit}</small>`+
+  host.innerHTML=`<span class="lv-face"><small class="lv-k">Score</small><b class="lv-n idle">--</b><small class="lv-u">${unit}</small>`+
     `<span class="lv-st" aria-hidden="true"><span class="lv-pips">${'<i></i>'.repeat(fireAt)}</span><span class="lv-xn"></span></span></span>`+
     `<span class="lv-flash" aria-hidden="true">On fire!</span><span class="lv-clip" aria-hidden="true"><i class="lv-shine"></i></span><span class="lv-emb" aria-hidden="true"></span>`;
   host.classList.remove('run','fire','pop','bump');delete host.dataset.fired;host.hidden=false;host.setAttribute('role','status');host.setAttribute('aria-label','Live score');
@@ -27,14 +27,14 @@ export function liveMount(host,{unit='',fireAt=4,screen}){
   const bump=()=>{if(reduce())return;host.classList.remove('bump');void host.offsetWidth;host.classList.add('bump');clearTimeout(bumpT);bumpT=setTimeout(()=>host.classList.remove('bump'),400);};
   return {
     combo:()=>combo,
-    set(score){if(score==null)return;const v=Math.max(0,Math.min(100,Math.round(score)));if(v!==last){last=v;n.textContent=v;}},
+    set(score){if(score==null)return;const v=Math.max(0,Math.min(100,Math.round(score)));if(v!==last){last=v;n.textContent=v;n.classList.remove('idle');}},
     // one more note or line landed: a pip fills (or the ×N badge counts up), the slot gives a little bump
     hit(){combo++;xn.textContent='×'+combo;paintPips();host.classList.toggle('run',combo>=2);bump();
       if(combo>=fireAt&&!fire){fire=true;host.dataset.fired='1';host.classList.add('fire','pop');screen&&screen.classList.add('onfire');clearTimeout(popT);popT=setTimeout(()=>host.classList.remove('pop'),1500);ignite();
         host.setAttribute('aria-label',`Live score, on fire, ${combo} in a row`);}},
     // missed one: the pips drain and the streak starts again
     miss(){combo=0;paintPips();host.classList.remove('run');if(fire){fire=false;douse();host.classList.remove('fire','pop');screen&&screen.classList.remove('onfire');host.setAttribute('aria-label','Live score');}},
-    reset(){combo=0;last=null;n.textContent='–';paintPips();fire=false;douse();host.classList.remove('run','fire','pop','bump');screen&&screen.classList.remove('onfire');},
+    reset(){combo=0;last=null;n.textContent='--';n.classList.add('idle');paintPips();fire=false;douse();host.classList.remove('run','fire','pop','bump');screen&&screen.classList.remove('onfire');},
   };
 }
 export const liveFired=host=>!!(host&&host.dataset.fired);

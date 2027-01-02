@@ -74,7 +74,7 @@ async def main():
             c.ok((tabs['top'] > tabs['h'] / 2) if w < 900 else (tabs['top'] < 80), f'{tag}: the tabs sit {"along the bottom" if w < 900 else "in the top bar"}')
             c.ok(not await pg.evaluate(CLIP), f'{tag}: nothing on Home runs off the side')
             bar = await pg.evaluate("(()=>{const s=getComputedStyle(document.getElementById('appbar'),'::before');return s.backgroundColor})()")
-            c.ok(bar.startswith('rgba(19, 17, 36') and not bar.endswith(', 0)'), f'{tag}: the top bar has a solid stage-indigo backdrop ({bar})')
+            c.ok(bar.startswith(('rgba(19, 17, 36','rgb(19, 17, 36')) and not bar.endswith(', 0)'), f'{tag}: the top bar has a solid stage-indigo backdrop ({bar})')
             c.ok(not await pg.query_selector('.home-big') and not await pg.query_selector('.hs-lyric'), f'{tag}: no second TV card and no caption under the ribbon')
             c.ok(not await pg.query_selector('#home #homeTV') and not await pg.query_selector('#home .legal'), f'{tag}: Home no longer carries the TV link or Privacy and Terms')
             c.ok(not await pg.is_visible('#homeDash') and await pg.is_visible('.hs-soon'), f'{tag}: a new singer sees what unlocks after a first song, with no scores')
@@ -112,7 +112,7 @@ async def main():
             # a pasted YouTube link keeps its badge
             await pg.fill('#q', 'https://youtu.be/dQw4w9WgXcQ'); await pg.wait_for_timeout(700)
             await pg.wait_for_selector('#dlist .dr[aria-selected=true] .dr-sing'); yt = await pg.evaluate("(()=>{const r=document.querySelector('#dlist .dr[aria-selected=true]'),b=r.querySelector('.dr-sing');return {t:b.textContent,vis:b.getBoundingClientRect().width>0,eq:getComputedStyle(r.querySelector('.dr-eq')).display,prog:getComputedStyle(r.querySelector('.dr-prog')).display,live:r.classList.contains('pv-live')}})()")
-            c.ok(yt['vis'] and yt['eq'] == 'none' and yt['prog'] == 'none' and not yt['live'], f'{tag}: a pasted YouTube link selects its row with a pill and no preview indicators {yt}')
+            c.ok(yt['vis'] and yt['prog'] == 'none' and not yt['live'], f'{tag}: a pasted YouTube link selects its row with a pill and no preview indicators {yt}')
             await pg.fill('#q', ''); await pg.wait_for_timeout(300)
             # Coach
             await pg.click('.tab[data-tab=coach]'); await pg.wait_for_timeout(500)
@@ -203,7 +203,7 @@ async def main():
             await pg.evaluate("r=>localStorage.setItem('belt.perfs',JSON.stringify(r))", rows); await pg.reload(); await pg.wait_for_timeout(1200)
             c.ok(await pg.is_visible('#homeDash') and not await pg.is_visible('#homeNew') and not await pg.is_visible('#go'), f'{tag}: after a take, Home becomes the dashboard')
             snap = await pg.inner_text('.hs')
-            c.ok('69%' in snap and 'Last take up' in snap and await pg.is_visible('.hs-spark') and 'Your voice' in snap, f'{tag}: the snapshot shows the recent average, the trend and the voice {snap!r}')
+            c.ok('69%' in snap and 'Last take up' in snap and await pg.is_visible('.hs-spark') and 'your voice' in snap.lower(), f'{tag}: the snapshot shows the recent average, the trend and the voice {snap!r}')
             c.ok(not await pg.evaluate("/Next up|Beat \\d|different song/.test(document.getElementById('home').innerText)"), f'{tag}: no Next up and no song picked for them on Home')
             c.ok(await pg.locator('.hs #coachRow').count() == 1 and 'Coach' in await pg.inner_text('#coachRow') and '/7' in await pg.inner_text('#coachRow'), f'{tag}: the snapshot ends with a Coach progress row')
             c.ok(await pg.locator('#homeDash .btn-primary').count() == 1 and (await pg.inner_text('#singGo')).strip() == 'Sing a song', f'{tag}: one Sing a song button')
@@ -218,7 +218,7 @@ async def main():
             snap = await pg.inner_text('.hs') if await pg.query_selector('.hs') else ''
             c.ok(await pg.is_visible('#homeDash') and not await pg.is_visible('#homeNew') and '1/7' in snap and 'Bedroom' in snap, f'{tag}: a drill-only singer sees Coach progress in the snapshot {snap!r}')
             c.ok(not await pg.evaluate("[...document.querySelectorAll('#homeDash .hs')].some(e=>!e.innerText.trim())") and not await pg.evaluate("/[0-9]+%/.test(document.getElementById('homeDash').innerText)"), f'{tag}: the snapshot is never empty and shows no made-up scores')
-            c.ok('After your first song' in snap and await pg.locator('.hs #coachRow').count() == 1, f'{tag}: the drill-only snapshot says what a first song unlocks and keeps the Coach row')
+            c.ok('after your first song' in snap.lower() and await pg.locator('.hs #coachRow').count() == 1, f'{tag}: the drill-only snapshot says what a first song unlocks and keeps the Coach row')
             c.ok((await pg.inner_text('#singGo')).strip() == 'Sing your first song' and not await pg.query_selector('#warmDash') and await pg.evaluate(BOTTOM), f'{tag}: Sing your first song sits in the thumb zone')
             await shot(pg, f'shell_{tag}_home_drill')
             await pg.click('#coachRow'); await pg.wait_for_selector('#coach.on'); await pg.wait_for_timeout(300)

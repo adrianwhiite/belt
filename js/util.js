@@ -36,6 +36,13 @@ export function paintMeter(el,lv){
   if(el._loud!==loud){el._loud=loud;el.classList.toggle('loud',loud);el.setAttribute('aria-label',loud?'Your microphone is too loud':'Your microphone level');}
 }
 
+// The segmented mic meter on the singing screen (about ten segments, gold; the last two go coral when it is too loud)
+export function paintVU(el,lv){
+  const seg=el.children,n=seg.length,loud=lv>.88;
+  for(let k=0;k<n;k++){const on=lv>k/n*.92+.02;seg[k].classList.toggle('on',on);seg[k].classList.toggle('hot',on&&k>=n-2);}
+  if(el._loud!==loud){el._loud=loud;el.classList.toggle('loud',loud);el.setAttribute('aria-label',loud?'Your microphone is too loud':'Your microphone level');}
+}
+
 // a song's address on letsbelt.com/s/… (link previews): "Don’t Stop Believin’" → dont-stop-believin
 export const songSlug=t=>String(t).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 

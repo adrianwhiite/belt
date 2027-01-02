@@ -7,6 +7,8 @@
   --wash-coral:rgba(255,107,139,.20);--wash-gold:rgba(255,184,77,.10);--wash-violet:rgba(120,96,255,.12);
   --line:rgba(255,255,255,.10);--line-strong:rgba(255,255,255,.18);--ink-3:#8C87A8;--text-2:#BDB8D6;
   --coral:#FF6B8B;--lock:#2EE59D;--lock-lip:#16A874;
+  /* stage gear: rack panels, hairlines, paper keys (pass 1) */
+  --rack:#1B1830;--well:#100E1F;--hair:rgba(251,249,255,.08);--key:#F6F1E5;--key-lip:#BDB6A2;--rec:#FF5A79;
   --sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --stage-wash:radial-gradient(60% 45% at 14% 0%,var(--wash-coral),transparent 70%),radial-gradient(50% 40% at 92% 12%,var(--wash-gold),transparent 70%),radial-gradient(70% 50% at 50% 100%,var(--wash-violet),transparent 72%),var(--bg);
 }
